@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-28 — Kajika-yu's bench: sat on the plank's front edge
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, sat on the bench in a towel: the hips seem to float above it): data/baths.json
+  `bench` `lift` 0.28 -> 0.16 (its sit_path's last key with it, the bending key 0.12 -> 0.08 so it
+  still eases down). Four tries rendered side by side in a towel (seat 1.0 / lift 0.16, 1.0 / 0.28,
+  1.15 / 0.2, 1.2 / 0.14): at 0.16 the drawn lap rests on the plank's top. The user then saw the
+  legs sink into the bench and asked for the farmer at its front: `seat` 1.0 -> 0.85, the plank's
+  front edge (its sit_path's keys with it: 0.8 -> 0.7 walking up, the bending and sat keys 0.85),
+  so the figure stands in front of the plank and the shins hang before it (tried 0.85 / 0.16,
+  0.8 / 0.2, 0.75 / 0.24, 0.7 / 0.28: 0.85 / 0.16 the lap level with the plank's top).
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_baths: sat at the bench's lift,
+  eased with no jump). Frames: in a towel at 16:30 and 19:30, dressed at 19:30, the lap on the plank, the legs in
+  front of it.
+  Smoke runs (title, `--demo`, town, mine 3, the bench): 0 ERROR lines; windowed `--quit-after
+  150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-28 — Kajika-yu: sitting on the bench by the changing house
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user: let the farmer sit on the wooden bench beside the changing house): the bench
