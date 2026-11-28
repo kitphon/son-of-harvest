@@ -278,16 +278,20 @@ func paint(base: Callable, grass: Callable, gravel := Callable()) -> Image:
 
 
 ## The hot spring's bank `u` of the way down (0 at the shoreline, 1 at the bed) over ground of
-## colour `land`: the land's own colour darkening smoothly, toward wet earth from ONSEN_EARTH_FROM
-## down and the water's line at the foot. No moss patches or pebbles (2026-11-28: the user saw the
-## sharp-edged moss patches on its steep slope as green triangles from the water, three times).
+## colour `land`: the land's colour only over the lip, then bare earth down its steep face (a
+## brown-grey, not green), darkening into wet earth and the water's line at the foot. No moss
+## patches or pebbles (2026-11-28: the user saw green triangles there four times: first the moss
+## patches' sharp edges, then the steep face itself, still greenish and lit lighter than the flat
+## ground, read as a green shard from the path).
+const ONSEN_EARTH := Color("4a4134")
 const ONSEN_WET := Color("2e2a20")
-const ONSEN_EARTH_FROM := 0.35
+const ONSEN_EARTH_FROM := 0.0    # earth from the shoreline itself: no green ledge down the lip
+const ONSEN_EARTH_FULL := 0.1    # all earth from here down
 static func onsen_bank(land: Color, u: float) -> Color:
 	if u > 0.94:
 		return EDGE
-	var dark := land.darkened(0.45 * smoothstep(0.0, ONSEN_EARTH_FROM, u))
-	return dark.lerp(ONSEN_WET, smoothstep(ONSEN_EARTH_FROM, 0.94, u))
+	var earth := ONSEN_EARTH.lerp(ONSEN_WET, smoothstep(ONSEN_EARTH_FULL, 0.94, u))
+	return land.darkened(0.2).lerp(earth, smoothstep(ONSEN_EARTH_FROM, ONSEN_EARTH_FULL, u)) if u < ONSEN_EARTH_FULL else earth
 
 
 ## The bank's colour `u` of the way down below the grass (0 at the grass's foot, 1 at the bed),

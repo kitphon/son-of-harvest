@@ -10,6 +10,25 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-28 — The green plate's real cause: the apron poking up through the bank
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, a fourth time, circling two spots from the path: "it's like a square plate
+  hidden under the ground poking out; take it out"): they were right, and so was the object list
+  I printed two fixes ago (a 48 x 48 mesh at y -0.37..-0.02 under the map), which I set aside.
+  Surroundings lays the land past the edges as a SunkenGround grid under the whole map, 0.02 below
+  it, flat square cells (only water cells sunk). A soft pond's bank slopes down inside the land
+  cells beside the water; wherever it dips below -0.02 that flat plate showed through as a green
+  square edge. My last two "causes" (the moss patches, then the bank's lit face) were wrong. Past
+  the map's border ring the apron now lies sunk like the water, under every bed; the border ring
+  stays at -0.02 to fill the edge pixels' gap. Every map (the temple pond and the river checked).
+  Also kept from this round: the hot spring's bank bare brown-grey earth from the shoreline down
+  (PondShape.onsen_bank, ONSEN_EARTH), no grass down its face.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: the apron sunk past the
+  border ring; the onsen bank's face earth, not green). Frames: standing west of the pool at 12:00
+  and 18:29 (the bank one continuous slope, no light square strip), wading west at 17:00, the
+  temple pond and the river at 11:00. Smoke runs (title, `--demo`, town, mine 3, wading west, the
+  river): 0 ERROR lines; windowed `--quit-after 150`: exit 0.
+
 ## 2026-11-28 — Kajika-yu: the green triangles' real cause: moss patches on the steep bank
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, a third time: still there, "why doesn't it go away?"): my last entry was wrong.

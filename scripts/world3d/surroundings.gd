@@ -66,7 +66,11 @@ func build(w: int, h: int, kind_at: Callable, hold_at: Callable, back_cells := M
 	# A grid of cells just under the map's ground, the water past the edges sunk with the map's
 	# (SunkenGround); its banks only off the map (the map's own are the map ground's).
 	var off := Vector2i(back, back)
-	var wet := func(c: Vector2i) -> bool: return kind.call(edge_cell(c - off, w, h)) == "water"
+	# Under the map it is only there to fill the edge pixels' gap, so past the map's border ring it
+	# lies sunk as the water does, under every bed: flat at -0.02 under a soft pond's sloping bank
+	# it poked up through the slope as a green square plate (Kajika-yu's west bank, 2026-11-28).
+	var inner := Rect2i(Vector2i.ONE, Vector2i(w, h) - Vector2i(2, 2))
+	var wet := func(c: Vector2i) -> bool: return inner.has_point(c - off) or kind.call(edge_cell(c - off, w, h)) == "water"
 	var outside := func(c: Vector2i) -> bool: return not Rect2i(Vector2i.ZERO, Vector2i(w, h)).has_point(c - off)
 	SunkenGround.place(self, cw, ch, Vector2(-back, -back), wet, material, -0.02, outside)
 	water = WaterSurface.new()

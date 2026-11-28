@@ -486,6 +486,10 @@ func _soft_pond() -> void:
 		smooth = smooth and c.get_luminance() <= last + 0.001 and not PondShape.MOSS.has(c)
 		last = c.get_luminance()
 	check(smooth and "PondShape.onsen_bank" not in "" and FileAccess.get_file_as_string("res://scripts/world/pond_shape.gd").contains("col = onsen_bank(land, u)"), "the hot spring's bank darkens smoothly down to the water, no moss patches (the user's green triangles)")
+	var sr_src := FileAccess.get_file_as_string("res://scripts/world3d/surroundings.gd")
+	check("inner.has_point(c - off) or" in sr_src, "the apron under the map lies sunk past its border ring, never poking up through a sloping bank")
+	var face := PondShape.onsen_bank(grass_c, PondShape.ONSEN_EARTH_FULL)
+	check(face.g <= face.r and PondShape.ONSEN_EARTH_FROM <= 0.0, "its steep face bare earth from the shoreline down, not green (%s)" % face)
 	var starts: Array[int] = []   # where the water starts on each of the pool's rows: no step of more than two cells down its south-west shore
 	for y in range(7, 12):
 		for x in ky.w:
