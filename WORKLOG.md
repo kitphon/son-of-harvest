@@ -10,6 +10,17 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-28 — Kajika-yu: the west shore one boulder, the granite gone
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user circled the heap of rocks at the west shore by the walk: fewer of them): the pale
+  granite at (4, 9), set out in front of the mossy boulder at (4, 8), is gone; the boulder stands
+  alone at the waterline. The pool keeps its other granite on the south and east shores.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: the west shore one boulder,
+  in place of the granite's bank-lip check). Frame: standing at (3, 7) at 21:17 in fall, one rock
+  at the shore. Smoke runs (title, `--demo`, town, mine 3, soaking at Kajika-yu): 0 ERROR lines;
+  windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-28 — Kajika-yu: no pines, only trees that turn with the seasons
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user circled two dark green conifers behind the lanterns: take them out, put in

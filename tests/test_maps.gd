@@ -501,9 +501,8 @@ func _soft_pond() -> void:
 	for i in range(1, starts.size()):
 		steep = maxi(steep, starts[i] - starts[i - 1])
 	check(starts.size() == 5 and steep <= 2, "Kajika-yu: the south-west shore rounds off gently, no sharp land corner (rows 7-11 start at %s)" % str(starts))
-	var west_granite: Dictionary = ky.props.filter(func(p) -> bool: return str(p.kind) == "garden_rock" and Vector2i(p.cell) == Vector2i(4, 9))[0]
-	var g_at := Vector2(4.5, 9.5) + Vector2(float(west_granite.get("offset", [0, 0])[0]), float(west_granite.get("offset", [0, 0])[1]))
-	check(PondShape.of(ky, "onsen").field(g_at + Vector2(-0.56, 0)) >= PondShape.SHORE, "the west granite stands clear of the bank's lip (its west side over the water)")
+	var west_rocks := ky.props.filter(func(p) -> bool: return str(p.kind) == "garden_rock" and Vector2(p.cell).distance_to(Vector2(4, 8.5)) < 1.6)
+	check(west_rocks.size() == 1 and str(west_rocks[0].get("shape", "")) == "boulder", "Kajika-yu: the west shore one boulder, no granite heaped before it (the user, 2026-11-28; %d rocks)" % west_rocks.size())
 	check(not ky.props.any(func(p) -> bool: return str(p.kind) == "garden_rock" and str(p.get("shape", "")) == "granite" and false) and "GardenLook.GRANITE, seed % 3 == 0" not in FileAccess.get_file_as_string("res://scripts/world3d/garden_props.gd"), "the pale granite keeps no moss")
 	var gp_src := FileAccess.get_file_as_string("res://scripts/world3d/garden_props.gd")
 	check("wet_line = WATER_TOP + WET_BAND if under > 0.0" in gp_src and "<= wet_line" in gp_src, "a rock standing in the water is dark and wet up past the water's top")

@@ -58,7 +58,6 @@
 		{"kind": "fern", "cell": [13, 12], "solid": false},
 		{"kind": "fern", "cell": [17, 10], "solid": false},
 		{"kind": "fern", "cell": [13, 3], "solid": false},
-		{"kind": "garden_rock", "cell": [4, 9], "shape": "granite", "offset": [0.4, 0.0]},
 		{"kind": "garden_rock", "cell": [7, 13], "shape": "granite"},
 		{"kind": "garden_rock", "cell": [6, 12], "shape": "granite"},
 		{"kind": "garden_rock", "cell": [11, 13], "shape": "granite"},
