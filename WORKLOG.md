@@ -10,6 +10,30 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-28 — Kajika-yu: sitting on the bench by the changing house
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: let the farmer sit on the wooden bench beside the changing house): the bench
+  (`bath_bench` at (6, 2)) is a seat now: "use": "soak", "bath": "bench", "seats": "front", its
+  settings data/baths.json `bench`. E from the cell in front (hint "Sit") walks up, turns round to
+  face the pool and sits on the plank, eased along its sit_path like the soaks (no jump), until E
+  again ("Get up"). Only sat: `day` "none" gives no stamina or rest and keeps the day's bath
+  (Game.soak), `splash` false plays no water sound, and the bath's low camera stays off
+  (Game.in_water, used by Main3D's view_at in place of soaking()). Dressed or in a towel alike.
+  `--soak=bench` starts sat on it (the plain `--soak` skips it); the dev `--soak` no longer works
+  out a shore reach for a seat that is not a shore. The Thai for its two lines and "Sit".
+  The user then saw the sitting pose's legs the wrong way: the face turned to screen left, the lap
+  and shins straight down and a little right. The sitting poses (soak, soak_down, soak_lift,
+  soak_swing: FigureArt.POSES) and the lap (FigureArt._lap) now come forward two pixels the way
+  the figure faces, the hands at the knees there; the footbath's seat gets the same.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_baths: the bench a seat from the cell
+  in front, the hint Sit, no rest, the bath still to have, not in the water, sat facing the pool
+  eased with no jump, no bath camera, up on the cell in front; test_ashiyu: the lap's pixels moved
+  with it, the thighs and shins forward the way he faces). Frames: the sitting sprites drawn alone (dressed and in a towel), the footbath sat, 3D at
+  16:30 in fall, sat on the plank (lift 0.28 puts the hips on it; 0.2 left the plank across the lap), and the flat view.
+  Smoke runs (title, `--demo`, town, mine 3, the bench, soaking at Kajika-yu): 0 ERROR lines;
+  windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-28 — Kajika-yu: the west shore one boulder, the granite gone
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user circled the heap of rocks at the west shore by the walk: fewer of them): the pale

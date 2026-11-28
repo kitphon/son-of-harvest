@@ -50,7 +50,7 @@
 		{"kind": "yukimi_doro", "cell": [6, 5]},
 		{"kind": "kakehi", "cell": [14, 5], "dir": "left"},
 		{"kind": "bath_sign", "cell": [10, 17]},
-		{"kind": "bath_bench", "cell": [6, 2]},
+		{"kind": "bath_bench", "cell": [6, 2], "use": "soak", "bath": "bench", "seats": "front"},
 		{"kind": "oke_stack", "cell": [6, 1]},
 		{"kind": "fern", "cell": [5, 13], "solid": false},
 		{"kind": "fern", "cell": [8, 13], "solid": false},

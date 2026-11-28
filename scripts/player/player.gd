@@ -140,7 +140,7 @@ func _physics_process(delta: float) -> void:
 					facing = Game.soak_look()
 			if Input.is_action_just_pressed("interact") and Game.soak_phase != "up":
 				Game.stop_soak()
-				if Game.soak_phase == "up":
+				if Game.soak_phase == "up" and bool(Game.soak_cfg.get("splash", true)):
 					Sfx.play("soak_out")
 		return
 	if Game.fishing.active():

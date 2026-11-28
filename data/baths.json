@@ -82,5 +82,21 @@
 		"wade": 0.5,
 		"ring_every": 0.35,
 		"edge_message": "Wade over to the edge to get out."
+	},
+	"bench": {
+		"_note": "Kajika-yu's plank bench by the changing house (map prop bath_bench with \"use\": \"soak\", \"bath\": \"bench\", \"seats\": \"front\"; the user, 2026-11-28): E from the cell in front of it walks up, turns round to face the pool and sits on the plank, eased along sit_path as the soaks (Game._soak_path, never a jump), until E again. Only sat: `day` \"none\" gives no stamina or rest and keeps the baths' day (Game.soak), `splash` false plays no water sounds, the bath's low camera stays off (Game.in_water); the hint \"Sit\" (ActionHints). Dressed or in a towel alike. `seat` cells toward the bench from the cell in front, `lift` the hips onto its plank (BathProps._bench_out, its top 0.36 up).",
+		"seat": 1.0,
+		"lift": 0.28,
+		"sit_seconds": 1.2,
+		"stand_seconds": 1.0,
+		"step_until": 0.45,
+		"turn": "down",
+		"turn_at": 0.5,
+		"sit_path": [[0.0, 0.0, 0.0, "walk"], [0.45, 0.8, 0.0, "walk"], [0.7, 1.0, 0.12, "soak_down"], [1.0, 1.0, 0.28, "soak"]],
+		"day": "none",
+		"splash": false,
+		"message": "You sit down on the bench and watch the steam drift over the water.",
+		"hands_message": "Put down what you're holding first.",
+		"seat_message": "Sit down on the bench from in front of it."
 	}
 }

@@ -173,8 +173,10 @@ func _pose() -> void:
 	# runs from the lap's outer edge to the inner leg, where stood the shins have their edge there.
 	var sat: Image = PA.image("player:front:soak:0")
 	var hip: int = int(FG.plan(FG.FARMER_LOOK).hip) + int(FG.row("soak", 0)[0])
-	check(sat.get_pixel(8, hip).is_equal_approx(sat.get_pixel(10, hip)) and sat.get_pixel(13, hip).is_equal_approx(sat.get_pixel(14, hip)) and sat.get_pixel(11, hip).is_equal_approx(sat.get_pixel(8, hip))
+	check(sat.get_pixel(6, hip).is_equal_approx(sat.get_pixel(8, hip)) and sat.get_pixel(11, hip).is_equal_approx(sat.get_pixel(12, hip)) and sat.get_pixel(9, hip).is_equal_approx(sat.get_pixel(6, hip))
 		and not idle.get_pixel(8, FG.FOOT - 3).is_equal_approx(idle.get_pixel(10, FG.FOOT - 3)), "a lap across the legs when sat (the hands at the knees)")
+	var lap := sat.get_used_rect()
+	check(not sat.get_pixel(lap.position.x + 1, hip).is_equal_approx(Color(0, 0, 0, 0)) and FG.row("soak", 0)[1] < 0 and FG.row("soak", 0)[3] < 0, "the thighs and shins forward the way he faces (screen left), not the other way (the user, 2026-11-28)")
 	var anim: RefCounted = AN.new()
 	anim.step(0.1, false, false, false, false, "", "soak")
 	check(anim.pose == "soak" and anim.key(Vector2i.DOWN).begins_with("player:front:soak:"), "FarmerAnim takes the soak pose")

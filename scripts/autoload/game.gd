@@ -392,7 +392,7 @@ func new_game() -> void:
 			demo_walk_left = float(wk[1]) if wk.size() > 1 else INF
 		elif arg == "--soak" or arg.begins_with("--soak="):   # `-- --demo --map=town --soak` (after --map): sat at the footbath's north seat, the feet in the water; `--soak=1` its south seat; `--soak=down` sitting down
 			for p in maps.current().props:
-				if str(p.get("use", "")) == "soak":
+				if str(p.get("use", "")) == "soak" and (str(soak_config(p).get("day", "")) == "none") == (arg == "--soak=bench"):   # `--soak=bench`: sat on Kajika-yu's bench
 					var spots := soak_spots(p, maps.current())
 					if str(p.get("seats", "")) == "shore":   # a pool's shore: the spot nearest the spawn first
 						var here := Vector2i((maps.pos / 16.0).floor())
@@ -407,7 +407,7 @@ func new_game() -> void:
 						soak_t = 1.0
 						soak_at = spots[k][0]
 						soak_facing = spots[k][1]
-						soak_reach = maxf(shore_reach(maps.current(), soak_at, soak_facing), 0.0)
+						soak_reach = maxf(shore_reach(maps.current(), soak_at, soak_facing), 0.0) if str(p.get("seats", "")) == "shore" else 0.0
 						soak_entry = shore_entry(maps.current(), soak_at, soak_facing) if soak_reach > 0.0 else 0.0
 						if arg == "--soak=up":   # `--soak=up`: sat, and getting up from the first frame (the way out)
 							soak_phase = "up"
@@ -2243,7 +2243,9 @@ func soak(origin := Vector2i(-1, -1), facing := Vector2i.ZERO) -> Dictionary:
 		soak_entry = shore_entry(maps.current(), origin, facing) if soak_reach > 0.0 else 0.0
 	var note := String(soak_cfg.get("again_message", ""))
 	var bath := str(soak_cfg.get("day", "foot")) == "bath"
-	if not (bathed_today if bath else soaked_today):
+	if str(soak_cfg.get("day", "foot")) == "none":   # only sat down (Kajika-yu's bench): no rest of the day's
+		note = String(soak_cfg.get("message", ""))
+	elif not (bathed_today if bath else soaked_today):
 		if bath:
 			bathed_today = true
 		else:
@@ -2271,6 +2273,11 @@ func bath_open(cfg: Dictionary, t := -1.0) -> bool:
 ## Is the farmer at the footbath (sitting down, sat or getting up: kept still all the while)?
 func soaking() -> bool:
 	return soaking_now
+
+## Is the farmer in water now (a soak or a bath), not just sat on a bench (data/baths.json `day`
+## "none")? The bath's low camera (VistaRules.view_at) only then.
+func in_water() -> bool:
+	return soaking_now and str(soak_cfg.get("day", "foot")) != "none"
 
 
 ## Up from the footbath (E again while sitting down or sat): he gets up from where he is over
@@ -2457,7 +2464,7 @@ func _soak_step(delta: float) -> void:
 			if soak_t >= 1.0:
 				soak_phase = "sit"
 				var sfx := get_node_or_null("/root/Sfx")   # not named: tests load this script without the autoload
-				if sfx != null:
+				if sfx != null and bool(soak_cfg.get("splash", true)):   # a bench: no water
 					sfx.play("soak_in")
 		"up":
 			wade = wade.move_toward(Vector2.ZERO, delta * 3.0)   # to the edge they get out at

@@ -1091,6 +1091,32 @@ func _kajika() -> void:
 	check(not g.in_towel, "dressed again at the hut")
 	g.use_door(back)
 	check(g.maps.id == "kajika", "dressed: back down to the gorge")
+	# The bench by the changing house (the user, 2026-11-28): E from in front sits on it, facing the
+	# pool, dressed or in a towel; only sat: no rest, the baths' day kept, no water, no bath camera.
+	var bc: Dictionary = g.baths.get("bench", {})
+	var bench: Array = m.props.filter(func(p): return p.kind == "bath_bench")
+	check(bench.size() == 1 and str(bench[0].get("use", "")) == "soak" and str(bench[0].get("bath", "")) == "bench" and str(bc.get("day", "")) == "none" and not bool(bc.get("splash", true)), "the bench a seat (data/baths.json bench: day none, no splash)")
+	var front := Vector2i(bench[0].cell) + Vector2i.DOWN
+	check(m.tile(front) != "water" and not m.is_solid(front) and g.soak_spots(bench[0], m) == [[front, Vector2i.UP]], "sat on from the open cell in front of it")
+	g.go_to_map("kajika_yu", front, Vector2i.UP)
+	check(AH.interact_verb(front, Vector2i.UP) == "Sit", "the hint at the bench: Sit")
+	g.bathed_today = false
+	g.stamina = 10
+	FA.on_action("interact", front, Vector2i.UP)
+	check(g.soaking() and not g.in_water() and g.soak_reach == 0.0 and g.stamina == 10 and not g.bathed_today and said.back() == str(bc.message), "E: sat down, no rest and the bath still to have, not in the water")
+	var lifts := []
+	for i in int(g._soak_seconds("sit_seconds", 0.7) / 0.05) + 2:
+		g._process(0.05)
+		lifts.append(g.soak_lift())
+	var smooth := true
+	for i in range(1, lifts.size()):
+		smooth = smooth and absf(float(lifts[i]) - float(lifts[i - 1])) < 0.08
+	check(g.soak_phase == "sit" and g.soak_look() == Vector2i.DOWN and is_equal_approx(g.soak_seat(), float(bc.seat)) and is_equal_approx(g.soak_lift(), float(bc.lift)) and smooth, "sat on the plank turned to the pool, eased there (no jump)")
+	check(VistaRules.view_at("kajika_yu", front, g.in_water()).is_empty() or VistaRules.view_at("kajika_yu", front, g.in_water()) == VistaRules.view_at("kajika_yu", front, false), "no bath's low camera on the bench")
+	g.stop_soak()
+	g._process(g._soak_seconds("stand_seconds", 0.5) + 0.05)
+	check(not g.soaking() and Vector2i(g.maps.pos / 16.0) == front, "E again: up, back on the cell in front")
+	g.stamina = st
 	g.flags.erase("kajika_built")
 	g.message.disconnect(hear)
 	# Shadier (the user, 2026-11-25): under the wood's canopy the picture greener, the leaves'

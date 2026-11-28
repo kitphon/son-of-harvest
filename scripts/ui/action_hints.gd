@@ -126,7 +126,7 @@ static func interact_verb(origin: Vector2i, facing: Vector2i) -> String:
 	if use == "soak" and not Game.can_soak_at(origin, facing):
 		return ""   # the footbath: only from the middle of a long side (Game.soak_spots)
 	if use == "soak" and str(m.prop_at(c).get("bath", "")) != "":
-		return "Get in"   # a bath up to the shoulders (the sento's tub), not the feet
+		return "Sit" if str(Game.soak_config(m.prop_at(c)).get("day", "")) == "none" else "Get in"   # a bench (Kajika-yu's), else a bath up to the shoulders   # a bath up to the shoulders (the sento's tub), not the feet
 	if USE_VERBS.has(use):
 		return USE_VERBS[use]
 	if Game.in_greenhouse() and not Game.holding():   # the beds, as the field (FarmActions.interact)

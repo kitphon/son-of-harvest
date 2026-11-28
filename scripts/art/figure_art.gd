@@ -156,15 +156,15 @@ const POSES := {
 	# Soaking at the footbath (Game.soak): sat on its edge, the thighs toward the eye as a lap
 	# (_lap, from the front), the shins hanging down into the water, the hands at the knees; now
 	# and then the near foot stirs the water (1).
-	"soak": [[2, -1, 0, 1, 0, 1, -1], [2, -1, 1, 1, 0, 1, -1]],
+	"soak": [[2, -3, 0, -1, 0, -1, -3], [2, -3, 1, -1, 0, -1, -3]],
 	# On the way down onto the footbath's bench and up off it: bent at the knees, the hands going
 	# to them (Game.still_pose while soak_amount < 0.6).
-	"soak_down": [[1, -1, 0, 1, 0, 1, -1]],
+	"soak_down": [[1, -2, 0, 0, 0, 0, -2]],
 	# Sat on the bench, the legs lifted over the rim on the way into the water (and back out): the
 	# lap, the shins raised under it (Game.still_pose between sit_steps).
-	"soak_swing": [[2, -1, 4, 1, 4, 1, -1]],
+	"soak_swing": [[2, -3, 4, -1, 4, -1, -3]],
 	# Half way: the legs coming up off the bench (and down again into the water).
-	"soak_lift": [[2, -1, 2, 1, 2, 1, -1]],
+	"soak_lift": [[2, -3, 2, -1, 2, -1, -3]],
 	# In a bath up to the shoulders (data/baths.json, _bathe): only the head, the bare shoulders
 	# and a folded towel on the head over the water, which is the picture's bottom; a slow breath
 	# lifts them a pixel (1).
@@ -627,9 +627,9 @@ static func _lap(dst: Image, r: Dictionary, c: Dictionary, outfit: String) -> vo
 	var top: int = r.hip
 	var col: Color = c.get("s", c.get("l", c.k)) if outfit == "shirt_shorts" else c.get("l", c.k)
 	var dark: Color = c.get("S", c.get("L", c.K)) if outfit == "shirt_shorts" else c.get("L", c.K)
-	_r(L, r.bx - 4, top, 9, 2, col)
-	_r(L, r.bx - 4, top + 2, 9, 1, dark)
-	_r(L, r.bx, top, 1, 2, dark)
+	_r(L, r.bx - 6, top, 9, 2, col)   # the thighs forward the way the figure faces (screen left; the user saw them the other way)
+	_r(L, r.bx - 6, top + 2, 9, 1, dark)
+	_r(L, r.bx - 2, top, 1, 2, dark)
 	_stamp(dst, L)
 
 
