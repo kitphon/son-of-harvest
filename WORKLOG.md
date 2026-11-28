@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-28 — Kajika-yu: no pines, only trees that turn with the seasons
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user circled two dark green conifers behind the lanterns: take them out, put in
+  seasonal trees): the map's eight pines (three in the back row behind the changing house, one by
+  the west shore, one by the east bank, three at the south-west corner) are now maples (four),
+  ginkgos (two: gold in fall) and cherries (two), the same sizes; the wood past the edges was
+  already all maple and cherry (data/vista.json apron_trees). The maps' other pines stay.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: no pines on Kajika-yu).
+  Frames: soaking at the seat and wading east at 18:29 in fall (the back wood red, no dark green
+  cones). Smoke runs (title, `--demo`, town, mine 3, Kajika-yu in spring): 0 ERROR lines;
+  windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-28 — The green plate's real cause: the apron poking up through the bank
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, a fourth time, circling two spots from the path: "it's like a square plate
