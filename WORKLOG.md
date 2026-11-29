@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Mio's ride to Kajika-yu put aside: the way there on foot as it was
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: the farmer walks there as before; keep the boat for something else): no
+  talk_mio pick names her boat_ lines now, so Mio offers no ride; the lines, their Thai,
+  data/baths.json `boat` and Game.ride_boat_up / BOAT_FLAG stay, noted as waiting for another use.
+  The way to Kajika-yu is the walk: the river's west door, the gorge, the clearing.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_shops: Mio offers no ride with the
+  pool built; the ride itself still lands on its spawn when asked for). Frame: talking to Mio at
+  08:30 with the pool built: her traps line, no choices. Smoke runs (title, `--demo`, town, mine
+  3, the river talk): 0 ERROR lines; windowed `--quit-after 150`: exit 0.
+- Left / next: a use for the boat ride, when the user has one.
+
 ## 2026-11-29 — Undone: the jetty in Kajika-yu (back to the boat landing on the gorge's path)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, standing by the new jetty on the pool's south shore: confusing and odd; put it

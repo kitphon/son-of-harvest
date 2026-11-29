@@ -651,13 +651,11 @@ func _kajika_job() -> void:
 		and not g.flags.has("kajika_work") and g.house_rooms() == 0, "done on day 5: kajika_built, the path open, no room counted")
 	check(said.has("Hachiro the carpenter has finished the hot spring pool."), "the morning's word")
 	check("kajika" in rows.call(), "the tab shows it built")
-	# Then Mio's boat up the gorge (data/baths.json boat): offered on the river by day, not in
-	# winter; "Take me up" runs the clock on and sets the farmer down on the gorge's shore path.
+	# Mio's boat up the gorge (data/baths.json boat): kept for another use but offered by no talk
+	# (the user wants the walk to Kajika-yu as it was); the ride itself still works when asked for.
 	var ts := {"year": 1, "season": "spring", "day": 8, "weekday": "mon", "weather": "sunny", "flags": g.flags,
 		"time": 600, "band": 2, "again": false, "day_number": 8, "map": "river"}
-	check(Talk.pick("mio", ts) in ["boat_1", "boat_2"], "Mio offers the ride once it is built: %s" % Talk.pick("mio", ts))
-	check(not Talk.pick("mio", ts.merged({"season": "winter"}, true)).begins_with("boat"), "not in winter")
-	check(not Talk.pick("mio", ts.merged({"flags": {}}, true)).begins_with("boat"), "not before the pool")
+	check(not Talk.pick("mio", ts).begins_with("boat"), "Mio offers no ride to Kajika-yu: %s" % Talk.pick("mio", ts))
 	var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/talk_mio.json"))
 	var b1: Dictionary = lines.lines.filter(func(l): return str(l.get("id", "")) == "boat_1")[0]
 	check(b1.choices[0].set.get(g.BOAT_FLAG, "") == "yes", "its first choice sets boat_up")

@@ -101,7 +101,7 @@
 		"seat_message": "Sit down on the bench from in front of it."
 	},
 	"boat": {
-		"_note": "Mio's boat up the gorge (the ROADMAP's later way to Kajika-yu; 2026-11-29): once kajika_built, her boat_ lines on the river by day (talk_mio.json, not in winter) offer a ride; \"Take me up\" sets boat_up and when the box closes Game.ride_boat_up runs the clock on `minutes` and sets the farmer down on map `to` at `spawn` facing `facing` (the gorge's shore path by the way into the clearing), saying `message`. Free: she is going up anyway. The walk back is the shore path.",
+		"_note": "Mio's boat up the gorge (the ROADMAP's later way to Kajika-yu; 2026-11-29). Not offered now: the user wants the walk to Kajika-yu as it was and the ride kept for another use, so no talk_mio pick names her boat_ lines; this, Game.ride_boat_up and the lines wait for it. When offered, her boat_ lines' first choice \"Take me up\" sets boat_up and when the box closes Game.ride_boat_up runs the clock on `minutes` and sets the farmer down on map `to` at `spawn` facing `facing` (the gorge's shore path by the way into the clearing), saying `message`. Free: she is going up anyway. The walk back is the shore path.",
 		"to": "kajika",
 		"spawn": [1, 5],
 		"facing": "left",
