@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Kajika Gorge's rock wall taken out: a wooded bank behind the path
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: the long earth wall shutting in the back of the path looks silly; take it
+  out): the gorge's rock_wall rows (0-2) are grass now, the map no longer `"cliff": "gorge"`, and
+  GorgeCliff is gone with MapData.cliff (nothing else used it; a plain rock_wall is the block a
+  cell as before). The north side is a wooded bank: maples, cherries and ginkgos along rows 0-1
+  and 3, wild undergrowth, the wood running on past the edge (data/vista.json apron_trees
+  kajika); the pines on both banks became maples, cherries and ginkgos (no pines, as at
+  Kajika-yu). The path, the river, the doors and the lantern as before.
+- Checked: test_maps `_gorge_bank` (no rock cells, no pines, trees along the north rows in all
+  five four-cell spans, the shore path open end to end) replaces `_gorge_cliff`. Frames
+  `kajika@13,3`, `@5,4`, `@18,5` at 12:35: trees and grass behind the path, no wall.
+  All 46 tests/test_*.gd print `OK (0 failed)`. Smoke runs (title, `--demo`, town, mine 3, the
+  gorge): 0 ERROR lines; windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look at the gorge.
+
 ## 2026-11-29 — Trees fade only where their crown covers the farmer
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, in Kajika Gorge under the cliff: an earth-coloured slab stands beside the farmer;
