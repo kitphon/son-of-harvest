@@ -38,7 +38,7 @@
 			],
 			"solid": true,
 			"flag": "house_work",
-			"unless": "farm_work",
+			"unless": ["farm_work", "kajika_work"],
 			"use": "examine",
 			"message": "Planed boards, stacked to keep dry. Hachiro's saw rests on top."
 		},

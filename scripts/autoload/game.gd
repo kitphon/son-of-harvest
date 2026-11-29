@@ -3508,9 +3508,10 @@ func keeper_away_text(s: Shop) -> String:
 	var b := shop(str(house_job.get("shop", ""))) if flags.has(BUILD_FLAG) else null
 	if b != null and b.builder == s.keeper and b.builds.has(house_job.build):
 		var what := b.item_name(house_job.build).to_lower()
+		var own: Dictionary = b.builds[house_job.build]   # a job away from the farm says where (Kajika-yu: the gorge)
 		if int(house_job.get("late", 0)) > 0:
-			return b.build_away_late % [what, date_of(int(house_job.ready)).get_slice(",", 0)]
-		return b.build_away % what
+			return str(own.get("away_late", b.build_away_late)) % [what, date_of(int(house_job.ready)).get_slice(",", 0)]
+		return str(own.get("away", b.build_away)) % what
 	if s.festival_away != "" and festival_today() != "":
 		return s.festival_away % Festivals.name_of(festival_today())
 	return s.away
@@ -3847,7 +3848,7 @@ func shop_room(id: String, item: String) -> int:
 
 ## Orders house extension `build` at shop `id` (Shop.start_build); one at a time, saved.
 func shop_build(id: String, build: String) -> Dictionary:
-	var r := shop(id).start_build(money, build, house_built, house_job, day_number())
+	var r := shop(id).start_build(money, build, house_built, house_job, day_number(), flags)
 	if r.ok:
 		house_job = r.job
 		house_job.shop = id
@@ -3936,7 +3937,7 @@ func house_rooms() -> int:
 	var n := 0
 	for b in house_built:
 		var sid := _builder_shop(b)
-		n += int(sid != "" and not shop(sid).builds[b].has("farm"))
+		n += int(sid != "" and not shop(sid).builds[b].has("farm") and not shop(sid).builds[b].has("site"))   # a job off the farm (Kajika-yu) is no room either
 	return n
 
 
@@ -3957,6 +3958,8 @@ func _finish_build(job: Dictionary) -> void:
 	if not job.build in house_built:
 		house_built.append(job.build)
 	var b: Dictionary = s.builds[job.build]
+	if str(b.get("sets", "")) != "":   # a story flag the finished job sets (Kajika-yu: kajika_built opens the gorge's path)
+		flags[str(b.sets)] = true
 	if b.has("chest_slots"):
 		inventory.grow("chest", int(b.chest_slots))
 	if house_job.get("build", "") == job.build:

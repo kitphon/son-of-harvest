@@ -35,6 +35,7 @@ func _init() -> void:
 	_builds()
 	_builder_away()
 	_build_storm_day()
+	_kajika_job()
 	_rod()
 	_extras_save()
 	_ores_and_finds()
@@ -99,6 +100,9 @@ func _data() -> void:
 			last = int(e.slots)
 		for b in s.builds:
 			check(s.build_map == MapManager.HOME and int(s.builds[b].price) > 0 and int(s.builds[b].days) >= 1, "data: %s builds %s" % [id, b])
+			if s.builds[b].has("site"):   # built away from the farm and the house (Kajika-yu's pool): a story flag before and after, Hachiro's own plan
+				check(str(s.builds[b].get("needs", "")) != "" and str(s.builds[b].get("sets", "")) != "" and str(s.builds[b].get("work_flag", "")) != "", "data: the site job %s has needs, sets and a work flag" % b)
+				continue
 			var on_map := str(s.builds[b].get("farm", "house"))   # a farm job builds onto that building's map
 			if on_map == "silo":   # the silo is no animal home and has no map of its own: the farm's footprint and its rules
 				check(str(Animals.data().get("silo", {}).get("build", "")) == b and FarmGrid.SILO.has_area(), "data: animals.json silo is built by %s" % b)
@@ -116,7 +120,7 @@ func _data() -> void:
 				var wing: Dictionary = Animals.data().homes[on_map].get("wing", {})
 				check(str(wing.get("build", "")) == b, "data: homes.%s.wing is built by %s" % [on_map, b])
 	# Every mix of extensions makes a house that still has its futon, door and spawns free.
-	var ext: Array = Shop.make("general", crops, foods).builds.keys().filter(func(b): return not Shop.make("general", crops, foods).builds[b].has("farm"))   # the farm jobs: test_animals
+	var ext: Array = Shop.make("general", crops, foods).builds.keys().filter(func(b): return not Shop.make("general", crops, foods).builds[b].has("farm") and not Shop.make("general", crops, foods).builds[b].has("site"))   # the farm jobs: test_animals; a site job (Kajika-yu) changes no house
 	for mask in 1 << ext.size():
 		var on := []
 		for i in ext.size():
@@ -595,6 +599,66 @@ func _builder_away() -> void:
 	g.free()
 	b.free()
 	MapManager.set_built([])
+
+
+## Kajika-yu's pool (Baths step 4b): Mio's news of the warm spring (mio_warm_water, talking to her
+## on the river from heart band 1, once) sets kajika_heard; only then does the store's build tab
+## offer the hot spring pool; Hachiro builds it up the gorge (building_kajika, his own note on the
+## smithy counter, no lumber by the farmhouse), no room on the record, and when it is done
+## kajika_built opens the river map's west door.
+func _kajika_job() -> void:
+	var g := _new_game()
+	var said := []
+	g.message.connect(func(t): said.append(t))
+	g.money = 30000
+	g.hour = 10
+	var rows := func() -> Array:
+		var m := ShopMenu.new(g, "general")
+		m.next_tab(2)
+		return m.rows().map(func(r): return str(r.item))
+	check(m_tab_ok(g) and not "kajika" in rows.call() and not g.shop_build("general", "kajika").ok and g.money == 30000,
+		"the pool not offered before Mio's news")
+	var t := EventTriggers.open("river")
+	var st := {"year": 1, "season": "spring", "day": 3, "weekday": "wed", "time": 600, "weather": "sunny",
+		"flags": {}, "seen": {}, "cell": Vector2i.ZERO, "who": "mio", "hearts": {"mio": 1}}
+	check(t.error == "" and t.pick("talk", st) == "mio_warm_water", "talking to Mio on the river at band 1 plays mio_warm_water")
+	check(t.pick("talk", st.merged({"hearts": {"mio": 0}}, true)) != "mio_warm_water", "not at band 0")
+	check(t.pick("talk", st.merged({"flags": {"kajika_heard": true}}, true)) != "mio_warm_water", "only once (kajika_heard)")
+	check(t.pick("talk", st.merged({"hearts": {"mio": 3}}, true)) == "heart_mio", "her heart event first at band 3")
+	var ev: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/events/mio_warm_water.json"))
+	check(ev.steps.any(func(s): return s.get("do", "") == "set" and s.flags.get("kajika_heard", false)), "the event sets kajika_heard")
+	g.flags["kajika_heard"] = true
+	check("kajika" in rows.call(), "after it the build tab offers the hot spring pool")
+	var price := int(Shop.make("general", crops, foods).builds.kajika.price)
+	var r: Dictionary = g.shop_build("general", "kajika")
+	check(r.ok and g.money == 30000 - price and r.note == "Ordered the hot spring pool for %d G. Done in 5 days." % price, "ordered: %s" % r.note)
+	g.end_day()
+	g.weather_today = "sunny"
+	g.hour = 10
+	check(g.flags.has("kajika_work") and g.flags.get(g.BUILD_FLAG) == "kajika" and not g.flags.has(g.FARM_FLAG), "day 1: under way up the gorge, no farm job")
+	var v: Dictionary = Villagers.all().get("hachiro", {})
+	check(Villagers.pick_plan(v, g.trigger_state(Vector2i.ZERO)) == "building_kajika", "Hachiro on his gorge plan")
+	check(not g.open_shop("smithy") and said.back() == "A note on the counter: \"Up Kajika Gorge, building the hot spring pool. -Hachiro\"",
+		"the smithy note says the gorge: %s" % said.back())
+	var farm_raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/farm.json"))
+	var lumber: Array = farm_raw.props.filter(func(p): return str(p.kind) == "lumber" and str(p.get("flag", "")) == "house_work")
+	check(lumber.size() == 1 and "kajika_work" in lumber[0].get("unless", []), "no lumber by the farmhouse for it")
+	var door: Dictionary = MapManager.data("river").doors.filter(func(d): return str(d.get("to", "")) == "kajika")[0]
+	check(not g.door_unlocked(door), "the shore path still shut while he builds")
+	for i in 4:
+		g.end_day()
+	check(g.has_built("kajika") and g.flags.get("kajika_built", false) and g.door_unlocked(door) and g.house_job.is_empty()
+		and not g.flags.has("kajika_work") and g.house_rooms() == 0, "done on day 5: kajika_built, the path open, no room counted")
+	check(said.has("Hachiro the carpenter has finished the hot spring pool."), "the morning's word")
+	check("kajika" in rows.call(), "the tab shows it built")
+	g.free()
+	MapManager.set_built([])
+
+
+func m_tab_ok(g: Node) -> bool:
+	var m := ShopMenu.new(g, "general")
+	m.next_tab(2)
+	return m.tab_id() == "build"
 
 
 ## A day of the job that Hachiro doesn't spend building (a storm keeps him at the forge)

@@ -54,7 +54,9 @@ func rows() -> Array[Dictionary]:
 		"build":
 			var out: Array[Dictionary] = []
 			for id in shop.builds:
-				out.append(shop.build_offer(id, g.house_built, g.house_job))
+				var offer := shop.build_offer(id, g.house_built, g.house_job, g.flags)
+				if not offer.is_empty():   # a job not offered yet (its `needs` flag unset)
+					out.append(offer)
 			return out
 		"sell":
 			return shop.sellable(g.inventory)

@@ -1,0 +1,39 @@
+{
+	"_note": "Mio tells the farmer of the warm spring up Kajika Gorge (Baths step 4b): the first talk with her on the river once her heart band reaches 1, before kajika_heard is set (triggers_river.json, after her heart events). Sets kajika_heard, so the general store's build tab offers the hot spring pool (data/shops.json builds kajika); Hachiro builds it in 5 days and kajika_built opens the shore path. Mio acts from where the talk found her, faces the farmer through the lines and goes back to her day plan. Format: README.md, Events.",
+	"steps": [
+		{
+			"do": "actor",
+			"who": "mio",
+			"at": "plan",
+			"face": "farmer"
+		},
+		{
+			"do": "face",
+			"dir": "mio"
+		},
+		{
+			"do": "wait",
+			"seconds": 0.3
+		},
+		{
+			"do": "say",
+			"dialogue": "mio_warm_water"
+		},
+		{
+			"do": "set",
+			"flags": {
+				"kajika_heard": true
+			}
+		},
+		{
+			"do": "actor",
+			"who": "mio",
+			"to": "plan"
+		},
+		{
+			"do": "actor",
+			"who": "mio",
+			"leave": true
+		}
+	]
+}

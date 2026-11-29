@@ -1,0 +1,26 @@
+{
+	"_note": "Lines for Mio's event mio_warm_water (data/events/mio_warm_water.json; triggers_river.json): the first talk with Mio on the river once her heart band reaches 1, before the farmer has heard it. She found warm water seeping out of the cliff up Kajika Gorge, past the fallen rock that shuts the shore path, and says Hachiro could build a pool there; the store takes the order (data/shops.json builds kajika, offered once kajika_heard is set). Our own scene.",
+	"lines": [
+		{
+			"speaker": "mio",
+			"mood": "surprised",
+			"text": "Farmer, wait. You won't believe what I found up the gorge this morning."
+		},
+		{
+			"speaker": "mio",
+			"mood": "neutral",
+			"text": "Past the fallen rock, where the shore path gives out, water seeps out of the cliff. Warm water. It steams even at noon."
+		},
+		{
+			"speaker": "mio",
+			"mood": "happy",
+			"text": "I put a hand in and didn't want to take it out. A pool there, under the maples... Hachiro could clear the path and build one."
+		},
+		{
+			"speaker": "mio",
+			"mood": "happy",
+			"text": "Ask at the general store, the way you'd order a new room. If you do, the first soak is mine. Deal?",
+			"next": "end"
+		}
+	]
+}

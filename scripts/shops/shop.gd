@@ -462,11 +462,14 @@ static func give_back(inv: Inventory, job: Dictionary) -> String:
 
 ## The order for extension `id` given what is `built` and the `job` underway ({build, ready}):
 ## {item, price, days, state, ready?} with state offer / done / building (this one) / busy
-## (another one); {} when the shop doesn't build it.
-func build_offer(id: String, built: Array, job: Dictionary) -> Dictionary:
+## (another one); {} when the shop doesn't build it, or not yet: a job with `needs` (a story
+## flag: Kajika-yu's kajika_heard, from Mio's event) is offered only once `flags` has it.
+func build_offer(id: String, built: Array, job: Dictionary, flags: Dictionary = {}) -> Dictionary:
 	if not builds.has(id):
 		return {}
 	var b: Dictionary = builds[id]
+	if str(b.get("needs", "")) != "" and not flags.has(str(b.needs)) and not id in built:
+		return {}
 	var out := {"item": id, "price": int(b.get("price", 0)), "days": maxi(int(b.get("days", 1)), 1), "state": "offer"}
 	if id in built:
 		out.state = "done"
@@ -481,8 +484,8 @@ func build_offer(id: String, built: Array, job: Dictionary) -> Dictionary:
 
 ## Orders extension `id` on day `today`, paid now; the result has the job {build, ready}. It
 ## is finished overnight going into the ready day (Game.end_day).
-func start_build(money: int, id: String, built: Array, job: Dictionary, today: int) -> Dictionary:
-	var offer := build_offer(id, built, job)
+func start_build(money: int, id: String, built: Array, job: Dictionary, today: int, flags: Dictionary = {}) -> Dictionary:
+	var offer := build_offer(id, built, job, flags)
 	if offer.is_empty():
 		return _no(money, "%s doesn't build that." % name)
 	match str(offer.state):

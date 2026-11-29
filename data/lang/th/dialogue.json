@@ -1,6 +1,10 @@
 {
 	"_note": "Thai for dialogue lines (data/dialogue), keyed by the English line. Done so far: the opening, the first morning, the shop greetings, the pond, the bin note, the rainy day, the clinic, the things to look at (farm, house, village, hill), the festival greetings, the year record and the recipe lessons. Also the villagers' daily talk, the heart events, the contests, marriage, the goal notes, the village record and the child's news and birth. Spaces split the phrases so the text box can wrap them.",
 	"text": {
+		"Farmer, wait. You won't believe what I found up the gorge this morning.": "เดี๋ยวก่อน ชาวไร่ เมื่อเช้าฉันไปเจออะไรในโตรกมา ไม่เชื่อแน่ ๆ",
+		"Past the fallen rock, where the shore path gives out, water seeps out of the cliff. Warm water. It steams even at noon.": "เลยหินที่ถล่มลงมาตรงที่ทางเดินริมฝั่งขาด มีน้ำซึมออกมาจากหน้าผา น้ำอุ่นด้วยนะ ขนาดเที่ยงยังมีไอลอยขึ้นมาเลย",
+		"I put a hand in and didn't want to take it out. A pool there, under the maples... Hachiro could clear the path and build one.": "ฉันลองจุ่มมือลงไป ไม่อยากเอาขึ้นเลย ถ้ามีบ่อตรงนั้นใต้ต้นเมเปิลล่ะก็... ฮาจิโร่น่าจะเคลียร์ทางแล้วสร้างให้ได้",
+		"Ask at the general store, the way you'd order a new room. If you do, the first soak is mine. Deal?": "ไปสั่งที่ร้านขายของสิ แบบเดียวกับสั่งต่อห้อง ถ้าสร้างเสร็จ ฉันขอแช่คนแรกนะ ตกลงไหม",
 		"Out already? Then so am I. Wait for me by the noren.": "ขึ้นแล้วเหรอ งั้นฉันขึ้นด้วย รอฉันที่ผ้าโนเรนนะ",
 		"Home. I'll make us something warm before bed.": "ถึงบ้านแล้ว เดี๋ยวฉันชงอะไรอุ่น ๆ ให้ก่อนนอน",
 		"Wait, I'm coming too. Don't leave without me.": "เดี๋ยว ฉันขึ้นด้วย อย่าทิ้งฉันไปนะ",

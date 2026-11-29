@@ -10,6 +10,36 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Baths step 4b: Mio's news of the warm spring, Hachiro builds Kajika-yu
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: carry on; ROADMAP's next open step): Kajika-yu is unlocked in play now, not
+  only by the `kajika_built` dev flag.
+  - Mio's event `mio_warm_water` (data/events, data/dialogue/mio_warm_water.json, Thai in
+    data/lang/th/dialogue.json): the first talk with her on the river from heart band 1, after her
+    heart events (triggers_river.json `not_flags` kajika_heard / kajika_built): past the fallen
+    rock up the gorge warm water seeps out of the cliff; Hachiro could build a pool; order it at
+    the general store like a room. Sets `kajika_heard`.
+  - The store's build tab then offers the hot spring pool (data/shops.json builds `kajika`):
+    15000 G, 5 days, between the barn's extension and the second room (a late reward; the bath
+    there is free and the day's best). New build keys: `needs` (a flag it is offered only after;
+    Shop.build_offer / start_build take the flags, ShopMenu leaves a job out until then), `sets`
+    (a flag set when done: kajika_built, the river map's west door; Game._finish_build), `site`
+    (built away from the farm and the house: no house or farm change, not a room on the record:
+    Game.house_rooms), its own `away` / `away_late` counter notes (Game.keeper_away_text).
+  - Hachiro's `building_kajika` plan (work_flag `kajika_work`, his rule before the farm ones):
+    smithy, through the village and the river map to the gorge by 08:00, working at its west end,
+    back at the smithy by 17:50. The farmhouse's lumber stays away (farm.json `unless`
+    kajika_work). No lumber item exists in the game, so it is money only like his other jobs
+    (DESIGN said money and wood).
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_shops `_kajika_job`: not offered
+  before the news, the trigger at band 1 only, once, her heart event first at band 3, the event
+  sets the flag, offered after it, the order note, day 1 under way with no farm job, Hachiro on
+  his gorge plan, the smithy note, no farmhouse lumber, the door shut while he builds, done on
+  day 5 with kajika_built and the door open, no room counted; the data test's site case).
+  Frames: the event's first line by Mio's hut, the build tab with the pool. Smoke runs (title,
+  `--demo`, town, mine 3, the event): 0 ERROR lines; windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look at it in play; later Mio's boat up the gorge.
+
 ## 2026-11-29 — Narrow things fade only over the farmer's body
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, standing before the changing house at Kajika-yu: the snow-viewing lantern

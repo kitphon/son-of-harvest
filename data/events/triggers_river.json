@@ -1,9 +1,10 @@
 {
-	"_note": "Events on the river south of the village (data/maps/river.json): Mio's heart events (bands 3, 5 and 6) when the farmer talks to her at her traps or mending nets. Format: README.md, Events.",
+	"_note": "Events on the river south of the village (data/maps/river.json): Mio's heart events (bands 3, 5 and 6) when the farmer talks to her at her traps or mending nets, and after them her news of the warm spring up the gorge (mio_warm_water, from band 1, once). Format: README.md, Events.",
 	"rows": [
 		{"event": "heart_mio", "on": "talk", "who": "mio", "hearts": {"mio": [3, 6]}},
 		{"event": "heart_mio_5", "on": "talk", "who": "mio", "hearts": {"mio": [5, 6]}, "seen": ["heart_mio"]},
 		{"event": "heart_mio_6", "on": "talk", "who": "mio", "hearts": {"mio": [6, 6]}, "seen": ["heart_mio_5"]},
+		{"event": "mio_warm_water", "on": "talk", "who": "mio", "hearts": {"mio": [1, 6]}, "not_flags": ["kajika_heard", "kajika_built"]},
 		{"event": "heart_shino", "on": "talk", "who": "shino", "hearts": {"shino": [3, 6]}},
 		{"event": "heart_shino_5", "on": "talk", "who": "shino", "hearts": {"shino": [5, 6]}, "seen": ["heart_shino"]},
 		{"event": "heart_shino_6", "on": "talk", "who": "shino", "hearts": {"shino": [6, 6]}, "seen": ["heart_shino_5"]},
