@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Kajika-yu's bench: the farmer further forward
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, in the game: move him forward a little more, the legs still sink into the
+  bench): data/baths.json `bench` `seat` 0.85 -> 0.7 (the walking key 0.7 -> 0.55, the bending and
+  sat keys 0.7), the lift kept at 0.16. Tried in a towel side by side: 0.7 / 0.16, 0.7 / 0.22,
+  0.6 / 0.18, 0.6 / 0.24; from 0.7 the legs hang wholly in front of the plank, the feet to the
+  ground, and at 0.16 the lap is level with its top.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)`. Frames: in a towel at 16:30, dressed at
+  17:30. Smoke runs (title, `--demo`, town, mine 3, the bench): 0 ERROR lines; windowed
+  `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-28 — Kajika-yu's bench: sat on the plank's front edge
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, sat on the bench in a towel: the hips seem to float above it): data/baths.json
