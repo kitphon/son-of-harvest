@@ -732,7 +732,7 @@ static func landing(w: FarmWorld, r: Rect2) -> void:
 	var post := p.st(Color("4a3424"))
 	var board := p.st(Color("9a7650"))
 	var dark := p.st(Color("7a5a3a"))
-	var top := 0.16
+	var top := MapData.LANDING_TOP - 0.04   # the boards' top is LANDING_TOP: figures stand on it (MapData.deck_at)
 	for x in [r.position.x + 0.15, r.end.x - 0.22]:
 		for z in [r.position.y - 0.25, r.end.y - 0.2]:
 			FarmProps.block(post, Rect2(x, z, 0.07, 0.07), -0.1 - SunkenGround.DROP, Rect2(x, z, 0.07, 0.07), top)   # down into the sunk river

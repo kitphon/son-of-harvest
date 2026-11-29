@@ -467,6 +467,11 @@ func _soft_pond() -> void:
 		for b in range(a + 1, stones.size()):
 			gaps = gaps and (stones[a].pos as Vector2).distance_to(stones[b].pos) >= PondShape.STONE_GAP
 	check(stones.size() > 20 and ok_stones and gaps, "shore stones: %d along the waterline, each on it, none crowding another" % stones.size())
+	var riv: MapData = MapManager.data("river")
+	var stage := riv.props.filter(func(p) -> bool: return str(p.kind) == "landing")
+	var on_stage := Vector2(stage[0].cell) + Vector2(0.5, 0.5) if not stage.is_empty() else Vector2.ZERO
+	check(stage.size() == 1 and is_equal_approx(riv.deck_at(on_stage), MapData.LANDING_TOP) and riv.deck_at(on_stage + Vector2(0, -1.0)) == 0.0
+		and riv.deck_at(on_stage + Vector2(0, -0.75)) < MapData.LANDING_TOP, "a figure on the river's landing stage stands on its planks, eased up from the bank (Mio sank into them, the user)")
 	var ky: MapData = MapManager.data("kajika_yu")
 	check(not ky.props.any(func(p) -> bool: return str(p.kind) == "pine"), "Kajika-yu: no pines, only trees that turn with the seasons (the user, 2026-11-28)")
 	var ferns := ky.props.filter(func(p) -> bool: return str(p.kind) == "fern")

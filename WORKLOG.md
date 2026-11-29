@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Figures stand on the river's landing stage, not sunk in it
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, in Mio's warm-spring scene: Mio's legs sink into the wood): her spots on the
+  river reach onto the landing stage's planks, 0.2 up, but figures were drawn at the ground.
+  MapData.deck_at (the height both views' figures stand at: the farmer in Main3D, the villagers
+  in VillagerSprites) now gives a landing prop's planks LANDING_TOP, eased up over LANDING_EASE
+  (0.2 cells) from its shore end; MapData.landing_rect is the planks' rect, OutdoorProps.landing
+  builds its boards to LANDING_TOP.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: on the stage at its top, 0 on
+  the gravel, eased between). Frames before / after of the scene at 10:00: her legs cut by the
+  planks, then standing on them. Smoke runs (title, `--demo`, town, mine 3, the event): 0 ERROR
+  lines; windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-29 — Baths step 4b: Mio's news of the warm spring, Hachiro builds Kajika-yu
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user: carry on; ROADMAP's next open step): Kajika-yu is unlocked in play now, not

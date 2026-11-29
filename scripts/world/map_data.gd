@@ -268,12 +268,28 @@ func rails() -> Array[Rect2]:
 
 
 ## How high the ground under `p` (cells) stands for a figure: the deck's height on a bridge
-## (deck_height), else 0.
+## (deck_height), on a landing stage's planks LANDING_TOP (eased up over LANDING_EASE from its
+## shore end: Mio stood sunk in them, the user 2026-11-29), else 0.
 func deck_at(p: Vector2) -> float:
 	for r in decks():
 		if r.has_point(p):
 			return deck_height(r, p.y)
+	for pr in props:
+		if pr.kind == "landing":
+			var r := landing_rect(Vector2i(pr.cell), Vector2i(pr.get("size", [1, 1])))
+			if r.has_point(p):
+				return LANDING_TOP * smoothstep(0.0, 1.0, (p.y - r.position.y) / LANDING_EASE)
 	return 0.0
+
+
+const LANDING_TOP := 0.2    # a landing stage's planks' top (OutdoorProps.landing: on posts 0.16, boards 0.04)
+const LANDING_EASE := 0.2   # cells from its shore end over which a figure steps up onto it
+
+
+## A landing stage's planks (cells) for a prop at `cell` of `size`: out from the bank a little
+## before its cell (OutdoorProps.landing lays the same).
+static func landing_rect(cell: Vector2i, size: Vector2i) -> Rect2:
+	return Rect2(cell.x + 0.1, cell.y - 0.3, size.x - 0.2, size.y + 0.35)
 
 
 ## The deck of bridge `r` at `y` (cells along it): 0 at each end, eased up over DECK_RAMP cells to
