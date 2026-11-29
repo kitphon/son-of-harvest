@@ -17,6 +17,10 @@ const VERMILION := Color("c8442c")
 var map: MapData
 
 
+## The trees: they fade only over the farmer's body, not for the ground round them (Occluders.add).
+const BODY_ONLY: Array[String] = ["pine", "maple", "sakura", "ginkgo", "persimmon"]
+
+
 func build(m: MapData) -> void:
 	for step in build_steps(m):
 		step.call()
@@ -29,7 +33,7 @@ func build_steps(m: MapData) -> Array[Callable]:
 	var steps: Array[Callable] = [_make_tile_ground, _make_walls, _make_pond_stones]
 	for p in map.props:
 		steps.append(occlude.bind(_prop.bind(p), house_tag(p) if str(p.kind) == "village_house" else "",
-			Occluders.THIN if str(p.kind) == "bamboo" else Occluders.FADED))
+			Occluders.THIN if str(p.kind) == "bamboo" else Occluders.FADED, not str(p.kind) in BODY_ONLY))
 	if not map.indoor:
 		steps.append(_make_village_smoke)
 	if not map.sheltered and not map.indoor:

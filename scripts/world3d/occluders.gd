@@ -19,8 +19,12 @@ const RING := 1.25       # cells round the feet that should stay in view
 ## A thing no wider than this (cells, its box across x and z: a stone lantern, the snow-viewing
 ## lantern on its rock) is kept out of the way only of the farmer's body, not the ring of ground
 ## round them: too small to hide a patch of ground, it faded below the farmer while hiding
-## nothing (the user, 2026-11-29). Roofs and trees, wider, keep the ring.
+## nothing (the user, 2026-11-29). Roofs, wider, keep the ring.
 const NARROW := 1.25
+## Trees never keep the ring either (`ring` false in add, MapWorld.BODY_ONLY): their box is the
+## whole crown's, its corners empty, so a pine one cell behind and to the side of the farmer
+## faded into a grey slab against the gorge's wall while hiding nothing (the user, 2026-11-29);
+## and a tree is tested as the round cylinder inside its box (_round_hides), not the box.
 ## Points on the farmer that must stay visible (feet to head), then the ring round them.
 const BODY_HEIGHTS: Array[float] = [0.15, 0.6, 1.1]
 const RING_HEIGHT := 0.4
@@ -31,8 +35,9 @@ var _groups: Array[Dictionary] = []   # {nodes: Array[GeometryInstance3D], box: 
 ## Adds the meshes `nodes` (world-space children of a world at the origin) as one thing;
 ## too low ones are left out. Returns whether it was added. A `tag` names the thing for those
 ## that follow it (the hearth smoke of a house reads fade_of_tag of its own house). `most` is how
-## see-through it gets in the way (FADED; THIN for a bamboo clump).
-func add(nodes: Array, tag := "", most := FADED) -> bool:
+## see-through it gets in the way (FADED; THIN for a bamboo clump). `ring` false: it fades only
+## over the farmer's body, never for the ground round them (trees).
+func add(nodes: Array, tag := "", most := FADED, ring := true) -> bool:
 	var geo: Array[GeometryInstance3D] = []
 	var box := AABB()
 	for n in nodes:
@@ -52,7 +57,7 @@ func add(nodes: Array, tag := "", most := FADED) -> bool:
 			for n in geo:
 				if n.material_override == m:
 					n.material_override = mine
-	_groups.append({"nodes": geo, "box": box, "now": 0.0, "target": 0.0, "tag": tag, "most": most})
+	_groups.append({"nodes": geo, "box": box, "now": 0.0, "target": 0.0, "tag": tag, "most": most, "ring": ring})
 	return true
 
 
@@ -78,8 +83,8 @@ const HELD_HERE := 4
 
 
 ## Adds everything `parent` got after it had `first` children (what one builder made).
-func add_children_from(parent: Node, first: int, tag := "", most := FADED) -> bool:
-	return add(parent.get_children().slice(first), tag, most)
+func add_children_from(parent: Node, first: int, tag := "", most := FADED, ring := true) -> bool:
+	return add(parent.get_children().slice(first), tag, most, ring)
 
 
 func count() -> int:
@@ -127,7 +132,7 @@ func fade_of_tag(tag: String) -> float:
 ## `back` (unit, from the ground towards the eye) and moves its fade `delta` seconds on.
 func update(feet: Vector3, back: Vector3, delta: float) -> void:
 	for g in _groups:
-		g.target = float(g.get("most", FADED)) if hides(g.box, feet, back) else 0.0
+		g.target = float(g.get("most", FADED)) if hides(g.box, feet, back, bool(g.get("ring", true))) else 0.0
 		var was: float = g.now
 		g.now = move_toward(g.now, g.target, SPEED * delta)
 		if g.now != was:
@@ -153,10 +158,12 @@ static func _set_alpha(n: GeometryInstance3D, alpha: float) -> void:
 
 
 ## Does `box` stand in front of (nearer the camera than) the farmer at `feet` and cover the
-## farmer or (unless NARROW) the ground within RING of them?
-static func hides(box: AABB, feet: Vector3, back: Vector3) -> bool:
+## farmer or (unless NARROW, or `ring` false) the ground within RING of them?
+static func hides(box: AABB, feet: Vector3, back: Vector3, ring := true) -> bool:
 	if (box.get_center() - feet).dot(Vector3(back.x, 0, back.z)) <= 0.0:
 		return false   # behind the farmer: it can't be in the way
+	if not ring:
+		return _round_hides(box, feet, back)   # a tree: its round crown over the body only
 	for y in BODY_HEIGHTS:
 		if box.intersects_ray(feet + Vector3(0, y, 0), back) != null:
 			return true
@@ -166,5 +173,29 @@ static func hides(box: AABB, feet: Vector3, back: Vector3) -> bool:
 		var a := TAU * i / 8.0
 		var p := feet + Vector3(cos(a) * RING, RING_HEIGHT, sin(a) * RING)
 		if not box.has_point(p) and box.intersects_ray(p, back) != null:   # ground under it isn't in view anyway
+			return true
+	return false
+
+
+## Does a tree in `box` hide the farmer's body? The tree taken as the upright cylinder inside its
+## box (round, as the crowns are): the box's empty corners hid the farmer from a pine beside him.
+static func _round_hides(box: AABB, feet: Vector3, back: Vector3) -> bool:
+	var mid := box.get_center()
+	var r := minf(box.size.x, box.size.z) * 0.5
+	var flat := Vector2(back.x, back.z)
+	var flat_len2 := flat.length_squared()
+	if flat_len2 <= 0.0:
+		return false
+	for y in BODY_HEIGHTS:
+		var o := feet + Vector3(0, y, 0)
+		var to := Vector2(mid.x - o.x, mid.z - o.z)
+		var t := to.dot(flat) / flat_len2   # along back, where the ray passes nearest the trunk's line
+		var miss := (to - flat * t).length()
+		if t <= 0.0 or miss >= r:
+			continue
+		var half := sqrt(r * r - miss * miss) / sqrt(flat_len2)
+		var y0 := o.y + back.y * (t - half)
+		var y1 := o.y + back.y * (t + half)
+		if minf(y0, y1) <= box.end.y and maxf(y0, y1) >= box.position.y:
 			return true
 	return false

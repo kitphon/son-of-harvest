@@ -1516,6 +1516,21 @@ func _edges_and_fades() -> void:
 	var over := AABB(Vector3(hit.x - 0.5, 0, hit.z - 0.5), Vector3(1.0, 1.3, 1.0))
 	check(not Occluders.hides(lantern, feet, back) and Occluders.hides(wide, feet, back) and Occluders.hides(over, feet, back),
 		"a narrow thing (a lantern) fades only over the farmer's body, not the ground ring round them")
+	# A tree (ring false) beside the farmer's line of sight, its box's corner over the body ray
+	# but its round crown clear of it: it stays solid (the user saw a pine in the gorge fade into a
+	# grey slab hiding nothing); the same tree right over the body fades.
+	var ray := Vector3(feet.x, 0.6, feet.z) + back * 2.0
+	var side := Vector3(back.z, 0, -back.x).normalized() * 0.8   # off the ray: past the crown, inside the box's corner
+	var corner := AABB(Vector3(ray.x + side.x - 0.65, 0, ray.z + side.z - 0.65), Vector3(1.3, 2.2, 1.3))
+	var on_it := AABB(Vector3(ray.x - 0.65, 0, ray.z - 0.65), Vector3(1.3, 2.2, 1.3))
+	check(Occluders.hides(corner, feet, back) and not Occluders.hides(corner, feet, back, false)
+		and Occluders.hides(on_it, feet, back, false),
+		"a tree fades only where its round crown covers the farmer, not its box's empty corner")
+	var tree_ring := 0
+	for i in occ.count():
+		if not bool(occ._groups[i].get("ring", true)):
+			tree_ring += 1
+	check(tree_ring > 0, "the village's trees fade over the body only (%d)" % tree_ring)
 	_lit_windows(world, occ)
 	world.free()
 	var room: Node3D = load("res://scripts/world3d/map_world.gd").new()

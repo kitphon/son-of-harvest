@@ -10,6 +10,24 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Trees fade only where their crown covers the farmer
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, in Kajika Gorge under the cliff: an earth-coloured slab stands beside the farmer;
+  what is it for?): it was the pine at (15, 2) gone see-through (Occluders) though it hid nothing.
+  A thing fades when a ray from the farmer's body, or from the ring of ground round the feet,
+  towards the eye passes through its box; a tree's box is its whole crown's, its corners empty,
+  so the pine faded with the farmer a cell behind and two to the side (and a maple from the ring
+  alone). Trees (MapWorld.BODY_ONLY: pine, maple, sakura, ginkgo, persimmon) are now added with
+  `ring` false: no ring, and the body rays tested against the upright cylinder inside the box
+  (Occluders._round_hides) instead of the box. Houses, roofs and bamboo as before.
+- Checked: test_maps (a box corner over the body ray hides, the round tree there does not, the
+  tree right over the body does; the village's trees added body-only). Frames `kajika@13,1` /
+  `@13,3` at 12:35: the pine and the maple solid (before: the pine see-through); `kajika@15,1`:
+  the maple in front of the farmer still fades. All 46 tests/test_*.gd print `OK (0 failed)`.
+  Smoke runs (title, `--demo`, town, mine 3, the gorge): 0 ERROR lines; windowed `--quit-after
+  150`: exit 0.
+- Left / next: the user's look at the gorge.
+
 ## 2026-11-29 — Mio's ride to Kajika-yu put aside: the way there on foot as it was
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user: the farmer walks there as before; keep the boat for something else): no
