@@ -10,28 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
-## 2026-11-29 — Mio's boat lands at a jetty of its own in Kajika-yu
+## 2026-11-29 — Undone: the jetty in Kajika-yu (back to the boat landing on the gorge's path)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
-- Done (the user: the map feels odd: by boat or on foot past Mio's hut, the way to the pool is the
-  same; their pick: the boat into the pool): the ride (data/baths.json `boat`) now goes up the
-  gorge and on up the warm creek into the clearing, across the pool to a jetty on its south shore
-  (data/maps/kajika_yu.json: a `landing` at (11, 11) with "bank": "down"), the farmer set down on
-  its foot (11, 12), which reaches the path; the walk still comes in at the clearing's south-east
-  corner. The landing stage can face either bank now: MapData.landing_rect(cell, size, bank),
-  OutdoorProps.landing builds it either way (posts, boards, the mooring post at the water end),
-  MapView._draw_landing too; MapData.deck_at lifts figures on its planks, and LANDING_BACK only
-  where the bank is behind it from the eye (on a south bank the figure stands in front: no lift);
-  no small shore stone under a landing's foot (PondShape.paths). Tried first on the creek's south
-  bank east of the pool (18, 8): boxed in by big crowns, the farmer hidden in them; then (12, 11):
-  in the low soak view's line from two seats (Game._eye_clear: the path's end and the east bank
-  lost their way in). At (11, 11) every way in stays.
-- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: the jetty's bank south, its
-  foot open and reaching the path, the boat's spawn there, the planks' height on it and none on
-  the shore in front; test_baths: every way into the pool kept; test_shops: the ride lands on the
-  spawn). Frames: on the jetty's foot at 10:30 in fall, the soak view at 17:30 (no jetty in it),
-  the flat view. Smoke runs (title, `--demo`, town, mine 3, the jetty): 0 ERROR lines; windowed
-  `--quit-after 150`: exit 0.
-- Left / next: the user's look in the game.
+- Done (the user, standing by the new jetty on the pool's south shore: confusing and odd; put it
+  back as it was and take the planks out): `git revert` of 3f22fb5. The jetty is gone from
+  data/maps/kajika_yu.json, Mio's boat sets the farmer down on the gorge's shore path again
+  (data/baths.json `boat` to kajika (1, 5)), and the landing stage faces only its north bank as
+  before (MapData.landing_rect, OutdoorProps.landing, MapView._draw_landing, PondShape.paths,
+  their tests). Kept: the farmer lifted when stood just behind the river's landing (67887d8).
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)`. Smoke runs (title, `--demo`, town, mine
+  3, Kajika-yu): 0 ERROR lines; windowed `--quit-after 150`: exit 0.
+- Left / next: the user's earlier point stands: the ride and the walk both end on the gorge's
+  path; whether to keep the ride at all is theirs to say.
 
 ## 2026-11-29 — The farmer stood just behind the landing stage: lifted too
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit

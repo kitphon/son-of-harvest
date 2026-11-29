@@ -277,12 +277,9 @@ func deck_at(p: Vector2) -> float:
 			return deck_height(r, p.y)
 	for pr in props:
 		if pr.kind == "landing":
-			var down := str(pr.get("bank", "up")) == "down"   # its bank south of it (Kajika-yu's jetty)
-			var r := landing_rect(Vector2i(pr.cell), Vector2i(pr.get("size", [1, 1])), str(pr.get("bank", "up")))
-			if not down:   # its bank behind it from the eye: a figure stood just behind the planks is lifted with them (on a south bank the figure is in front: no lift)
-				r = r.grow_side(SIDE_TOP, LANDING_BACK)
+			var r := landing_rect(Vector2i(pr.cell), Vector2i(pr.get("size", [1, 1]))).grow_side(SIDE_TOP, LANDING_BACK)
 			if r.has_point(p):
-				return LANDING_TOP * smoothstep(0.0, 1.0, ((r.end.y - p.y) if down else (p.y - r.position.y)) / LANDING_EASE)
+				return LANDING_TOP * smoothstep(0.0, 1.0, (p.y - r.position.y) / LANDING_EASE)
 	return 0.0
 
 
@@ -295,11 +292,8 @@ const LANDING_BACK := 0.5
 
 
 ## A landing stage's planks (cells) for a prop at `cell` of `size`: out from the bank a little
-## before its cell, the bank north of it (`bank` "up", the river's) or south ("down"; the prop's
-## `bank`); OutdoorProps.landing lays the same.
-static func landing_rect(cell: Vector2i, size: Vector2i, bank := "up") -> Rect2:
-	if bank == "down":
-		return Rect2(cell.x + 0.1, cell.y - 0.05, size.x - 0.2, size.y + 0.35)
+## before its cell (OutdoorProps.landing lays the same).
+static func landing_rect(cell: Vector2i, size: Vector2i) -> Rect2:
 	return Rect2(cell.x + 0.1, cell.y - 0.3, size.x - 0.2, size.y + 0.35)
 
 

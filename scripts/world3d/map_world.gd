@@ -285,7 +285,7 @@ func _make_prop(p: Dictionary) -> void:
 		"bamboo": _bamboo(mid, Vector2i(p.cell))
 		"river_rock": _river_rock(mid + Vector3(0, -SunkenGround.DROP if map.tile(Vector2i(p.cell)) == "water" else 0.0, 0))   # out in the water: on the sunk bed
 		"ferry_boat": OutdoorProps.ferry_boat(self, r, SnowLayer.map_has_snow(map))
-		"landing": OutdoorProps.landing(self, r, str(p.get("bank", "up")))
+		"landing": OutdoorProps.landing(self, r)
 		"cloth_rack": OutdoorProps.cloth_rack(self, p, r)
 		"koinobori": KoinoboriProps.build(self, p, r)
 		"tsuiji", "temple_gate", "station", "rails", "bridge": TempleProps.prop(self, p, r, SnowLayer.map_has_snow(map), map.wall_span(p) if str(p.kind) == "tsuiji" else Vector2.INF)   # the wall's pieces closed at the corners

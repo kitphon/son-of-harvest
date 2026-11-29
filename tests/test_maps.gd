@@ -474,27 +474,6 @@ func _soft_pond() -> void:
 		and riv.deck_at(on_stage + Vector2(0, -1.25)) < MapData.LANDING_TOP, "a figure on the river's landing stage stands on its planks, and just behind them on the shore, eased up from the bank (Mio and the farmer sank into them, the user)")
 	var ky: MapData = MapManager.data("kajika_yu")
 	check(not ky.props.any(func(p) -> bool: return str(p.kind) == "pine"), "Kajika-yu: no pines, only trees that turn with the seasons (the user, 2026-11-28)")
-	# Mio's boat lands at a jetty of its own on the pool's south shore (the user: the ride and the
-	# walk both ended on the gorge's path): a landing with its bank south, its foot on an open cell
-	# that reaches the path, the boat's spawn there; figures on its planks at their height, none
-	# lifted in front of them on the shore.
-	var jetty := ky.props.filter(func(p) -> bool: return str(p.kind) == "landing")
-	var boat: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/baths.json")).boat
-	var foot := Vector2i(jetty[0].cell) + Vector2i.DOWN if not jetty.is_empty() else Vector2i(-1, -1)
-	var seen := {foot: true}
-	var todo: Array[Vector2i] = [foot]
-	var to_path := false
-	while not todo.is_empty() and not to_path:
-		var c: Vector2i = todo.pop_back()
-		to_path = ky.tile(c) == "path"
-		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-			if ky.in_bounds(c + d) and not seen.has(c + d) and not ky.is_solid(c + d):
-				seen[c + d] = true
-				todo.append(c + d)
-	check(jetty.size() == 1 and str(jetty[0].get("bank", "")) == "down" and ky.tile(Vector2i(jetty[0].cell)) == "water" and not ky.is_solid(foot) and to_path
-		and str(boat.to) == "kajika_yu" and Vector2i(int(boat.spawn[0]), int(boat.spawn[1])) == foot, "Kajika-yu: Mio's boat lands at its own jetty on the pool's south shore, its foot open to the path")
-	var on_jetty := Vector2(jetty[0].cell) + Vector2(0.5, 0.5)
-	check(is_equal_approx(ky.deck_at(on_jetty), MapData.LANDING_TOP) and ky.deck_at(Vector2(foot) + Vector2(0.5, 0.5)) == 0.0, "on the jetty's planks at their height, none on the shore in front of it")
 	var ferns := ky.props.filter(func(p) -> bool: return str(p.kind) == "fern")
 	var on_land := ferns.all(func(p) -> bool: return ky.tile(Vector2i(p.cell)) != "water" and not ky.is_solid(Vector2i(p.cell)))
 	check(ferns.size() >= 5 and on_land, "Kajika-yu: ferns in the crevices on the shore, never in the water or in the way (%d)" % ferns.size())
