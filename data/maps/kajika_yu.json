@@ -48,6 +48,7 @@
 		{"kind": "stone_lantern", "cell": [7, 2]},
 		{"kind": "stone_lantern", "cell": [11, 2]},
 		{"kind": "yukimi_doro", "cell": [6, 5]},
+		{"kind": "landing", "cell": [11, 11], "bank": "down"},
 		{"kind": "kakehi", "cell": [14, 5], "dir": "left"},
 		{"kind": "bath_sign", "cell": [10, 17]},
 		{"kind": "bath_bench", "cell": [6, 2], "use": "soak", "bath": "bench", "seats": "front"},

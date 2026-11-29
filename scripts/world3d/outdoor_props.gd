@@ -727,22 +727,26 @@ class BoatRide extends Node3D:
 
 ## A small plank landing from the shore out over the water (Mio's ferry stage): boards laid
 ## across two bearers on four posts standing in the river, a mooring post at the far corner.
-static func landing(w: FarmWorld, r: Rect2) -> void:
+static func landing(w: FarmWorld, r: Rect2, bank := "up") -> void:
 	var p := FarmProps.Parts.new()
 	var post := p.st(Color("4a3424"))
 	var board := p.st(Color("9a7650"))
 	var dark := p.st(Color("7a5a3a"))
 	var top := MapData.LANDING_TOP - 0.04   # the boards' top is LANDING_TOP: figures stand on it (MapData.deck_at)
-	for x in [r.position.x + 0.15, r.end.x - 0.22]:
-		for z in [r.position.y - 0.25, r.end.y - 0.2]:
-			FarmProps.block(post, Rect2(x, z, 0.07, 0.07), -0.1 - SunkenGround.DROP, Rect2(x, z, 0.07, 0.07), top)   # down into the sunk river
+	var deck := MapData.landing_rect(Vector2i(r.position), Vector2i(r.size), bank)   # its bank north ("up", the river's) or south ("down", Kajika-yu's jetty)
+	var down := bank == "down"
+	var near := deck.end.y - 0.25 if not down else deck.position.y + 0.18   # the posts' rows: by the bank and out at the water end
+	var far := deck.position.y + 0.05 if not down else deck.end.y - 0.12
+	for x in [deck.position.x + 0.05, deck.end.x - 0.12]:
+		for z in [near, far]:
+			FarmProps.block(post, Rect2(x, z, 0.07, 0.07), -0.1 - SunkenGround.DROP, Rect2(x, z, 0.07, 0.07), top)   # down into the sunk water
 	var n := 6
-	var deck := r.size.y + 0.35
 	for i in n:
-		var x := r.position.x + 0.1 + i * (r.size.x - 0.2) / n
-		FarmProps.block(board if i % 2 == 0 else dark, Rect2(x, r.position.y - 0.3, (r.size.x - 0.2) / n - 0.015, deck), top,
-			Rect2(x, r.position.y - 0.3, (r.size.x - 0.2) / n - 0.015, deck), top + 0.04)
-	FarmProps.block(post, Rect2(r.end.x - 0.2, r.end.y - 0.18, 0.09, 0.09), top, Rect2(r.end.x - 0.19, r.end.y - 0.17, 0.07, 0.07), top + 0.32)
+		var x := deck.position.x + i * deck.size.x / n
+		FarmProps.block(board if i % 2 == 0 else dark, Rect2(x, deck.position.y, deck.size.x / n - 0.015, deck.size.y), top,
+			Rect2(x, deck.position.y, deck.size.x / n - 0.015, deck.size.y), top + 0.04)
+	var moor := deck.end.y - 0.23 if not down else deck.position.y + 0.14   # the mooring post at the water end
+	FarmProps.block(post, Rect2(deck.end.x - 0.1, moor, 0.09, 0.09), top, Rect2(deck.end.x - 0.09, moor + 0.01, 0.07, 0.07), top + 0.32)
 	p.commit(w)
 
 

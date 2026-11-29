@@ -399,7 +399,7 @@ func _draw_objects() -> void:
 		if p.kind == "ferry_boat":   # drawn by FerryView, which moves it when Mio takes it across
 			continue
 		if p.kind == "landing":
-			_draw_landing(r)
+			_draw_landing(r, str(p.get("bank", "up")) == "down")
 			continue
 		if p.kind in TEMPLE_KINDS:
 			_draw_temple(str(p.kind), r, p)
@@ -580,11 +580,11 @@ func _draw_temple(kind: String, r: Rect2, p: Dictionary = {}) -> void:
 
 
 ## Mio's plank landing over the water, in pixels (her boat is FerryView's).
-func _draw_landing(r: Rect2) -> void:
+func _draw_landing(r: Rect2, down := false) -> void:
 	var o := Color("2a1e14")
-	var deck := Rect2(r.position.x + 1, r.position.y - 5, r.size.x - 2, r.size.y + 3)
+	var deck := Rect2(r.position.x + 1, r.position.y - 5, r.size.x - 2, r.size.y + 3) if not down else Rect2(r.position.x + 1, r.position.y + 2, r.size.x - 2, r.size.y + 3)   # its bank south (Kajika-yu's jetty)
 	_objects.draw_rect(deck.grow(1), o)
 	for i in 6:
 		var x := deck.position.x + i * deck.size.x / 6.0
 		_objects.draw_rect(Rect2(x, deck.position.y, deck.size.x / 6.0 - 1, deck.size.y), Color("9a7650") if i % 2 == 0 else Color("7a5a3a"))
-	_objects.draw_rect(Rect2(deck.end.x - 3, deck.end.y - 7, 3, 7), Color("4a3424"))   # the mooring post
+	_objects.draw_rect(Rect2(deck.end.x - 3, deck.end.y - 7 if not down else deck.position.y, 3, 7), Color("4a3424"))   # the mooring post, at the water end

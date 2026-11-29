@@ -10,6 +10,29 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Mio's boat lands at a jetty of its own in Kajika-yu
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: the map feels odd: by boat or on foot past Mio's hut, the way to the pool is the
+  same; their pick: the boat into the pool): the ride (data/baths.json `boat`) now goes up the
+  gorge and on up the warm creek into the clearing, across the pool to a jetty on its south shore
+  (data/maps/kajika_yu.json: a `landing` at (11, 11) with "bank": "down"), the farmer set down on
+  its foot (11, 12), which reaches the path; the walk still comes in at the clearing's south-east
+  corner. The landing stage can face either bank now: MapData.landing_rect(cell, size, bank),
+  OutdoorProps.landing builds it either way (posts, boards, the mooring post at the water end),
+  MapView._draw_landing too; MapData.deck_at lifts figures on its planks, and LANDING_BACK only
+  where the bank is behind it from the eye (on a south bank the figure stands in front: no lift);
+  no small shore stone under a landing's foot (PondShape.paths). Tried first on the creek's south
+  bank east of the pool (18, 8): boxed in by big crowns, the farmer hidden in them; then (12, 11):
+  in the low soak view's line from two seats (Game._eye_clear: the path's end and the east bank
+  lost their way in). At (11, 11) every way in stays.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: the jetty's bank south, its
+  foot open and reaching the path, the boat's spawn there, the planks' height on it and none on
+  the shore in front; test_baths: every way into the pool kept; test_shops: the ride lands on the
+  spawn). Frames: on the jetty's foot at 10:30 in fall, the soak view at 17:30 (no jetty in it),
+  the flat view. Smoke runs (title, `--demo`, town, mine 3, the jetty): 0 ERROR lines; windowed
+  `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-29 — The farmer stood just behind the landing stage: lifted too
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, on the river: the farmer's legs sink into the wood): stood on the gravel just

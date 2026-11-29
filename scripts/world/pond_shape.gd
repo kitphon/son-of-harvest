@@ -110,6 +110,9 @@ static func of(m: MapData, look := LOOK) -> PondShape:
 					for x in range(by.position.x, by.end.x):
 						if m.in_bounds(Vector2i(x, y)) and m.tile(Vector2i(x, y)) == "path":
 							s.paths.append(Vector2(x, y) + Vector2(0.5, 0.5))
+				for pr in m.props:   # a landing stage's foot on the bank too (Kajika-yu's jetty): no small stone under its planks
+					if str(pr.kind) == "landing":
+						s.paths.append(Vector2(pr.cell) + Vector2(0.5, 1.0 if str(pr.get("bank", "up")) == "down" else 0.0))
 			if look != LOOK:   # the lawn's curve against the gravel is the temple garden's only
 				return s
 			s.picture = s.bounds.grow(LAWN_REACH).intersection(Rect2i(0, 0, m.w, m.h))
