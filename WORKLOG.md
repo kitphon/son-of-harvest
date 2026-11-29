@@ -10,6 +10,36 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Eight directions for the farmer
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user picked it from the art plan's open limits): the camera looks along a grid
+  diagonal, so the four pictures were three-quarter views to the screen's diagonals and walking a
+  grid diagonal (two move keys, or the stick within 22.5 degrees) moved straight down, up or
+  across the screen in a three-quarter picture. Now `Player.heading` keeps the way walked in
+  eight; `facing` stays the four (tools, E, the target cell, the save). FarmerAnim.view_of picks
+  the picture: down-right "face" (straight toward the eye), up-left "away", down-left "side" (in
+  profile), up-right the side mirrored (FarmerAnim.flips), only in the walking poses
+  (TURNED_POSES: idle, walk, run, tired idle / walk, hold idle / walk); any other pose turns back
+  to the four. FigureArt.draw_view draws them (_draw_turned): straight on the legs side by side
+  (_leg_straight: the tabi's split toe and sole), the stepping foot a pixel lower and the other
+  lifted (_turned_step), the arms at the sides swinging a pixel (turned_hands), the head with
+  both eyes and ears or all hair (_head's `view`: the hair mask, the face, side locks, the
+  tenugui's knot, the bun centred), the basket on the figure's left hip; in profile one eye, the
+  nose past the oval, the ear mid-head, the legs and the near arm swinging along the way, the far
+  arm behind. Long hair both sides from the front. The mine lantern follows the turned hands
+  (FigureArt.turned_lantern_at). Both views (Player, Main3D). `--walk=down+right` holds two keys.
+  Villagers keep four (they walk the grid's ways).
+- Checked: test_view2d `_figure` (the four diagonals' views and mirror, tools keep four, every
+  turned picture drawn in the frame, five different pictures, the front view pixel for pixel the
+  old one, the turned walk's frames step, the flat farmer facing the eye after down-right, a stale
+  heading dropped). A sheet of the five views x idle / walk / run / tired / hold for four looks
+  (tenugui, bun in a kimono, long hair, straw hat) at 4x; frames `--walk=down+right` / `up+left` /
+  `down+left` / `up+right` in town and on the farm, 3D and flat. All 46 tests/test_*.gd print
+  `OK (0 failed)`. Smoke runs (title, `--demo`, town, mine 3, mine 3 walking down-left): 0 ERROR
+  lines; windowed `--quit-after 150 -- --demo --walk=up+left`: exit 0.
+- Left / next: the turned pictures are the code-drawn placeholders' level; real art later. The
+  cradle, fishing, eating and tool poses only four ways.
+
 ## 2026-11-29 — Kajika Gorge's rock wall taken out: a wooded bank behind the path
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user: the long earth wall shutting in the back of the path looks silly; take it

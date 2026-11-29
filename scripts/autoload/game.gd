@@ -386,9 +386,12 @@ func new_game() -> void:
 			var ch := arg.trim_prefix("--charge=").split(":")
 			demo_charge = ch[0]
 			demo_charge_facing = DEMO_FACINGS.get(ch[1] if ch.size() > 1 else "", Vector2i.ZERO)
-		elif arg.begins_with("--walk="):   # `-- --demo --walk=up` (down, left, right; `:1.5` seconds, else for good): the move key held
+		elif arg.begins_with("--walk="):   # `-- --demo --walk=up` (down, left, right, or two joined: `down+right`; `:1.5` seconds, else for good): the move key held
 			var wk := arg.trim_prefix("--walk=").split(":")
-			demo_walk = Vector2(DEMO_FACINGS.get(wk[0], Vector2i.ZERO))
+			demo_walk = Vector2.ZERO
+			for part in wk[0].split("+"):   # `up+left` etc.: a grid diagonal, both keys held (the eight-way pictures)
+				demo_walk += Vector2(DEMO_FACINGS.get(part, Vector2i.ZERO))
+			demo_walk = demo_walk.normalized()
 			demo_walk_left = float(wk[1]) if wk.size() > 1 else INF
 		elif arg == "--soak" or arg.begins_with("--soak="):   # `-- --demo --map=town --soak` (after --map): sat at the footbath's north seat, the feet in the water; `--soak=1` its south seat; `--soak=down` sitting down
 			for p in maps.current().props:

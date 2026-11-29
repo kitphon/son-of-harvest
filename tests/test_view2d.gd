@@ -163,6 +163,35 @@ func _figure() -> void:
 			"facing %s is drawn by FigureArt" % [f])
 		check(fig.flip_h == FarmerAnim.is_mirrored(f), "facing %s mirrors %s" % [f, FarmerAnim.is_mirrored(f)])
 	check(player.anim.key(Vector2i.DOWN).begins_with("player:front") and player.anim.key(Vector2i.UP).begins_with("player:back"), "down is the front picture, up the back")
+	# Eight ways (the user, 2026-11-29): a grid diagonal walked is straight down / up / across on
+	# screen, its own picture in the walking poses; tools and the rest keep the four.
+	var ways := {Vector2i(1, 1): ["face", false], Vector2i(-1, -1): ["away", false], Vector2i(-1, 1): ["side", false], Vector2i(1, -1): ["side", true]}
+	for h: Vector2i in ways:
+		var cardinal := Vector2i(0, h.y)
+		check(FarmerAnim.view_of(cardinal, h, "walk") == ways[h][0] and FarmerAnim.flips(cardinal, h, "walk") == ways[h][1],
+			"walking %s: the %s picture%s" % [h, ways[h][0], " mirrored" if ways[h][1] else ""])
+		check(FarmerAnim.view_of(cardinal, h, "swing_hoe") == ("back" if h.y < 0 else "front"), "a tool swing walking %s keeps the four-way picture" % [h])
+	var drawn := {}
+	for v in ["front", "back", "face", "away", "side"]:
+		for pose in ["idle", "walk", "run", "tired_walk", "hold_walk"]:
+			var img := FigureArt.draw_view(FigureArt.FARMER_LOOK, v, pose, 0, true)
+			check(img.get_size() == size and img.get_used_rect().size != Vector2i.ZERO and img.get_used_rect().end.y <= FigureArt.H,
+				"the %s %s picture drawn in the 24 x 32 frame" % [v, pose])
+		drawn[v] = FigureArt.draw_view(FigureArt.FARMER_LOOK, v, "walk", 0, true).get_data()
+	check(drawn.values().all(func(d): return drawn.values().count(d) == 1), "the five views are five different pictures")
+	check(FigureArt.draw_view(FigureArt.FARMER_LOOK, "front", "walk", 1, true).get_data() == FigureArt.draw(FigureArt.FARMER_LOOK, false, "walk", 1, true).get_data(),
+		"the front view is the old three-quarter picture, pixel for pixel")
+	var face0 := FigureArt.draw_view(FigureArt.FARMER_LOOK, "face", "walk", 0, true).get_data()
+	check(face0 != FigureArt.draw_view(FigureArt.FARMER_LOOK, "face", "walk", 2, true).get_data(), "the turned walk steps (its frames differ)")
+	player.heading = Vector2i(1, 1)
+	player.facing = Vector2i.DOWN
+	await process_frame
+	check(fig.texture == PlaceholderArt.tex("player:face:%s:%d" % [player.anim.pose, player.anim.frame()]) and not fig.flip_h, "the flat farmer stood after walking down-right faces the eye")
+	player.heading = Vector2i(1, -1)
+	player.facing = Vector2i.DOWN
+	await process_frame
+	check(player.heading == Vector2i.DOWN, "a heading that no longer goes with the facing (turned meanwhile) falls back to it")
+	player.heading = Vector2i.DOWN
 	g.held = "turnip"
 	player.facing = Vector2i.DOWN
 	await process_frame

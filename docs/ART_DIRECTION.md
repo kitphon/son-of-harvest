@@ -537,7 +537,7 @@ Light and Farmhouse model hold the technical detail of what is built.
       hachimaki, long and tied, a wide straw hat; `build` in the look: elder (stooping a
       little: Tome, Kiku, Genzo) or child (shorter: Kota, Nana). 3D sprites at
       `FarmWorld.FIGURE_PX` 0.04, so the farmer stands about 1.17 units (was 1.08), a pixel
-      about 1.5 screen pixels at the medium lens. Still open: no eight directions. Flat view: the farmer is the same FigureArt
+      about 1.5 screen pixels at the medium lens. Eight directions since 2026-11-29 (the user): walking a grid diagonal is straight down, up or across on screen, so the farmer's walking poses (FarmerAnim.TURNED_POSES: idle, walk, run, tired, hold) have three more pictures, `FigureArt.draw_view` "face" (down-right, toward the eye: both eyes, the legs side by side, the stepping foot a pixel lower, the arms swinging a pixel up and down), "away" (up-left, from behind) and "side" (down-left in profile, mirrored for up-right); `Player.heading` (eight ways) picks them, `facing` (four) still says where tools and E act, and every other pose (tools, fishing, eating, cradling) keeps the four pictures. Villagers walk the grid's ways and keep four. Keys `player:<front|back|face|away|side>:...`; `--walk=down+right`. Test: test_view2d `_figure`. Flat view: the farmer is the same FigureArt
       picture now (`Player`: a Sprite2D "Figure", feet 2 px below the spot like the villagers', FarmerAnim
       picking pose and frame: walk, run, tired, hold, fish, eat, drink); the carried item, the rod line,
       the lantern and the "!" are placed from the picture's rows. Test: test_view2d `_figure`.

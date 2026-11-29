@@ -551,8 +551,8 @@ func _follow() -> void:
 	feet += Vector3(Game.wade.x, 0, Game.wade.y)   # the camera follows them about the pool
 	if Game.soaking() and float(Game.soak_cfg.get("wade", 0.0)) > 0.0:
 		feet += Vector3(seat.x, 0, seat.y)   # out in the pool the camera follows the figure, not the bank's cell: else from the far shore the seat put them under the HUD's boxes (the user, 2026-11-25)
-	sprite.texture = PlaceholderArt.tex(anim.key(player.facing))
-	sprite.flip_h = FarmerAnim.is_mirrored(player.facing)
+	sprite.texture = PlaceholderArt.tex(anim.key(player.facing, player.heading))
+	sprite.flip_h = FarmerAnim.flips(player.facing, player.heading, anim.pose)
 	var tc := player.target_cell()
 	target_mark.position = Vector3(tc.x + 0.5, 0.02 + Game.maps.deck_at(Vector2(tc) + Vector2(0.5, 0.5)), tc.y + 0.5)
 	if _tools_work():
@@ -643,7 +643,7 @@ func _show_lantern() -> void:
 	lantern_sprite.visible = Game.maps.mine_floor != null
 	if not lantern_sprite.visible:
 		return
-	var at := PlaceholderArt.lantern_at(anim.pose, anim.frame(), FarmerAnim.is_back(player.facing))
+	var at := PlaceholderArt.lantern_at(anim.pose, anim.frame(), FarmerAnim.is_back(player.facing), FarmerAnim.view_of(player.facing, player.heading, anim.pose))
 	var axes := cam.global_transform.basis
 	var fig := PlaceholderArt.FIGURE_SIZE
 	var side := (at.x + 3.5 - fig.x / 2.0) * (-1.0 if sprite.flip_h else 1.0)

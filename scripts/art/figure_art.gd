@@ -69,6 +69,9 @@ static var _mat := {}
 static var _lines := {}
 static var _q: Image
 
+## The views drawn only for the walking poses (draw_view): straight to the eye, straight away, in profile.
+const TURNED_VIEWS: Array[String] = ["face", "away", "side"]
+
 const STYLES: Array[String] =["bun", "short", "headband", "long", "straw_hat", "tenugui"]
 const OUTFITS: Array[String] = ["kimono", "happi", "shirt_shorts", "noragi"]
 const BUILDS_LIST: Array[String] = ["adult", "elder", "child"]
@@ -248,6 +251,18 @@ static func draw(look: Dictionary, back: bool, pose: String, frame: int, farmer 
 	return _end(out)
 
 
+## The figure in one of the eight-way views (FarmerAnim.view_of): "front" / "back" as draw;
+## "face" (straight toward the eye), "away" (straight from behind) and "side" (in profile, walking
+## to the screen's left; mirrored for the right) for the walking poses (FarmerAnim.TURNED_POSES).
+static func draw_view(look: Dictionary, view: String, pose: String, frame: int, farmer := false) -> Image:
+	if not view in TURNED_VIEWS or pose == "bathe":
+		return draw(look, view == "back", pose, frame, farmer)
+	var img := _blank()
+	var c := colors(look)
+	_begin(c, look, farmer)
+	return _end(_draw_turned(img, c, look, view, pose, frame, farmer))
+
+
 ## Starts the refined pass for one figure: its numbers and its materials.
 static func _begin(c: Dictionary, look: Dictionary, farmer: bool) -> void:
 	_cur = art() if farmer else villager_art()
@@ -349,6 +364,157 @@ static func _draw(img: Image, c: Dictionary, look: Dictionary, back: bool, pose:
 		_dot(img, sx, sy, Color.WHITE)
 		_r(img, sx, sy + 1, 1, 2, SWEAT)
 	return img
+
+
+## A walking pose in a turned view (draw_view). Straight on ("face", "away") the legs stand side
+## by side, the stepping foot lower (nearer the eye) or lifted, the arms at the sides swinging a
+## pixel up and down; in profile ("side") the legs and the near arm swing along the way walked,
+## the far arm behind the body. The head (_head with the view), the torso and the farmer's basket
+## as in the three-quarter pictures, the basket on the figure's left hip.
+static func _draw_turned(img: Image, c: Dictionary, look: Dictionary, view: String, pose: String, frame: int, farmer: bool) -> Image:
+	var r := _rig(look, pose, frame)
+	if view != "side":
+		r.cx = float(plan(look).cx)   # no lean sideways straight on (only forward, by the drop)
+	var p := row(pose, frame)
+	var style := str(look.get("hair_style", "short"))
+	var outfit := str(look.get("outfit", "happi"))
+	var tired := pose.begins_with("tired")
+	var hold := pose.begins_with("hold")
+	var sleeve := "wide" if outfit == "kimono" else ("short" if outfit == "shirt_shorts" else ("bare" if outfit == "towel" else "narrow"))
+	var away := view == "away"
+	var hd := turned_hands(r, view, pose, frame)
+	var bx: int = r.bx
+	if view == "side":
+		if style == "long":
+			_long_hair_behind(img, r, c)
+		_arm(img, Vector2i(bx - 2, r.sh + 1), hd.far, c, sleeve, hold)   # the far arm, behind the body
+		for leg in [[bx - 2 + int(p[3]), int(p[4])], [bx - 2 + int(p[1]), int(p[2])]]:
+			_leg(img, r, c, outfit, leg[0], leg[1])
+		_torso(img, r, c, outfit, false, farmer)
+		if farmer and outfit != "towel":   # the basket at the near (left) hip, toward the back
+			_basket_at(img, bx, r.hip - 3)
+		if look.has("bag"):
+			_bag(img, r, false, Color(str(look.bag)))
+		_head(img, r, c, style, false, tired, "side")
+		_arm(img, Vector2i(bx - 2, r.sh + 1), hd.near, c, sleeve, hold)
+	else:
+		if style == "long" and not away:   # long hair down behind both shoulders
+			_long_hair_behind(img, r, c)
+			var hair := _blank()
+			var icx := roundi(r.cx)
+			_r(hair, icx - 6, roundi(r.cy), 4, r.sh + 5 - roundi(r.cy), c.h)
+			_stamp(img, hair)
+		# Side by side: the screen-left leg and the screen-right one; a step puts one foot a pixel
+		# lower (nearer the eye) and lifts the other.
+		var step := _turned_step(p, away)
+		for leg in [[bx - 3, int(step[0])], [bx, int(step[1])]]:
+			_leg_straight(img, r, c, outfit, leg[0], leg[1])
+		_torso(img, r, c, outfit, away, farmer)
+		if style == "long" and away:
+			_long_hair_down_back(img, r, c)
+		if farmer and outfit != "towel":   # on the figure's left hip: the screen's right from the front, left from behind
+			_basket(img, r, away)
+		if look.has("bag"):
+			_bag(img, r, away, Color(str(look.bag)))
+		_head(img, r, c, style, away, tired, view)
+		_arm(img, Vector2i(r.x0 - 3, r.sh + 1), hd.left, c, sleeve, hold)
+		_arm(img, Vector2i(r.x1 - 1, r.sh + 1), hd.right, c, sleeve, hold)
+	if tired and farmer and view != "away":   # a drop of sweat by the brow
+		var sx := roundi(r.cx) + (-7 if view == "side" else 5)
+		var sy := roundi(r.cy) - 3
+		_dot(img, sx, sy, Color.WHITE)
+		_r(img, sx, sy + 1, 1, 2, SWEAT)
+	return img
+
+
+## The feet straight on, from a pose row: [screen-left leg, screen-right leg], each a lift (px
+## up; -1: a pixel lower, that foot put forward toward the eye). The figure's left leg (the pose's
+## "near") is on the screen's right from the front, on its left from behind.
+static func _turned_step(p: Array, away: bool) -> Array:
+	var near := int(p[2])
+	var far := int(p[4])
+	if int(p[1]) != 0:   # a contact frame: the near foot forward (p[1] < 0) or back
+		var nearer := (int(p[1]) < 0) != away   # nearer the eye
+		near = -1 if nearer else 1
+		far = 1 if nearer else -1
+	return [near, far] if away else [far, near]
+
+
+## One leg straight on: trousers, shorts or a robe's foot, 3 px wide; the shoe as wide, its sole
+## and a split toe down the middle. `lift` px up, or -1: a pixel lower (forward).
+static func _leg_straight(dst: Image, r: Dictionary, c: Dictionary, outfit: String, x: int, lift: int) -> void:
+	var L := _blank()
+	var bottom := mini(FOOT - lift, H - 1)
+	if outfit == "kimono":
+		_r(L, x, bottom - 1, 3, 1, Color("f0ece0"))
+		_r(L, x, bottom, 3, 1, c.k)
+		_stamp(dst, L)
+		return
+	var top: int = r.hip - 1
+	var bare := outfit in ["shirt_shorts", "towel"]
+	var shin: Color = c.s if bare else c.l
+	var shin_dark: Color = c.S if bare else c.L
+	_r(L, x, top, 3, bottom - top - 1, shin)
+	_r(L, x + 2, top, 1, bottom - top - 1, shin_dark)
+	if outfit == "noragi":   # monpe gathered at the ankle into the tabi, its clasp, the rubber sole
+		_r(L, x, bottom - 3, 3, 1, shin_dark)
+		_r(L, x, bottom - 2, 3, 2, c.k)
+		_dot(L, x + 1, bottom - 1, c.K)   # the split toe
+		_dot(L, x + 2, bottom - 2, c["k+"])
+		_r(L, x, bottom, 3, 1, c.k.lerp(Color(str(_cur.sole)), float(_cur.sole_mix)))
+	else:
+		_r(L, x, bottom - 1, 3, 2, c.k)
+		_dot(L, x + 2, bottom, c.K)
+	_stamp(dst, L)
+
+
+## The hands in a turned view: {"left", "right"} straight on (the screen's sides), {"near",
+## "far"} in profile. Hanging at the hips, swung a pixel up / down straight on and along the way
+## walked in profile; up beside the head carrying something.
+static func turned_hands(r: Dictionary, view: String, pose: String, frame: int) -> Dictionary:
+	var p := row(pose, frame)
+	var down: int = r.hip - 1 + (1 if r.tired else 0)
+	var top := floori(r.cy - r.ry)
+	var bx: int = r.bx
+	if view == "side":
+		if pose.begins_with("hold"):   # both up over the head, the near one in front
+			return {"near": Vector2i(bx - 1, top - 1), "far": Vector2i(bx + 2, top - 1)}   # over the back of the head, clear of the face
+		return {"near": Vector2i(bx - 2 + int(p[5]), down), "far": Vector2i(bx - 1 + int(p[6]), down - 1)}
+	if pose.begins_with("hold"):
+		return {"left": Vector2i(r.x0 - 3, top - 1), "right": Vector2i(r.x1 + 1, top - 1)}
+	# The near hand (the figure's left: the screen's right from the front) swings forward when
+	# p[5] < 0: a pixel lower nearer the eye, a pixel higher away from it.
+	var swing := 0
+	if int(p[5]) != 0:
+		swing = 1 if (int(p[5]) < 0) != (view == "away") else -1
+	var near_dy := swing
+	return {"left": Vector2i(r.x0 - 3, down - near_dy), "right": Vector2i(r.x1 + 1, down + near_dy)} if view == "face" \
+		else {"left": Vector2i(r.x0 - 3, down + near_dy), "right": Vector2i(r.x1 + 1, down - near_dy)}
+
+
+## Where the mine lantern hangs in a turned view: from the screen-right hand straight on, the
+## near hand in profile (as lantern_at).
+static func turned_lantern_at(pose: String, frame: int, view: String) -> Vector2i:
+	var r := _rig(FARMER_LOOK, pose, frame)
+	if pose.begins_with("hold"):
+		return Vector2i(14, r.hip - 3)
+	var hd := turned_hands(r, view, pose, frame)
+	var h: Vector2i = hd.near if view == "side" else hd.right
+	return Vector2i(h.x - 2, mini(h.y - 2, H - 11))
+
+
+## The hip basket with its top-left at `x`, `y` (seen from the side: at the hip toward the back).
+static func _basket_at(dst: Image, x: int, y: int) -> void:
+	var L := _blank()
+	var tn := tones(BASKET)
+	_r(L, x, y, 4, 4, BASKET)
+	_r(L, x, y, 4, 1, tn[2])
+	for j in range(1, 4):
+		for i in 4:
+			if (i + j) % 2 == 0:
+				_dot(L, x + i, y + j, tn[0])
+	_r(L, x + 1, y - 2, 2, 1, tn[3])
+	_stamp(dst, L)
 
 
 ## In a bath up to the shoulders (pose "bathe"): the head and the bare shoulders, low in the
@@ -773,7 +939,9 @@ static func _arm(dst: Image, s: Vector2i, hand: Vector2i, c: Dictionary, sleeve:
 
 ## The head: a skin oval, the hair by style over it, the face (from the front) or the back of the
 ## head with a sliver of cheek; hats and bands on top.
-static func _head(dst: Image, r: Dictionary, c: Dictionary, style: String, back: bool, tired: bool) -> void:
+static func _head(dst: Image, r: Dictionary, c: Dictionary, style: String, back: bool, tired: bool, view := "") -> void:
+	if view == "":
+		view = "back" if back else "front"
 	var L := _blank()
 	var cx: float = r.cx
 	var cy: float = r.cy
@@ -792,10 +960,17 @@ static func _head(dst: Image, r: Dictionary, c: Dictionary, style: String, back:
 			var fx := x + 0.5 - cx
 			var fy := y + 0.5 - cy
 			var hair := false
-			if back:
-				hair = not (fx < -3.0 and fy > -0.5 and fy < 3.0) and not (absf(fx) < 1.6 and fy > 3.2)
-			else:
-				hair = fy < -1.6 or (fx > 1.5 and fy < 2.6) or (fy < -0.6 and (x + y) % 2 == 0 and fx < 1.5)
+			match view:
+				"back":
+					hair = not (fx < -3.0 and fy > -0.5 and fy < 3.0) and not (absf(fx) < 1.6 and fy > 3.2)
+				"away":   # straight from behind: all hair but the nape
+					hair = not (absf(fx) < 1.6 and fy > 3.2)
+				"face":   # straight from the front: the crown, a fringe and the temples
+					hair = fy < -1.6 or (absf(fx) > 3.4 and fy < 1.6) or (fy < -0.6 and (x + y) % 2 == 0)
+				"side":   # in profile to the left: the face's side open, the back of the head hair
+					hair = fy < -1.8 or (fx > -0.2 and fy < 3.0 and not (fx > 0.2 and fx < 1.8 and fy > -0.4 and fy < 1.8))
+				_:
+					hair = fy < -1.6 or (fx > 1.5 and fy < 2.6) or (fy < -0.6 and (x + y) % 2 == 0 and fx < 1.5)
 			if hair:
 				_dot(L, x, y, c.h)
 	# Hair shading: lighter up on the left, darker low on the right.
@@ -808,7 +983,33 @@ static func _head(dst: Image, r: Dictionary, c: Dictionary, style: String, back:
 					_dot(L, x, y, c["h+"])
 				elif fx + fy > 3.0 or fx > 3.4:
 					_dot(L, x, y, c.H)
-	if not back:   # the face, turned towards the lower left
+	if view == "face":   # the face straight on: two eyes, the mouth under them, an ear each side
+		for ex in [icx - 3, icx + 1]:
+			if tired:
+				_dot(L, ex, icy, c.S)
+				_dot(L, ex, icy + 1, c.e)
+			else:
+				_r(L, ex, icy, 1, 2, c.e)
+		_dot(L, icx - 4, icy + 2, c.s.lerp(Color("e87060"), 0.35))
+		_dot(L, icx + 2, icy + 2, c.s.lerp(Color("e87060"), 0.35))
+		_r(L, icx - 2, icy + 3, 2, 1, c.S)   # the mouth
+		_dot(L, floori(cx - rx), icy + 1, c.S)   # the ears' edges
+		_dot(L, ceili(cx + rx) - 1, icy + 1, c.S)
+	elif view == "away":
+		_dot(L, floori(cx - rx), icy + 1, c.S)   # both ears' edges
+		_dot(L, ceili(cx + rx) - 1, icy + 1, c.S)
+	elif view == "side":   # in profile to the left: one eye, the nose past the oval, the ear mid-head
+		var ey := icy
+		if tired:
+			_dot(L, icx - 3, ey, c.S)
+			_dot(L, icx - 3, ey + 1, c.e)
+		else:
+			_r(L, icx - 3, ey, 1, 2, c.e)
+		_dot(L, floori(cx - rx) - 1, ey + 1, c.s)   # the nose
+		_dot(L, icx - 2, ey + 2, c.s.lerp(Color("e87060"), 0.35))
+		_dot(L, icx - 4, ey + 3, c.S)   # the mouth
+		_dot(L, icx + 1, ey + 1, c.S)   # the ear
+	elif not back:   # the face, turned towards the lower left
 		var ey := icy
 		for ex in [icx - 4, icx - 1]:
 			if tired:   # heavy lids
@@ -822,6 +1023,7 @@ static func _head(dst: Image, r: Dictionary, c: Dictionary, style: String, back:
 		_dot(L, icx + 2, ey, c.s)
 	else:
 		_dot(L, icx - 5, icy + 1, c.S)   # the near ear's edge
+	back = view == "back" or view == "away"
 	match style:
 		"short":
 			for x in [icx - 2, icx + 1, icx + 3]:
@@ -829,12 +1031,15 @@ static func _head(dst: Image, r: Dictionary, c: Dictionary, style: String, back:
 		"bun", "long":
 			_r(L, icx - 2, top - 1, 4, 1, c.h)
 			if style == "bun":   # the knot on the crown, a hairpin through it
-				var bxc := cx + (0.5 if back else 2.0)
+				var bxc := cx + (0.0 if view in ["face", "away"] else (0.5 if back else 2.0))
 				_oval(L, bxc, top - 1.0, 2.4, 2.0, c.h)
 				_dot(L, roundi(bxc) - 1, top - 2, c["h+"])
 				_dot(L, roundi(bxc) + 2, top - 3, c.a)
 				_dot(L, roundi(bxc) + 3, top - 4, c.a)
-			elif not back:   # a side lock framing the face
+			elif view == "face":   # side locks framing the face both sides
+				_r(L, floori(cx - rx), icy - 1, 1, 5, c.h)
+				_r(L, ceili(cx + rx) - 1, icy - 1, 1, 5, c.h)
+			elif view == "front":   # a side lock framing the face
 				_r(L, floori(cx - rx), icy - 1, 1, 5, c.h)
 				_dot(L, floori(cx - rx) + 1, icy - 1, c.h)
 		"headband", "tenugui":
@@ -846,7 +1051,14 @@ static func _head(dst: Image, r: Dictionary, c: Dictionary, style: String, back:
 						_dot(L, x, icy - 3 + i, band if (style == "headband" or (x + i) % 3 != 0) else c["a+"])
 			_dot(L, icx - 1, top - 1, c.h)
 			_dot(L, icx + 2, top - 1, c.h)
-			if back:   # the knot round at the back right, its ends hanging off the head
+			if view == "away":   # the knot just right of the middle of the back of the head, the ends hanging off it
+				_r(L, icx, icy - 4, 3, 1 + rows, band)
+				_r(L, icx + 1, icy - 3 + rows, 1, 2, band)
+				_dot(L, icx + 2, icy - 2 + rows, c.A)
+			elif view == "face":   # the knot behind the head: only an end showing past it
+				_dot(L, ceili(cx + rx), icy - 2 + rows, band)
+				_dot(L, ceili(cx + rx), icy - 1 + rows, c.A)
+			elif back:   # the knot round at the back right, its ends hanging off the head
 				_r(L, icx + 2, icy - 4, 2, 2 + rows, band)
 				_r(L, icx + 4, icy - 3 + rows, 1, 3, band)
 				_r(L, icx + 5, icy - 2 + rows, 1, 2, c.A)

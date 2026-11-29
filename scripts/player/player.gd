@@ -15,6 +15,11 @@ const FEET := Vector2(5, 3)    # half size of the box that collides
 
 var farm: FarmGrid
 var facing := Vector2i.DOWN
+## The way walked, eight ways (FarmerAnim.view_of): a grid diagonal while both move keys are held
+## (or the stick within 22.5 degrees of one), else `facing`. Only the picture follows it; tools
+## and E act on `facing`'s cell. Back to `facing` once a pose that has no turned picture plays.
+var heading := Vector2i.DOWN
+const DIAGONAL := 0.414   # tan 22.5 degrees: the smaller axis over the larger for a diagonal
 var moving := false     # a direction is held (also when walking into a wall)
 var running := false
 var charging := false   # the use button is held with a charging tool
@@ -68,8 +73,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	anim.still = Game.soaking() and bool(Game.soak_cfg.get("still", false))
 	anim.step(delta, moving, running, Game.body_state() != "fine", Game.holding(), Game.fishing.state, Game.still_pose(), Game.scoop_pose(), Game.swing_pose(), Game.swing_frame(), Game.cradling())
-	figure.texture = PlaceholderArt.tex(anim.key(facing))
-	figure.flip_h = FarmerAnim.is_mirrored(facing)
+	if not anim.pose in FarmerAnim.TURNED_POSES or (FarmerAnim.diagonal(heading) and not (facing.x != 0 and facing.x == heading.x or facing.y != 0 and facing.y == heading.y)):
+		heading = facing   # a tool, a meal, a seat...: the four-way picture again; or turned some other way meanwhile
+	figure.texture = PlaceholderArt.tex(anim.key(facing, heading))
+	figure.flip_h = FarmerAnim.flips(facing, heading, anim.pose)
 	figure.position = soak_offset()
 	var back := FarmerAnim.is_back(facing)
 	held_behind.visible = Game.cradling() and back
@@ -163,6 +170,8 @@ func _physics_process(delta: float) -> void:
 			facing = Vector2i(int(signf(dir.x)), 0)
 		else:
 			facing = Vector2i(0, int(signf(dir.y)))
+		var small := minf(absf(dir.x), absf(dir.y))
+		heading = Vector2i(int(signf(dir.x)), int(signf(dir.y))) if small > DIAGONAL * maxf(absf(dir.x), absf(dir.y)) else facing
 		var speed := (RUN_SPEED if running else WALK_SPEED) * Game.speed_factor()
 		var step := dir * speed * delta
 		var moved_x := _try_move(Vector2(step.x, 0))   # one axis at a time, so walls slide
@@ -378,7 +387,7 @@ func _draw() -> void:
 		draw_texture(pips, Vector2(-pips.get_width() / 2.0, FIGURE_TOP + FigureArt.head_top(FigureArt.FARMER_LOOK) - 2 - pips.get_height()))
 	if Game.maps.mine_floor != null:   # the lantern in hand down the mine, on the side away from the facing
 		var lamp := PlaceholderArt.tex("mine:lantern")
-		var at := PlaceholderArt.lantern_at(anim.pose, anim.frame(), FarmerAnim.is_back(facing))
+		var at := PlaceholderArt.lantern_at(anim.pose, anim.frame(), FarmerAnim.is_back(facing), FarmerAnim.view_of(facing, heading, anim.pose))
 		var lx := _px(at.x + 3.5)   # the loop's column
 		draw_texture(lamp, Vector2(lx - 3.5, FIGURE_TOP + at.y))
 	if Game.fishing.active():   # rod, line and bobber; a "!" over the head on a bite

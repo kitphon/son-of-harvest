@@ -30,8 +30,8 @@ static func image(key: String) -> Image:
 static func _make(key: String) -> Image:
 	var parts := key.split(":")
 	match parts[0]:
-		"player":   # player:<front|back>:<idle|walk|run|tired_idle|tired_walk|hold_idle|hold_walk|cradle_idle|cradle_walk|fish_wait|fish_bite|eat|drink|scoop|scoop_lift|swing_<hoe|can|sickle|hammer|axe|seeds>>:<frame>, 24 x 32 (FigureArt), in the chosen look (FarmerLooks.current)
-			return FigureArt.draw(FarmerLooks.current_look(), parts[1] == "back", parts[2], int(parts[3]), true)
+		"player":   # player:<front|back|face|away|side (the last three walking a grid diagonal: FarmerAnim.view_of)>:<idle|walk|run|tired_idle|tired_walk|hold_idle|hold_walk|cradle_idle|cradle_walk|fish_wait|fish_bite|eat|drink|scoop|scoop_lift|swing_<hoe|can|sickle|hammer|axe|seeds>>:<frame>, 24 x 32 (FigureArt), in the chosen look (FarmerLooks.current)
+			return FigureArt.draw_view(FarmerLooks.current_look(), parts[1], parts[2], int(parts[3]), true)
 		"villager": # villager:<id>:<front|back>:<idle|walk|work|fish|post|pole|bathe>:<frame>[:towel], 24 x 32, from the look in data/villagers/<id>.json (`towel`: wrapped in a bathing towel, the sento's bath)
 			var vlook := Villagers.look(parts[1])
 			if parts.size() > 5 and parts[5] == "towel":
@@ -373,7 +373,9 @@ static func cradle_at(pose: String, frame: int, back := false) -> Vector2i:
 	return FigureArt.cradle_at(pose, frame, back)
 
 
-static func lantern_at(pose: String, frame: int, back := false) -> Vector2i:
+static func lantern_at(pose: String, frame: int, back := false, view := "") -> Vector2i:
+	if view in FigureArt.TURNED_VIEWS and pose in FarmerAnim.TURNED_POSES:
+		return FigureArt.turned_lantern_at(pose, frame, view)
 	return FigureArt.lantern_at(pose, frame, back)
 
 

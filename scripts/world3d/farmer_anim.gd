@@ -2,6 +2,11 @@ class_name FarmerAnim
 extends RefCounted
 ## Picks the farmer's sprite frame from where they face, whether they move or run, and time.
 ## Front image for Down / Right, back for Up / Left; Right and Up are the mirror images.
+## Eight directions (2026-11-29, the user): walking along a grid diagonal is straight up, down,
+## left or right on screen (the camera looks along a diagonal), so a diagonal `heading` takes its
+## own picture in the walking poses (TURNED_POSES): down-right faces the eye ("face"), up-left
+## turns the back ("away"), down-left and up-right walk across in profile ("side", mirrored for
+## up-right). Every other pose (tools, fishing, eating...) keeps the four cardinal pictures.
 
 const WALK_FPS := 8.0     # 4 frames = 0.5 s per two steps; at 60 px/s a step is ~1 cell
 const RUN_FPS := 12.0     # 0.33 s per two steps at 100 px/s
@@ -10,6 +15,9 @@ const TIRED_IDLE_FPS := 1.5   # one slow breath in, one out
 const EAT_FPS := 5.0     # bite, chew, bite...: 1.2 s of eating (foods.json pose) = three bites
 const DRINK_FPS := 2.0   # cup at the lips, tipped up: one sip a second
 const SOAK_FPS := 0.8   # sat at the footbath, the near foot stirring the water now and then
+
+## The poses drawn in all eight directions; the rest only in the four of `facing`.
+const TURNED_POSES: Array[String] = ["idle", "walk", "run", "tired_idle", "tired_walk", "hold_idle", "hold_walk"]
 
 var pose := "idle"
 var time := 0.0
@@ -61,8 +69,39 @@ func frame() -> int:
 	return int(time * _fps()) % PlaceholderArt.farmer_frames(pose)
 
 
-func key(facing: Vector2i) -> String:
-	return "player:%s:%s:%d" % ["back" if is_back(facing) else "front", pose, frame()]
+## The picture's key for `facing` (the grid way, where tools and E act) and `heading` (the way
+## walked, eight ways; a diagonal one turns the walking poses: view_of).
+func key(facing: Vector2i, heading := Vector2i.ZERO) -> String:
+	return "player:%s:%s:%d" % [view_of(facing, heading, pose), pose, frame()]
+
+
+## Which picture: "front" / "back" (three-quarters, the four grid ways) or, walking a grid
+## diagonal in a TURNED pose, "face" (down-right, toward the eye), "away" (up-left) or "side"
+## (down-left; up-right is its mirror).
+static func view_of(facing: Vector2i, heading: Vector2i, p: String) -> String:
+	if diagonal(heading) and p in TURNED_POSES:
+		if heading == Vector2i(1, 1):
+			return "face"
+		if heading == Vector2i(-1, -1):
+			return "away"
+		return "side"
+	return "back" if is_back(facing) else "front"
+
+
+## Is the picture for `facing` / `heading` in pose `p` mirrored (flip_h)?
+static func flips(facing: Vector2i, heading: Vector2i, p: String) -> bool:
+	if diagonal(heading) and p in TURNED_POSES:
+		return heading == Vector2i(1, -1)
+	return is_mirrored(facing)
+
+
+## Is the view seen from behind (the picture's far side toward the eye)?
+static func view_back(view: String) -> bool:
+	return view == "back" or view == "away"
+
+
+static func diagonal(heading: Vector2i) -> bool:
+	return heading.x != 0 and heading.y != 0
 
 
 static func is_back(facing: Vector2i) -> bool:
