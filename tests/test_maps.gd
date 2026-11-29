@@ -1500,6 +1500,17 @@ func _edges_and_fades() -> void:
 		"a house behind the farmer never fades")
 	check(Occluders.hides(AABB(Vector3(0, 0, 0), Vector3(4, 2.5, 3)), Vector3(2, 0, -0.5), back),
 		"a house in front of the farmer fades")
+	# A lantern-sized thing two cells nearer the eye, beside the farmer's line of sight: in the
+	# ring of ground round the feet, not over the body. It stays solid (the user saw the
+	# snow-viewing lantern fade hiding nothing); a wide thing there still fades, and the lantern
+	# fades when it really stands over the farmer.
+	var feet := Vector3(6.5, 0, 3.5)
+	var lantern := AABB(Vector3(6.0, 0, 5.0), Vector3(1.0, 1.3, 1.0))
+	var wide := AABB(Vector3(5.0, 0, 5.0), Vector3(3.0, 2.0, 1.0))
+	var hit := Vector3(feet.x, 0.6, feet.z) + back * 1.5
+	var over := AABB(Vector3(hit.x - 0.5, 0, hit.z - 0.5), Vector3(1.0, 1.3, 1.0))
+	check(not Occluders.hides(lantern, feet, back) and Occluders.hides(wide, feet, back) and Occluders.hides(over, feet, back),
+		"a narrow thing (a lantern) fades only over the farmer's body, not the ground ring round them")
 	_lit_windows(world, occ)
 	world.free()
 	var room: Node3D = load("res://scripts/world3d/map_world.gd").new()

@@ -16,6 +16,11 @@ const THIN := 0.93
 const SPEED := 4.0       # transparency per second, towards the target
 const MIN_HEIGHT := 1.0  # lower things (tables, fences, the bin) never fade
 const RING := 1.25       # cells round the feet that should stay in view
+## A thing no wider than this (cells, its box across x and z: a stone lantern, the snow-viewing
+## lantern on its rock) is kept out of the way only of the farmer's body, not the ring of ground
+## round them: too small to hide a patch of ground, it faded below the farmer while hiding
+## nothing (the user, 2026-11-29). Roofs and trees, wider, keep the ring.
+const NARROW := 1.25
 ## Points on the farmer that must stay visible (feet to head), then the ring round them.
 const BODY_HEIGHTS: Array[float] = [0.15, 0.6, 1.1]
 const RING_HEIGHT := 0.4
@@ -148,13 +153,15 @@ static func _set_alpha(n: GeometryInstance3D, alpha: float) -> void:
 
 
 ## Does `box` stand in front of (nearer the camera than) the farmer at `feet` and cover the
-## farmer or the ground within RING of them?
+## farmer or (unless NARROW) the ground within RING of them?
 static func hides(box: AABB, feet: Vector3, back: Vector3) -> bool:
 	if (box.get_center() - feet).dot(Vector3(back.x, 0, back.z)) <= 0.0:
 		return false   # behind the farmer: it can't be in the way
 	for y in BODY_HEIGHTS:
 		if box.intersects_ray(feet + Vector3(0, y, 0), back) != null:
 			return true
+	if box.size.x <= NARROW and box.size.z <= NARROW:
+		return false   # a narrow thing: only the body counts
 	for i in 8:
 		var a := TAU * i / 8.0
 		var p := feet + Vector3(cos(a) * RING, RING_HEIGHT, sin(a) * RING)

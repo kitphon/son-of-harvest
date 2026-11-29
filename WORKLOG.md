@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Narrow things fade only over the farmer's body
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, standing before the changing house at Kajika-yu: the snow-viewing lantern
+  on its rock fades though it hides nothing): Occluders.hides fades a thing that covers the
+  farmer's body or the ring of ground RING (1.25 cells) round their feet; the lantern, two cells
+  nearer the eye, covered a piece of that ring, so it faded below the farmer. A thing no wider
+  than Occluders.NARROW (1.25 cells across both x and z: the stone lanterns, the snow-viewing
+  lantern on its rock) now fades only over the body; roofs and trees, wider, keep the ring.
+  Every map.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: a lantern-sized box in the
+  ring stays solid, a wide one there and the lantern over the body fade; with NARROW 0 the check
+  fails). Frame: in a towel before the changing house at 18:43 in fall, the lantern solid. Smoke
+  runs (title, `--demo`, town, mine 3, Kajika-yu): 0 ERROR lines; windowed `--quit-after 150`:
+  exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-29 — Kajika-yu: the snow-viewing lantern's rock whole
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user circled the rock under the snow-viewing lantern in the water: does it look
