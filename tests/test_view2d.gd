@@ -171,9 +171,32 @@ func _figure() -> void:
 		check(FarmerAnim.view_of(cardinal, h, "walk") == ways[h][0] and FarmerAnim.flips(cardinal, h, "walk") == ways[h][1],
 			"walking %s: the %s picture%s" % [h, ways[h][0], " mirrored" if ways[h][1] else ""])
 		check(FarmerAnim.view_of(cardinal, h, "swing_hoe") == ("back" if h.y < 0 else "front"), "a tool swing walking %s keeps the four-way picture" % [h])
+	for h: Vector2i in ways:
+		var cardinal := Vector2i(0, h.y)
+		check(FarmerAnim.view_of(cardinal, h, "fish_wait") == ("back" if h.y < 0 else "front"), "fishing walking %s keeps the four-way picture (turned to its cell)" % [h])
+		for pose in ["cradle_walk", "eat", "drink"]:
+			check(FarmerAnim.view_of(cardinal, h, pose) == ways[h][0], "%s walking %s: the %s picture too" % [pose, h, ways[h][0]])
+	# Eating turned: the hand up at the head (the morsel or cup at the mouth; from behind at the cheek).
+	for pose in ["eat", "drink"]:
+		for v in ["face", "away", "side"]:
+			var r := FigureArt._rig(FigureArt.FARMER_LOOK, pose, 0)
+			if v != "side":
+				r.cx = float(FigureArt.plan(FigureArt.FARMER_LOOK).cx)
+			var hd := FigureArt.turned_hands(r, v, pose, 0)
+			var hand: Vector2i = hd.near if v == "side" else (hd.left if v == "away" else hd.right)
+			check(hand.y < int(r.sh), "%s %s: the hand up at the head (row %d)" % [pose, v, hand.y])
+		check(FigureArt.draw_view(FigureArt.FARMER_LOOK, "face", pose, 0, true).get_data() != FigureArt.draw_view(FigureArt.FARMER_LOOK, "face", "idle", 0, true).get_data(),
+			"%s straight on is not the standing picture" % pose)
+	# The little one in the arms: before the belly straight on and in profile, the hands under them; from behind up over the shoulder.
+	for v in ["face", "side"]:
+		var at := FigureArt.cradle_at("cradle_idle", 0, false, v)
+		var hd := FigureArt.turned_hands(FigureArt._rig(FigureArt.FARMER_LOOK, "cradle_idle", 0), v, "cradle_idle", 0)
+		var under: Array = [hd.near, hd.far] if v == "side" else [hd.left, hd.right]
+		check(under.all(func(h: Vector2i): return absi(h.y - at.y) <= 1 and absi(h.x + 1 - at.x) <= 5), "cradled %s: both hands under the little one" % v)
+	check(FigureArt.cradle_at("cradle_idle", 0, true, "away").y < FigureArt.cradle_at("cradle_idle", 0, false, "face").y, "cradled from behind: up over the shoulder")
 	var drawn := {}
 	for v in ["front", "back", "face", "away", "side"]:
-		for pose in ["idle", "walk", "run", "tired_walk", "hold_walk"]:
+		for pose in ["idle", "walk", "run", "tired_walk", "hold_walk", "cradle_walk", "eat", "drink"]:
 			var img := FigureArt.draw_view(FigureArt.FARMER_LOOK, v, pose, 0, true)
 			check(img.get_size() == size and img.get_used_rect().size != Vector2i.ZERO and img.get_used_rect().end.y <= FigureArt.H,
 				"the %s %s picture drawn in the 24 x 32 frame" % [v, pose])

@@ -224,8 +224,15 @@ static func hold_row(pose: String, frame: int) -> int:
 ## middle of their picture and the row just below it. From the front they sit against the chest
 ## on the near side, on the arm at the hip, the farmer's chin clear, the hands under them; from the back they go behind the farmer, raised to
 ## look over the near shoulder (the views draw them behind the figure then).
-static func cradle_at(pose: String, frame: int, back := false) -> Vector2i:
+static func cradle_at(pose: String, frame: int, back := false, view := "") -> Vector2i:
 	var r := _rig(FARMER_LOOK, pose, frame)
+	match view:   # the turned views (draw_view): in front of the belly, behind over the left shoulder, before the chest in profile
+		"face":
+			return Vector2i(roundi(plan(FARMER_LOOK).cx), r.hip + 1)
+		"away":
+			return Vector2i(r.x0 - 1, r.sh + 4)
+		"side":
+			return Vector2i(r.bx - 4, r.hip + 1)
 	if back:
 		return Vector2i(r.x0 - 1, r.sh + 4)
 	return Vector2i(r.x1 - 1, r.hip + 1)
@@ -384,6 +391,10 @@ static func _draw_turned(img: Image, c: Dictionary, look: Dictionary, view: Stri
 	var away := view == "away"
 	var hd := turned_hands(r, view, pose, frame)
 	var bx: int = r.bx
+	# Eating or drinking: what the hand at the mouth holds (none seen from behind).
+	var what := ""
+	if MOUTH.has(pose) and not away:
+		what = str(MOUTH[pose][frame % frames(pose)][1])
 	if view == "side":
 		if style == "long":
 			_long_hair_behind(img, r, c)
@@ -396,7 +407,7 @@ static func _draw_turned(img: Image, c: Dictionary, look: Dictionary, view: Stri
 		if look.has("bag"):
 			_bag(img, r, false, Color(str(look.bag)))
 		_head(img, r, c, style, false, tired, "side")
-		_arm(img, Vector2i(bx - 2, r.sh + 1), hd.near, c, sleeve, hold)
+		_arm(img, Vector2i(bx - 2, r.sh + 1), hd.near, c, sleeve, hold, what)
 	else:
 		if style == "long" and not away:   # long hair down behind both shoulders
 			_long_hair_behind(img, r, c)
@@ -418,7 +429,7 @@ static func _draw_turned(img: Image, c: Dictionary, look: Dictionary, view: Stri
 			_bag(img, r, away, Color(str(look.bag)))
 		_head(img, r, c, style, away, tired, view)
 		_arm(img, Vector2i(r.x0 - 3, r.sh + 1), hd.left, c, sleeve, hold)
-		_arm(img, Vector2i(r.x1 - 1, r.sh + 1), hd.right, c, sleeve, hold)
+		_arm(img, Vector2i(r.x1 - 1, r.sh + 1), hd.right, c, sleeve, hold, what)
 	if tired and farmer and view != "away":   # a drop of sweat by the brow
 		var sx := roundi(r.cx) + (-7 if view == "side" else 5)
 		var sy := roundi(r.cy) - 3
@@ -476,12 +487,27 @@ static func turned_hands(r: Dictionary, view: String, pose: String, frame: int) 
 	var down: int = r.hip - 1 + (1 if r.tired else 0)
 	var top := floori(r.cy - r.ry)
 	var bx: int = r.bx
+	var icx := roundi(r.cx)
+	var icy := floori(r.cy)
+	var m: Vector2i = MOUTH[pose][frame % frames(pose)][0] if MOUTH.has(pose) else Vector2i.ZERO
 	if view == "side":
 		if pose.begins_with("hold"):   # both up over the head, the near one in front
 			return {"near": Vector2i(bx - 1, top - 1), "far": Vector2i(bx + 2, top - 1)}   # over the back of the head, clear of the face
+		if pose.begins_with("cradle"):   # both forward under the little one before the chest
+			return {"near": Vector2i(bx - 7, r.hip + 1), "far": Vector2i(bx - 3, r.hip + 1)}
+		if MOUTH.has(pose):   # the near hand up before the face, the far one hanging
+			return {"near": Vector2i(floori(r.cx - r.rx), icy + 3) + m, "far": Vector2i(bx - 1, down - 1)}
 		return {"near": Vector2i(bx - 2 + int(p[5]), down), "far": Vector2i(bx - 1 + int(p[6]), down - 1)}
 	if pose.begins_with("hold"):
 		return {"left": Vector2i(r.x0 - 3, top - 1), "right": Vector2i(r.x1 + 1, top - 1)}
+	if pose.begins_with("cradle"):   # in front: both under the little one; from behind, bent in at the sides
+		if view == "away":
+			return {"left": Vector2i(r.x0 - 1, r.hip - 4), "right": Vector2i(r.x1, r.hip - 4)}
+		return {"left": Vector2i(r.x0, r.hip + 1), "right": Vector2i(r.x1 - 1, r.hip + 1)}
+	if MOUTH.has(pose):   # the figure's left hand at the mouth (the screen's right from the front; behind, at the left cheek)
+		if view == "away":
+			return {"left": Vector2i(icx - 6, icy + 3) + m, "right": Vector2i(r.x1 + 1, down)}
+		return {"left": Vector2i(r.x0 - 3, down), "right": Vector2i(icx - 2, icy + 3) + m}
 	# The near hand (the figure's left: the screen's right from the front) swings forward when
 	# p[5] < 0: a pixel lower nearer the eye, a pixel higher away from it.
 	var swing := 0

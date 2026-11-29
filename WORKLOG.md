@@ -10,6 +10,27 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Eight directions for carrying and eating
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: the eight-way pictures for the other poses): carrying the baby, the crawler or
+  the dog in the arms (cradle_idle / cradle_walk) and eating or drinking (eat / drink) joined
+  FarmerAnim.TURNED_POSES. FigureArt.turned_hands places their hands: cradled straight on both
+  under the little one before the belly, from behind bent in at the sides, in profile both
+  forward before the chest; eating the figure's left hand at the mouth with the morsel or cup
+  (_arm's `what`), from behind at the left cheek (nothing shown), in profile before the face.
+  FigureArt.cradle_at takes the view: before the belly ("face"), up over the left shoulder behind
+  the farmer ("away", drawn behind as the back view), before the chest ("side"); Player and Main3D
+  ask FarmerAnim.view_back(view) for in front or behind. The poses that work a cell (tool swings,
+  fishing, the goldfish scoop, seats and the bath) keep the four pictures on purpose: their
+  three-quarter view already turns toward the cell they act on, so a turned picture would point
+  past it.
+- Checked: test_view2d (turned views for cradle / eat / drink, the hand at the head, both hands
+  under the little one, behind over the shoulder; fishing keeps four); a 4x sheet of the six views
+  x cradle / eat / drink frames with the baby and the crawler laid on; 3D frames walking
+  down-right, up-left and down-left with the crawler held (in front, over the shoulder, before the
+  chest) and the flat view; all tests, smoke runs and the windowed run below.
+- Left / next: villagers and animals keep four ways (they walk the grid's ways).
+
 ## 2026-11-29 — Eight directions for the farmer
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user picked it from the art plan's open limits): the camera looks along a grid

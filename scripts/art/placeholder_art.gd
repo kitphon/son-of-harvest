@@ -369,8 +369,8 @@ static func hold_row(pose: String, frame: int) -> int:
 ## swings with it; with the arms up or both hands on the rod, at the near hip instead.
 ## Where a little one held in the arms sits (FigureArt.cradle_at): the middle column and the row
 ## just below their picture; from the back they go behind the figure.
-static func cradle_at(pose: String, frame: int, back := false) -> Vector2i:
-	return FigureArt.cradle_at(pose, frame, back)
+static func cradle_at(pose: String, frame: int, back := false, view := "") -> Vector2i:
+	return FigureArt.cradle_at(pose, frame, back, view)
 
 
 static func lantern_at(pose: String, frame: int, back := false, view := "") -> Vector2i:

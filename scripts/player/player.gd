@@ -78,11 +78,12 @@ func _process(delta: float) -> void:
 	figure.texture = PlaceholderArt.tex(anim.key(facing, heading))
 	figure.flip_h = FarmerAnim.flips(facing, heading, anim.pose)
 	figure.position = soak_offset()
-	var back := FarmerAnim.is_back(facing)
+	var view := FarmerAnim.view_of(facing, heading, anim.pose)
+	var back := FarmerAnim.view_back(view)
 	held_behind.visible = Game.cradling() and back
 	if held_behind.visible:
 		var pic := PlaceholderArt.tex(Game.held_key())
-		var at := PlaceholderArt.cradle_at(anim.pose, anim.frame(), true)
+		var at := PlaceholderArt.cradle_at(anim.pose, anim.frame(), true, view)
 		var k := Game.held_density()   # the dog's picture at its own density
 		held_behind.texture = pic
 		held_behind.scale = Vector2.ONE / k
@@ -400,9 +401,10 @@ func _draw() -> void:
 		if bite:
 			var mark := PlaceholderArt.tex("fish_fx:alert")
 			draw_texture(mark, Vector2(-mark.get_width() / 2.0, FIGURE_TOP + FigureArt.head_top(FigureArt.FARMER_LOOK) - 2 - mark.get_height()))
-	if Game.cradling() and not FarmerAnim.is_back(facing):   # the little one against the chest, over the hands
+	var view := FarmerAnim.view_of(facing, heading, anim.pose)
+	if Game.cradling() and not FarmerAnim.view_back(view):   # the little one against the chest, over the hands
 		var pic := PlaceholderArt.tex(Game.held_key())
-		var at := PlaceholderArt.cradle_at(anim.pose, anim.frame())
+		var at := PlaceholderArt.cradle_at(anim.pose, anim.frame(), false, view)
 		var size := pic.get_size() / Game.held_density()   # the dog's picture at its own density
 		draw_texture_rect(pic, Rect2(Vector2(_px(at.x) - size.x / 2.0, FIGURE_TOP + at.y - size.y), size), false, light)
 	elif Game.holding() and not Game.cradling():   # carried overhead, resting on the raised hands of the picture

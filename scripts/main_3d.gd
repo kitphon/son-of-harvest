@@ -623,8 +623,9 @@ func _show_held() -> void:
 	if Game.cradling():
 		# A little one at the figures' density; the dog at its own, the same as on the ground.
 		held_sprite.pixel_size = AnimalLayer.ANIMAL_PX if Game.held_density() > 1.0 else FarmWorld.FIGURE_PX
-		var back := FarmerAnim.is_back(player.facing)
-		var at := PlaceholderArt.cradle_at(anim.pose, anim.frame(), back)
+		var view := FarmerAnim.view_of(player.facing, player.heading, anim.pose)
+		var back := FarmerAnim.view_back(view)
+		var at := PlaceholderArt.cradle_at(anim.pose, anim.frame(), back, view)
 		var axes := cam.global_transform.basis
 		var fig := PlaceholderArt.FIGURE_SIZE
 		var side := (at.x - fig.x / 2.0) * (-1.0 if sprite.flip_h else 1.0)

@@ -6,7 +6,9 @@ extends RefCounted
 ## left or right on screen (the camera looks along a diagonal), so a diagonal `heading` takes its
 ## own picture in the walking poses (TURNED_POSES): down-right faces the eye ("face"), up-left
 ## turns the back ("away"), down-left and up-right walk across in profile ("side", mirrored for
-## up-right). Every other pose (tools, fishing, eating...) keeps the four cardinal pictures.
+## up-right), and so do carrying a little one in the arms and eating or drinking. Every pose that
+## works a cell (tools, fishing, the goldfish scoop, a seat) keeps the four cardinal pictures:
+## its three-quarter view already turns toward that cell.
 
 const WALK_FPS := 8.0     # 4 frames = 0.5 s per two steps; at 60 px/s a step is ~1 cell
 const RUN_FPS := 12.0     # 0.33 s per two steps at 100 px/s
@@ -17,7 +19,7 @@ const DRINK_FPS := 2.0   # cup at the lips, tipped up: one sip a second
 const SOAK_FPS := 0.8   # sat at the footbath, the near foot stirring the water now and then
 
 ## The poses drawn in all eight directions; the rest only in the four of `facing`.
-const TURNED_POSES: Array[String] = ["idle", "walk", "run", "tired_idle", "tired_walk", "hold_idle", "hold_walk"]
+const TURNED_POSES: Array[String] = ["idle", "walk", "run", "tired_idle", "tired_walk", "hold_idle", "hold_walk", "cradle_idle", "cradle_walk", "eat", "drink"]
 
 var pose := "idle"
 var time := 0.0
