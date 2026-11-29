@@ -66,6 +66,7 @@ func _ready() -> void:
 ## scooping goldfish);
 ## redrawn each frame as the pose steps.
 func _process(delta: float) -> void:
+	anim.still = Game.soaking() and bool(Game.soak_cfg.get("still", false))
 	anim.step(delta, moving, running, Game.body_state() != "fine", Game.holding(), Game.fishing.state, Game.still_pose(), Game.scoop_pose(), Game.swing_pose(), Game.swing_frame(), Game.cradling())
 	figure.texture = PlaceholderArt.tex(anim.key(facing))
 	figure.flip_h = FarmerAnim.is_mirrored(facing)

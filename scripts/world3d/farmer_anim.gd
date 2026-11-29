@@ -14,6 +14,7 @@ const SOAK_FPS := 0.8   # sat at the footbath, the near foot stirring the water 
 var pose := "idle"
 var time := 0.0
 var fast := false   # running: a hold walk steps at the run rate
+var still := false   # held on the pose's first frame (a seat with no water: Kajika-yu's bench, data/baths.json `still`; its foot stirring the footbath's water read as the legs flickering, the user)
 var _swing_frame := 0   # on a tool swing (pose swing_<tool>): the frame Game.swing_frame() says
 
 
@@ -55,6 +56,8 @@ func frame() -> int:
 		return 0
 	if pose.begins_with("swing_"):
 		return _swing_frame
+	if still:
+		return 0
 	return int(time * _fps()) % PlaceholderArt.farmer_frames(pose)
 
 

@@ -1112,6 +1112,13 @@ func _kajika() -> void:
 	for i in range(1, lifts.size()):
 		smooth = smooth and absf(float(lifts[i]) - float(lifts[i - 1])) < 0.08
 	check(g.soak_phase == "sit" and g.soak_look() == Vector2i.DOWN and is_equal_approx(g.soak_seat(), float(bc.seat)) and is_equal_approx(g.soak_lift(), float(bc.lift)) and smooth, "sat on the plank turned to the pool, eased there (no jump)")
+	var held := FarmerAnim.new()
+	held.still = bool(bc.get("still", false))
+	var frames := {}
+	for i in 40:
+		held.step(0.1, false, false, false, false, "", g.still_pose())
+		frames[held.frame()] = true
+	check(g.still_pose() == "soak" and held.still and frames.keys() == [0], "sat still on the bench: one frame, no foot stirring water (the user saw the legs flicker; frames %s)" % [frames.keys()])
 	check(VistaRules.view_at("kajika_yu", front, g.in_water()).is_empty() or VistaRules.view_at("kajika_yu", front, g.in_water()) == VistaRules.view_at("kajika_yu", front, false), "no bath's low camera on the bench")
 	g.stop_soak()
 	g._process(g._soak_seconds("stand_seconds", 0.5) + 0.05)

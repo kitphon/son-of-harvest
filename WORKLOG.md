@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Kajika-yu's bench: the legs held still
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: sat on the bench, the legs flicker): the sat pose "soak" has two frames, the
+  second lifting the near foot a pixel to stir the footbath's water; on a dry bench that read as
+  the legs blinking. data/baths.json `bench` `still` true holds it on its first frame
+  (FarmerAnim.still, set each frame by Main3D and the Player from Game.soak_cfg); the footbath
+  and the baths stir as before.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_baths: sat on the bench, 40 steps of
+  the pose all frame 0). Frames 40-150 sat on the bench, the legs' area compared frame to frame
+  (pixels changing by more than 60 in RGB sum): with `still` off one frame jumps by 36 pixels
+  (the foot), with it on never more than 1. Smoke runs (title, `--demo`, town, mine 3, the
+  bench): 0 ERROR lines; windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-29 — Kajika-yu's bench: the farmer further forward
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, in the game: move him forward a little more, the legs still sink into the
