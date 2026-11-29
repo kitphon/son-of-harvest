@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — The farmer stood just behind the landing stage: lifted too
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, on the river: the farmer's legs sink into the wood): stood on the gravel just
+  behind the landing stage's planks (cell (13, 5), the planks starting 0.2 cells nearer the eye,
+  0.2 up), the planks hid the feet. MapData.deck_at's landing area now reaches LANDING_BACK (0.5
+  cells) back onto the shore, eased up over its first LANDING_EASE, so a figure there stands at
+  the planks' height (the lift hidden behind them).
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_maps: the plank height 1 cell back
+  from the stage's middle, 0 at 1.4, eased between). Frames at `river@13,5` before and after: the
+  shoes cut by the planks, then over them. Smoke runs (title, `--demo`, town, mine 3, the river):
+  0 ERROR lines; windowed `--quit-after 150`: exit 0.
+- Left / next: the user found the boat ride pointless: it lands on the same shore path the walk
+  takes.
+
 ## 2026-11-29 — Mio's boat up the gorge to Kajika-yu
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user: carry on; ROADMAP's "later: Mio's boat up the gorge as another way there"):
