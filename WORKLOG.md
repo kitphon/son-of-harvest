@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Kajika-yu: the snow-viewing lantern's rock whole
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user circled the rock under the snow-viewing lantern in the water: does it look
+  chipped?): it did. Its shape is GardenProps.stone's random facets from a seed (the cell's
+  x * 7 + 3 = 45), and that seed gave a slanted cut down its left shoulder that read as a piece
+  broken off. Six seeds rendered side by side (45, 12, 20, 33, 58, 71); BathProps.YUKIMI_ROCK = 33,
+  a broad, round, whole rock with a level top under the lantern.
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)`. Frames: from (8, 3) at 12:00 and 17:25
+  in fall, the rock whole. Smoke runs (title, `--demo`, town, mine 3, Kajika-yu): 0 ERROR lines;
+  windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look in the game.
+
 ## 2026-11-29 — Kajika-yu's bench: the legs held still
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user: sat on the bench, the legs flicker): the sat pose "soak" has two frames, the

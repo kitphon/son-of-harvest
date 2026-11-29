@@ -34,6 +34,7 @@ extends RefCounted
 ## marks, not real writing) and a little gabled cap; `bath_bench` a plank bench on two stone
 ## blocks; `oke_stack` three cypress buckets upside down on a low stand, one on the two.
 
+const YUKIMI_ROCK := 33   # the snow-viewing lantern's rock's shape (GardenProps.stone's seed): broad, round and whole; the old seed 45 had a slanted cut that read as a chip (the user, 2026-11-29)
 const HEIGHT := 5.2          # the top of the lip, world units (a cell is 1)
 const SHAFT := Color("8c8174")
 const BAND := Color("37302b")
@@ -440,7 +441,7 @@ static func _yukimi(w: FarmWorld, p: FarmProps.Parts, r: Rect2, snowy: bool) -> 
 	var bed := -SunkenGround.DROP
 	var sn: SurfaceTool = p.st(FarmProps.Parts.SNOW) if snowy else null
 	GardenProps.wet_line = GardenProps.WATER_TOP + GardenProps.WET_BAND   # its rock wet where it meets the water
-	GardenProps.stone(p, sn, mid + Vector3(0, bed, 0), 0.5, 0.5 - bed, 0.42, int(r.position.x) * 7 + 3, GRANITE, false)
+	GardenProps.stone(p, sn, mid + Vector3(0, bed, 0), 0.5, 0.5 - bed, 0.42, YUKIMI_ROCK, GRANITE, false)
 	GardenProps.wet_line = -INF
 	var base := mid + Vector3(0, 0.46, 0)
 	var stone := p.st(GRANITE[2])
