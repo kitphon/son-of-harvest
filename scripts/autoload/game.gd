@@ -1907,6 +1907,7 @@ const MINE_LIFT_DIALOGUE := "mine_lift"   # the choice at the cave mouth (built 
 const MINE_START_FLAG := "mine_start"     # the floor picked there (a flag only until the text box closes)
 const KEEPER_DIALOGUE := "keeper_ask"     # a keeper's buy-or-talk question at the counter (built in code)
 const KEEPER_FLAG := "keeper_pick"         # its answer (a flag only until the text box closes)
+const BOAT_FLAG := "boat_up"   # "yes" from Mio's ride offer (talk_mio boat_), until the box closes: Game.ride_boat_up
 const BATH_TOGETHER_FLAG := "bath_together"   # "yes" from the spouse's bath night ask (wed_bath_invite), until the box closes
 var _keeper_talk: Dictionary = {}          # {shop, file, at} while that question is open
 
@@ -1976,10 +1977,28 @@ func dialogue_closed(id: String) -> void:
 		if yes:
 			go_bath_together(id.trim_prefix("talk_"))
 		return
+	if id == "talk_mio" and flags.has(BOAT_FLAG):   # Mio's boat up the gorge
+		var up := str(flags[BOAT_FLAG]) == "yes"
+		flags.erase(BOAT_FLAG)
+		if up:
+			ride_boat_up()
+		return
 	if id == MINE_LIFT_DIALOGUE and flags.has(MINE_START_FLAG):
 		var depth := int(flags[MINE_START_FLAG])
 		flags.erase(MINE_START_FLAG)
 		mine_go_down(depth)
+
+
+## Mio poles the farmer up the gorge (data/baths.json boat): the clock runs on its minutes, then
+## the farmer is set down on the gorge's shore path, with its message. Only once kajika_built.
+func ride_boat_up() -> void:
+	var b: Dictionary = baths.get("boat", {})
+	if b.is_empty() or not flags.has("kajika_built"):
+		return
+	pass_minutes(int(b.get("minutes", 0)))
+	var sp: Array = b.get("spawn", [0, 0])
+	go_to_map(str(b.to), Vector2i(int(sp[0]), int(sp[1])), DEMO_FACINGS.get(str(b.get("facing", "down")), Vector2i.DOWN))
+	message.emit(str(b.get("message", "")))
 
 
 ## A swing down the mine with `tool` from `origin` towards `facing` at charge step `charge`

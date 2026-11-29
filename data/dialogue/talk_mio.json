@@ -1,5 +1,5 @@
 {
-	"_note": "What Mio, who keeps the fish traps and the old ferry on the river, says when the farmer talks to her (Talk, README.md, Villagers): the first pick whose if holds names the lines, one of them by the day; gift_ lines answer a gift by its reaction, gift_items her own answers to the moon lantern and to dishes. Mornings on the river she talks of her traps. The birthday lines (spring 12), the close lines from band 4, the ferry lines once her band 5 scene is seen (heart_mio_5), the dear lines at band 6 once her band 6 scene is (heart_mio_6) until she is promised; engaged_ lines once she said yes to the knot, and married (married_mio) help_ lines on a morning she did a chore, wed_morning_ / wed_evening_ at the farmhouse and wed_out_ elsewhere (data/marriage.json). Our own lines. Married: wed_bath_invite at home on a bath night's evening, wed_bath_ at Kawasemi-yu (Baths step 3c). wed_bath_out getting out of the tub with the farmer, wed_bath_home back in the farmhouse after (said by Companion).",
+	"_note": "What Mio, who keeps the fish traps and the old ferry on the river, says when the farmer talks to her (Talk, README.md, Villagers): the first pick whose if holds names the lines, one of them by the day; gift_ lines answer a gift by its reaction, gift_items her own answers to the moon lantern and to dishes. Mornings on the river she talks of her traps. The birthday lines (spring 12), the close lines from band 4, the ferry lines once her band 5 scene is seen (heart_mio_5), boat_ lines on the river by day once Kajika-yu is built (kajika_built; not in winter, the shore ice): a ride up the gorge, its first choice setting boat_up (Game.dialogue_closed, data/baths.json boat), the dear lines at band 6 once her band 6 scene is (heart_mio_6) until she is promised; engaged_ lines once she said yes to the knot, and married (married_mio) help_ lines on a morning she did a chore, wed_morning_ / wed_evening_ at the farmhouse and wed_out_ elsewhere (data/marriage.json). Our own lines. Married: wed_bath_invite at home on a bath night's evening, wed_bath_ at Kawasemi-yu (Baths step 3c). wed_bath_out getting out of the tub with the farmer, wed_bath_home back in the farmhouse after (said by Companion).",
 	"picks": [
 		{"if": {"flags": ["married_mio"], "map": ["house"], "weekday": ["tue", "sat"], "weather": ["sunny"], "time": ["16:00", "19:00"]}, "at": ["wed_bath_invite"]},
 		{"if": {"again": true}, "at": ["again_1", "again_2"]},
@@ -10,6 +10,7 @@
 		{"if": {"festival": ["lantern_night"], "time": ["17:00", "22:00"]}, "at": ["festival_lantern_night"]},
 		{"if": {"festival": ["moon_night"], "time": ["18:00", "23:00"]}, "at": ["festival_moon_night"]},
 		{"if": {"festival": ["years_turn"], "time": ["19:00", "24:00"]}, "at": ["festival_years_turn"]},
+		{"if": {"flags": ["kajika_built"], "map": ["river"], "season": ["spring", "summer", "fall"], "weather": ["sunny"], "time": ["08:00", "16:00"]}, "at": ["boat_1", "boat_2"]},
 		{"if": {"flags": ["engaged_mio"]}, "at": ["engaged_1", "engaged_2"]},
 		{"if": {"flags": ["married_mio", "help_water"], "time": ["00:00", "12:00"]}, "at": ["help_water_1", "help_water_2"]},
 		{"if": {"flags": ["married_mio", "help_feed"], "time": ["00:00", "12:00"]}, "at": ["help_feed_1", "help_feed_2"]},
@@ -41,6 +42,10 @@
 		{"id": "new_1", "speaker": "mio", "mood": "surprised", "text": "Oh, the new farmer! I'm Mio. I keep the fish traps and the old ferry on this stretch."},
 		{"speaker": "mio", "mood": "happy", "text": "If you hear somebody laughing down by the water, it's me. The river's funnier than it looks.", "next": "end"},
 		{"id": "wet", "speaker": "mio", "mood": "happy", "text": "Rain? The fish love it. My traps love it. Only my hair complains.", "next": "end"},
+		{"id": "boat_1", "speaker": "mio", "mood": "happy", "text": "The pool's done and the river's kind today. Want me to pole you up the gorge? Saves your legs.", "choices": [{"text": "Take me up", "next": "boat_yes", "set": {"boat_up": "yes"}}, {"text": "Not today", "next": "boat_no"}]},
+		{"id": "boat_2", "speaker": "mio", "mood": "neutral", "text": "Heading to Kajika-yu? Hop in, I'm going up past the rock anyway.", "choices": [{"text": "Take me up", "next": "boat_yes", "set": {"boat_up": "yes"}}, {"text": "Not today", "next": "boat_no"}]},
+		{"id": "boat_yes", "speaker": "mio", "mood": "happy", "text": "Sit in the middle and keep still. The current's stronger than it looks.", "next": "end"},
+		{"id": "boat_no", "speaker": "mio", "mood": "neutral", "text": "Suit yourself. The boat's here most mornings.", "next": "end"},
 		{"id": "traps_1", "speaker": "mio", "mood": "happy", "text": "The traps were full this morning! Well. Two fish and one very angry crab.", "next": "end"},
 		{"id": "traps_2", "speaker": "mio", "mood": "neutral", "text": "Mornings, the river's like glass. Step quiet or you'll crack it.", "next": "end"},
 		{"id": "winter", "speaker": "mio", "mood": "neutral", "text": "Winter traps freeze stiff. I break the ice with my heel. The river says ouch.", "next": "end"},

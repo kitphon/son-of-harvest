@@ -99,5 +99,13 @@
 		"message": "You sit down on the bench and watch the steam drift over the water.",
 		"hands_message": "Put down what you're holding first.",
 		"seat_message": "Sit down on the bench from in front of it."
+	},
+	"boat": {
+		"_note": "Mio's boat up the gorge (the ROADMAP's later way to Kajika-yu; 2026-11-29): once kajika_built, her boat_ lines on the river by day (talk_mio.json, not in winter) offer a ride; \"Take me up\" sets boat_up and when the box closes Game.ride_boat_up runs the clock on `minutes` and sets the farmer down on map `to` at `spawn` facing `facing` (the gorge's shore path by the way into the clearing), saying `message`. Free: she is going up anyway. The walk back is the shore path.",
+		"to": "kajika",
+		"spawn": [1, 5],
+		"facing": "left",
+		"minutes": 25,
+		"message": "Mio poles the boat up the gorge, past the fallen rock, and sets you down on the shore path."
 	}
 }

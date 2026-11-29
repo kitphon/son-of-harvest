@@ -1,6 +1,12 @@
 {
 	"_note": "Thai for dialogue lines (data/dialogue), keyed by the English line. Done so far: the opening, the first morning, the shop greetings, the pond, the bin note, the rainy day, the clinic, the things to look at (farm, house, village, hill), the festival greetings, the year record and the recipe lessons. Also the villagers' daily talk, the heart events, the contests, marriage, the goal notes, the village record and the child's news and birth. Spaces split the phrases so the text box can wrap them.",
 	"text": {
+		"The pool's done and the river's kind today. Want me to pole you up the gorge? Saves your legs.": "บ่อเสร็จแล้ว วันนี้น้ำก็ไหลดี จะให้ฉันถ่อเรือพาขึ้นไปในโตรกไหม ไม่ต้องเดินให้เมื่อย",
+		"Heading to Kajika-yu? Hop in, I'm going up past the rock anyway.": "จะไปคาจิกะยุเหรอ ขึ้นเรือมาเลย ยังไงฉันก็จะขึ้นไปเลยหินนั่นอยู่แล้ว",
+		"Take me up": "พาไปหน่อย",
+		"Not today": "วันนี้ไม่ล่ะ",
+		"Sit in the middle and keep still. The current's stronger than it looks.": "นั่งตรงกลางแล้วอยู่นิ่ง ๆ นะ กระแสน้ำแรงกว่าที่เห็น",
+		"Suit yourself. The boat's here most mornings.": "ตามใจนะ เรือจอดอยู่ตรงนี้แทบทุกเช้า",
 		"Farmer, wait. You won't believe what I found up the gorge this morning.": "เดี๋ยวก่อน ชาวไร่ เมื่อเช้าฉันไปเจออะไรในโตรกมา ไม่เชื่อแน่ ๆ",
 		"Past the fallen rock, where the shore path gives out, water seeps out of the cliff. Warm water. It steams even at noon.": "เลยหินที่ถล่มลงมาตรงที่ทางเดินริมฝั่งขาด มีน้ำซึมออกมาจากหน้าผา น้ำอุ่นด้วยนะ ขนาดเที่ยงยังมีไอลอยขึ้นมาเลย",
 		"I put a hand in and didn't want to take it out. A pool there, under the maples... Hachiro could clear the path and build one.": "ฉันลองจุ่มมือลงไป ไม่อยากเอาขึ้นเลย ถ้ามีบ่อตรงนั้นใต้ต้นเมเปิลล่ะก็... ฮาจิโร่น่าจะเคลียร์ทางแล้วสร้างให้ได้",

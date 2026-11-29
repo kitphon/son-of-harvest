@@ -10,6 +10,26 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-29 — Mio's boat up the gorge to Kajika-yu
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user: carry on; ROADMAP's "later: Mio's boat up the gorge as another way there"):
+  once kajika_built, talking to Mio on the river by day (08:00-16:00, sunny, not in winter: the
+  shore ice that keeps her ferry in) picks her boat_ lines (talk_mio.json, after her festival,
+  birthday and engaged picks): she offers to pole the farmer up the gorge. "Take me up" sets
+  boat_up; when the box closes Game.ride_boat_up (Game.dialogue_closed) runs the clock on 25
+  minutes and sets the farmer down on the gorge's shore path at its west end, by the way into
+  the clearing (data/baths.json `boat`), with a line saying so. Free: she is going up anyway.
+  The way back is the shore path. Thai for the four lines and the two choices (dialogue.json)
+  and the message (items.json, with the other baths.json messages: test_menu first caught it in
+  dialogue.json, where every key must be a dialogue line).
+- Checked: all 46 tests/test_*.gd print `OK (0 failed)` (test_menu, test_lang, test_baths,
+  test_shops, test_dialogue and test_talk run again after the message moved; test_shops `_kajika_job`: offered once
+  built, not in winter or before, the choice sets boat_up, "Not today" stays, the ride lands on
+  the gorge's spawn 25 minutes later with its message). Frame: talking to Mio at 08:30 at heart
+  band 1 with the pool built, the offer and its two choices. Smoke runs (title, `--demo`, town,
+  mine 3, the river talk): 0 ERROR lines; windowed `--quit-after 150`: exit 0.
+- Left / next: the user's look at Kajika-yu's unlocking and the ride in play.
+
 ## 2026-11-29 — Figures stand on the river's landing stage, not sunk in it
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, in Mio's warm-spring scene: Mio's legs sink into the wood): her spots on the
