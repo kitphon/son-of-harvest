@@ -2349,7 +2349,7 @@ func stop_soak() -> void:
 	if soaking_now and soak_phase != "up":
 		if _route_out:
 			return   # already wading to the edge to get out
-		wade_route.clear()   # still settling after getting in: out from where they are
+		wade_route.clear()
 		if wade != Vector2.ZERO and not _wade_to_edge():
 			if not _wade_out_far():
 				message.emit(str(soak_cfg.get("edge_message", "")))   # no way from here to any edge
@@ -2545,21 +2545,9 @@ func _wade_out_far() -> bool:
 	return true
 
 
-## Just sat down at a way in whose seat is no place to stay (shore_reach's second try: too near the
-## far bank for the low camera, or a rock between them and the eye): they wade on by themselves to
-## the nearest good seat (good_seat).
-func _settle_route() -> void:
-	wade_route.clear()
-	_route_out = false
-	var m := maps.current()
-	if soak_reach <= 0.0 or not soak_cfg.has("bed") or not second_try(m, soak_at, soak_facing):
-		return
-	wade_route = route_in_pool(m, bath_point(), good_seats(m))
-
-
 ## Wades along wade_route by itself at the bath's wading pace (data/baths.json `wade` of the walk),
 ## turned the way it goes, rings on the water and the wading sound as when moved by hand; at its end
-## they get up if it was the way out.
+## they get up (the way out: Game._wade_out_far).
 func _route_step(delta: float) -> void:
 	if wade_route.is_empty():
 		return
@@ -2587,8 +2575,6 @@ func _route_step(delta: float) -> void:
 		if _route_out:
 			_route_out = false
 			soak_phase = "up"
-		else:
-			wade_facing = Vector2i.ZERO   # settled: turned to the room again, as on sitting down
 		changed.emit()
 
 
@@ -2607,14 +2593,7 @@ static func route_facing(now: Vector2i, moved: Vector2) -> Vector2i:
 	return along if absf(moved.x) > absf(moved.y) else across
 
 
-## A seat in a pool good to stay at (as a first-try way in gives): deep water all round, clear of
-## the rocks, none between it and the eye, and open water SEAT_ROOM_NORTH cells behind it (the low
-## soak camera looks north: nearer the far bank they read as sat in its edge, the user twice).
-const SEAT_ROOM_NORTH := 2.4
 const WALK_PX := 60.0   # Player.WALK_SPEED (px a second; not named here: Player names Game), test_baths checks they agree
-static func good_seat(m: MapData, p: Vector2) -> bool:
-	return depth_round(m, p) >= WADE_DEEP and clear_of_rocks_on(m, p) and _eye_clear(m, p) \
-		and m.tile(Vector2i((p - Vector2(0, SEAT_ROOM_NORTH)).floor())) == "water"
 
 
 ## Is the straight way from `a` to `b` all in the water and clear of the rocks standing in it?
@@ -2625,19 +2604,6 @@ static func _line_clear(m: MapData, a: Vector2, b: Vector2) -> bool:
 		if m.tile(Vector2i(p.floor())) != "water" or not clear_of_rocks_on(m, p):
 			return false
 	return true
-
-
-## The points of the pool's wading grid (ROUTE_STEP apart) that are good seats, once a map.
-static var _good_cache := {}
-static func good_seats(m: MapData) -> Array[Vector2]:
-	var id := m.get_instance_id()
-	if not _good_cache.has(id):
-		var out: Array[Vector2] = []
-		for p in _route_grid(m):
-			if good_seat(m, p):
-				out.append(p)
-		_good_cache[id] = out
-	return _good_cache[id]
 
 
 ## The pool's wading grid on map `m`: every point ROUTE_STEP apart where a bather may wade (deep all
@@ -2772,7 +2738,6 @@ func _soak_step(delta: float) -> void:
 			soak_t = minf(soak_t + delta / _soak_seconds("sit_seconds", 0.7), 1.0)
 			if soak_t >= 1.0:
 				soak_phase = "sit"
-				_settle_route()
 				var sfx := get_node_or_null("/root/Sfx")   # not named: tests load this script without the autoload
 				if sfx != null and bool(soak_cfg.get("splash", true)):   # a bench: no water
 					sfx.play("soak_in")
@@ -2948,7 +2913,7 @@ static func soak_spots(prop: Dictionary, m: MapData = null) -> Array:
 const SHORE_REACH_LEAST := 1.9   # at least 1.4 cells out past the water's edge: open water between them and the bank
 const SHORE_REACH_TO_EYE := 2.9   # in from the far (north) shore, facing the eye: the low soak camera (pitch 13) sees the bank behind them; under about 2.4 cells off it the bank stood behind their head and shoulders and they read as sat in its edge (the user, twice)
 const SHORE_REACH_MOST := 3.6
-const SHORE_REACH_FIRST := 1.4   # a second-try way in: sat no nearer the bank than this, then waded on
+const SHORE_REACH_FIRST := 1.4   # a second-try way in: sat no nearer the bank than this
 const EYE_WAY := Vector2(0.7071, 0.7071)   # toward the play and soak cameras (south-east, yaw 45)
 
 
@@ -2977,21 +2942,11 @@ static func shore_entry(m: MapData, at: Vector2i, d: Vector2i) -> float:
 ## every way in steps out through the pool against every prop, about 150 ms for the pool's
 ## spots, and the action hints ask each frame (the user felt the game stutter by the pool).
 static var _reach_cache := {}
-static var _second_cache := {}
 static func shore_reach(m: MapData, at: Vector2i, d: Vector2i) -> float:
 	var key := "%d|%d,%d|%d,%d" % [m.get_instance_id(), at.x, at.y, d.x, d.y]
 	if not _reach_cache.has(key):
-		var r := _shore_reach_now(m, at, d)   # a second try comes back as -(its reach) - 10
-		_second_cache[key] = r <= -10.0
-		_reach_cache[key] = -r - 10.0 if r <= -10.0 else r
+		_reach_cache[key] = _shore_reach_now(m, at, d)
 	return _reach_cache[key]
-
-
-## Is the way in from `at` along `d` a second try (shore_reach's first deep water, no good seat on
-## its line): waded on to a good seat once sat (Game._settle_route)?
-static func second_try(m: MapData, at: Vector2i, d: Vector2i) -> bool:
-	shore_reach(m, at, d)
-	return _second_cache["%d|%d,%d|%d,%d" % [m.get_instance_id(), at.x, at.y, d.x, d.y]]
 
 
 static func _shore_reach_now(m: MapData, at: Vector2i, d: Vector2i) -> float:
@@ -3008,11 +2963,10 @@ static func _shore_reach_now(m: MapData, at: Vector2i, d: Vector2i) -> float:
 		if x >= least - 0.001 and depth_round(m, p) >= WADE_DEEP and _eye_clear(m, p):
 			return x
 		x += 0.1
-	# No good seat on the line (a rock past the first deep water or between it and the eye, or the far
-	# bank too near): in to the first deep water all the same, then waded on to a good seat by
-	# themselves (Game._settle_route; the user found shore cells with no way in). Coded as
-	# -(reach) - 10 for shore_reach to tell it apart (second_try).
-	return -first - 10.0 if first > 0.0 else -1.0
+	# No better seat on the line (a rock past the first deep water or between it and the eye, or the
+	# far bank too near): sat at the first deep water all the same, and they stay there (the user
+	# found shore cells with no way in, then wanted no slide on after getting in).
+	return first
 
 
 ## May the farmer on `origin` facing `facing` sit at the footbath in front (one of its soak_spots)?

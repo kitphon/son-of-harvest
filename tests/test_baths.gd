@@ -63,9 +63,9 @@ func _run() -> void:
 
 
 ## In and out of Kajika-yu's pool from all round (the user, 2026-11-30, found shore cells with no way
-## in and places in the water with no way out): a way in whose line has no good seat goes in to the
-## first deep water and wades on by itself to one; E anywhere in the water wades to the nearest way
-## in's seat and gets out there.
+## in and places in the water with no way out): a way in whose line has no better seat sits at the
+## first deep water and stays there; E anywhere in the water wades to the nearest way in's seat and
+## gets out there.
 func _shore_ways(g, m: MapData, pool: Dictionary, k: Dictionary) -> void:
 	check(is_equal_approx(g.WALK_PX, float((load("res://scripts/player/player.gd") as GDScript).get_script_constant_map()["WALK_SPEED"])), "the bather's own wading at the walk's pace of Player.WALK_SPEED")
 	var spots: Array = g.soak_spots(pool, m)
@@ -84,20 +84,32 @@ func _shore_ways(g, m: MapData, pool: Dictionary, k: Dictionary) -> void:
 				with_way += 1
 	check(with_way >= open_shore - 5 and spots.has([Vector2i(8, 3), Vector2i.DOWN]) and spots.has([Vector2i(13, 4), Vector2i.DOWN]),
 		"in from nearly every open shore cell (%d of %d; the rest face a rock), by the hut too (the user's place)" % [with_way, open_shore])
-	var seconds := spots.filter(func(sp): return g.second_try(m, sp[0], sp[1]))
-	var settles := true
-	for sp in seconds:
-		var at: Vector2 = Vector2(sp[0]) + Vector2(0.5, 0.5) + Vector2(sp[1]) * g.shore_reach(m, sp[0], sp[1])
-		var route: Array = g.route_in_pool(m, at, g.good_seats(m))
-		settles = settles and not route.is_empty() and g.good_seat(m, route[-1])
-	check(seconds.size() >= 3 and settles, "a way in with no good seat on its line wades on to one (%d such ways)" % seconds.size())
-	# Played through from by the hut: in, waded on by itself to a good seat, then free to move.
+	# Played through from by the hut: in to the first deep water, and they stay where they sat (the
+	# user: no slide on toward the middle).
 	var by_hut := Vector2i(8, 3)
 	g.go_to_map("kajika_yu", by_hut, Vector2i.DOWN)
 	FA.on_action("interact", by_hut, Vector2i.DOWN)
 	check(g.soaking() and g.soak_at == by_hut, "in from beside the hut")
 	g._process(g._soak_seconds("sit_seconds", 0.7) + 0.05)
-	check(g.soak_phase == "sit" and not g.wade_route.is_empty() and not g.can_wade(), "sat at the first deep water, wading on by itself")
+	var sat_at: Vector2 = g.bath_point()
+	for i in 60:
+		g._process(0.05)
+	check(g.soak_phase == "sit" and g.wade_route.is_empty() and g.can_wade() and g.bath_point() == sat_at and g.depth_round(m, sat_at) >= g.WADE_DEEP,
+		"sat in deep water where they got in and stay there, free to wade (%s)" % sat_at)
+	# E far out: they wade to the edge in a few straight legs, no swaying (the user saw it).
+	var far := Vector2.ZERO
+	var far_d := 0.0
+	for p in g._route_grid(m):   # the wading point farthest from every way in's seat
+		var least := INF
+		for sp in spots:
+			least = minf(least, p.distance_to(Vector2(sp[0]) + Vector2(0.5, 0.5) + Vector2(sp[1]) * g.shore_reach(m, sp[0], sp[1])))
+		if least > far_d and Rect2(pool.cell, pool.size).has_point(p):   # in the pool, not the creek
+			far_d = least
+			far = p
+	g.wade = far - sat_at
+	check(g.wade_ok(g.bath_point()) and far_d > g.EDGE_REACH, "out in the middle (%s, %.1f from the nearest seat)" % [far, far_d])
+	g.stop_soak()
+	check(g.soaking() and g.soak_phase == "sit" and not g.wade_route.is_empty() and not g.can_wade(), "E out there: wading to the nearest edge by themselves")
 	var rings: Array[Vector2] = []
 	var on_ring := func(at: Vector2): rings.append(at)
 	g.waded.connect(on_ring)
@@ -106,24 +118,22 @@ func _shore_ways(g, m: MapData, pool: Dictionary, k: Dictionary) -> void:
 	var legs: int = g.wade_route.size()
 	var turns := 0
 	var faced: Vector2i = g.soak_look()
-	while not g.wade_route.is_empty() and n < 600:
+	while g.soak_phase == "sit" and n < 600:
 		g._process(0.05)
 		deep = deep and g.depth_round(m, g.bath_point()) >= g.WADE_DEEP - 0.001
 		if g.soak_look() != faced:
 			turns += 1
 			faced = g.soak_look()
 		n += 1
-	check(legs <= 4 and turns <= legs + 1, "wading on in a few straight legs (%d), turned only where it turns (%d), no swaying (the user saw it)" % [legs, turns])
-	check(g.route_facing(Vector2i.DOWN, Vector2(0.06, 0.05)) == Vector2i.DOWN and g.route_facing(Vector2i.DOWN, Vector2(0.1, 0.02)) == Vector2i.RIGHT 		and g.route_facing(Vector2i.UP, Vector2(0.03, 0.05)) == Vector2i.DOWN, "on a slant the way faced is kept until the other way clearly leads")
 	g.waded.disconnect(on_ring)
-	check(g.wade_route.is_empty() and g.good_seat(m, g.bath_point()) and g.can_wade() and deep and rings.size() > 0 and g.soak_look() == Vector2i.DOWN,
-		"settled at a good seat %s in deep water all the way, rings as it went (%d)" % [g.bath_point(), rings.size()])
-	g.stop_soak()
+	check(legs <= 4 and turns <= legs + 1 and deep and rings.size() > 0, "in a few straight legs (%d) through deep water, turned only where it turns (%d), rings as it went (%d)" % [legs, turns, rings.size()])
+	check(g.route_facing(Vector2i.DOWN, Vector2(0.06, 0.05)) == Vector2i.DOWN and g.route_facing(Vector2i.DOWN, Vector2(0.1, 0.02)) == Vector2i.RIGHT and g.route_facing(Vector2i.UP, Vector2(0.03, 0.05)) == Vector2i.DOWN,
+		"on a slant the way faced is kept until the other way clearly leads")
 	n = 0
 	while g.soaking() and n < 600:
 		g._process(0.05)
 		n += 1
-	check(not g.soaking(), "and out again")
+	check(not g.soaking(), "and out at that edge")
 	# Out from anywhere in the water: wading about from every way in by hand (a walk of random pushes),
 	# then E from each place it went.
 	var stuck: Array[Vector2] = []

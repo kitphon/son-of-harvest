@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — No slide on after getting into Kajika-yu's pool
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user did not want the bather to slide on toward the middle after getting in: where
+  they sit down in the water is where they stay. The wade-on to a "good seat" after a second-try
+  way in is gone (Game._settle_route, good_seat / good_seats, SEAT_ROOM_NORTH, second_try and its
+  cache); a way in with no better seat on its line sits at the first deep water clear of the
+  rocks (SHORE_REACH_FIRST 1.4) and stays there. Getting out from far still wades to the nearest
+  edge by itself (in straight legs, no swaying).
+- Checked: frames of `--demo --map=kajika_yu@8,3 --flags=kajika_built --time=20:00 --towel
+  --soak=down`: down the bank by the hut, sat at about 2.3 s and in the same place at 6.6 s.
+  test_baths `_shore_ways`: in by the hut, still in the same place 3 s after sitting, free to
+  wade; E from the wading point farthest from every seat wades out in a few straight legs with no
+  flicking of the way faced. All tests OK, smoke runs no ERROR, windowed run exit 0.
+- Left / next: nothing.
+
 ## 2026-11-30 — In and out of Kajika-yu's pool from all round
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user found places round the hot spring with no way in or out (by the changing
