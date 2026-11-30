@@ -749,6 +749,9 @@ func _plan_warmth() -> void:
 		fm.set_shader_parameter("warm", Vector3(warm.r, warm.g, warm.b))
 		fm.set_shader_parameter("match", float(lr.get("match", 0.024)))
 	(figure_lift.material as ShaderMaterial).set_shader_parameter("bloom", float(lr.get("bloom", 0.0)))
+	# The figures' own match, wider (the 3D view's fog lies on their dark outline and hair more
+	# than `match` allows: those pixels took no lift; the rim's measure, data/light.json lift.figure_match).
+	(figure_lift.material as ShaderMaterial).set_shader_parameter("match", float(lr.get("figure_match", lr.get("match", 0.024))))
 	var nr := SpriteNormals.rules()
 	(figure_lift.material as ShaderMaterial).set_shader_parameter("side", float(nr.get("side", 0.0)))
 	(figure_lift.material as ShaderMaterial).set_shader_parameter("most", float(nr.get("most", 2.0)))

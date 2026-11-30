@@ -10,6 +10,28 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — The night lift on the figures' dark outline and hair
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: found in the rim work. The figures' night lift (FigureLift) lights a pixel only where
+  the copy of the 3D picture shows the figure's own texel within `match` (0.024). The 3D view's
+  fog lies on the dark outline and the hair more than that, so those pixels took no lift and
+  stayed near black beside a lit window. The figures' pass now takes its own
+  data/light.json lift.figure_match, 0.06: the rim's measure, which a debug render showed
+  covering the whole figure. The field's pass keeps 0.024.
+- Checked:
+  - Before / after at the clinic's window (19:30) and Lantern Night. The farmer's hair and dark
+    outline on the window side, and the villager's dark coat edge, now take the warm light
+    (673 and 603 pixels changed, all on the figures). The shrine at 20:30 is unchanged (no
+    figure by a light).
+  - test_weather: the figures' match is wider than the field's and no wider than the rim's, and
+    a plaster wall, a dark board or a fence culm in front still keeps its pixels (share of the
+    lift on it at most 0.3).
+  - A fog veil simulated in the test did not tell 0.024 from 0.06, so that claim was left out;
+    the renders show it.
+  All 46 test scripts print OK (0 failed). Smoke runs (title, --demo, --map=town, --mine=3, three
+  Kajika runs) print 0 ERROR lines. The windowed run exits 0.
+- Left / next: none.
+
 ## 2026-11-30 — Check windows on a hidden desktop
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user again saw the game's window come up over their screen while the agent tested.

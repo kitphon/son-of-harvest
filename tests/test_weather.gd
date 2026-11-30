@@ -1266,6 +1266,27 @@ func _figure_pass(SL: GDScript, NL: GDScript, FW: GDScript, spots: Array, rules:
 		shares[wname] = snappedf(leaked[wname] / maxf(total, 0.001), 0.001)
 	check(shares.values().all(func(f): return f <= 0.2),
 		"figure pass: a wall, a fence or another figure in front keeps its own pixels (share of the lift on it %s)" % [shares])
+	# The figures' own, wider match (lift.figure_match: the 3D view's fog on their dark outline and
+	# hair failed `match`, seen in renders of the clinic's window and Lantern Night): wider than
+	# the field's, at most the rim's, and a wall or fence in front still keeps most of its pixels.
+	var fm := float(lr.get("figure_match", -1.0))
+	var rim_m := float((rules.get("rim", {}) as Dictionary).get("match", 0.0))
+	var fleak := {"plaster": 0.0, "board": 0.0, "culm": 0.0}
+	for y in img.get_height():
+		for x in img.get_width():
+			var own := img.get_pixel(x, y)
+			if own.a < 0.5:
+				continue
+			var gain := maxf(own.r, maxf(own.g, own.b))
+			for wname in fleak:
+				var c: Color = walls[wname]
+				if NL.field_off(Color(c.r * tint.r, c.g * tint.g, c.b * tint.b), own, 1.0, Color.WHITE, tint, bloom) < fm:
+					fleak[wname] += gain
+	var fshares := {}
+	for wname in fleak:
+		fshares[wname] = snappedf(fleak[wname] / maxf(total, 0.001), 0.001)
+	check(fm > match_at and fm <= rim_m and fshares.values().all(func(f): return f <= 0.3),
+		"figure pass: the figures' own wider match (%.3f), a wall in front still keeps its pixels (%s)" % [fm, fshares])
 	for n in [fig, cow, far]:
 		n.free()
 	cam.free()
