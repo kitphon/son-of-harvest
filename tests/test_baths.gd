@@ -96,6 +96,26 @@ func _shore_ways(g, m: MapData, pool: Dictionary, k: Dictionary) -> void:
 		g._process(0.05)
 	check(g.soak_phase == "sit" and g.wade_route.is_empty() and g.can_wade() and g.bath_point() == sat_at and g.depth_round(m, sat_at) >= g.WADE_DEEP,
 		"sat in deep water where they got in and stay there, free to wade (%s)" % sat_at)
+	# Out only facing an edge (the user got out with their back to the bank): sat by the hut they turn
+	# to the room, the bank behind them, so E only says to turn, and the hint is gone.
+	var said_face: Array[String] = []
+	var on_say := func(s: String): said_face.append(s)
+	g.message.connect(on_say)
+	check(g.soak_look() == Vector2i.DOWN and not g.can_get_out() and load("res://scripts/ui/action_hints.gd").pick(by_hut, Vector2i.DOWN).interact == "",
+		"sat by the hut turned to the room, their back to the bank: no getting out, no hint")
+	g.stop_soak()
+	check(g.soaking() and g.soak_phase == "sit" and said_face.back() == str(k.face_message) and g.bath_point() == sat_at, "E there only says to turn toward the edge")
+	g.wade_by(Vector2(0, -0.05))   # a push toward the bank behind them turns them to it
+	check(g.soak_look() == Vector2i.UP and g.can_get_out() and load("res://scripts/ui/action_hints.gd").pick(by_hut, Vector2i.DOWN).interact == "Get up", "turned to the bank: the hint is back")
+	g.message.disconnect(on_say)
+	g.stop_soak()
+	check(g.soak_phase == "up" and (g.soak_at - by_hut).length() <= 1.5, "and E gets them out there (%s)" % g.soak_at)
+	g._process(g._soak_seconds("stand_seconds", 0.5) + 0.05)
+	check(not g.soaking(), "out on the bank by the hut")
+	g.go_to_map("kajika_yu", by_hut, Vector2i.DOWN)
+	FA.on_action("interact", by_hut, Vector2i.DOWN)
+	g._process(g._soak_seconds("sit_seconds", 0.7) + 0.05)
+	sat_at = g.bath_point()
 	# E far out: they wade to the edge in a few straight legs, no swaying (the user saw it).
 	var far := Vector2.ZERO
 	var far_d := 0.0

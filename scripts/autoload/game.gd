@@ -2350,8 +2350,14 @@ func stop_soak() -> void:
 		if _route_out:
 			return   # already wading to the edge to get out
 		wade_route.clear()
-		if wade != Vector2.ZERO and not _wade_to_edge():
-			if not _wade_out_far():
+		var sat_wading := float(soak_cfg.get("wade", 0.0)) > 0.0 and soak_phase == "sit"
+		var ahead: Variant = faced_spots() if sat_wading else null
+		if not can_get_out():   # a pool to wade in: out only toward an edge they face (the user got out with their back to the bank)
+			message.emit(str(soak_cfg.get("face_message", "")))
+			return
+		var elsewhere := sat_wading and not (ahead as Array).has([soak_at, soak_facing])   # sat where they got in, facing another edge: out at that one
+		if (wade != Vector2.ZERO or elsewhere) and not _wade_to_edge(ahead):
+			if not _wade_out_far(ahead):
 				message.emit(str(soak_cfg.get("edge_message", "")))   # no way from here to any edge
 			return
 		soak_phase = "up"
@@ -2486,12 +2492,12 @@ static func _rock_cells(m: MapData) -> Dictionary:
 ## reach of where they are becomes the one they get out at, `wade` what is left to cover (eased away
 ## while getting up). False when no edge is that near.
 const EDGE_REACH := 1.3   # the wading bather keeps WADE_RING off the bank, so the seats are about a cell off
-func _wade_to_edge() -> bool:
+func _wade_to_edge(among: Variant = null) -> bool:
 	var prop := maps.current().prop_at(soak_at + soak_facing)
 	var here := bath_point()
 	var best := []
 	var best_d := EDGE_REACH
-	for spot in soak_spots(prop, maps.current()):
+	for spot in (among if among is Array else soak_spots(prop, maps.current())):
 		var seat := Vector2(spot[0]) + Vector2(0.5, 0.5) + Vector2(spot[1]) * shore_reach(maps.current(), spot[0], spot[1])
 		var d := seat.distance_to(here)
 		if d <= best_d:
@@ -2508,16 +2514,44 @@ func _wade_to_edge() -> bool:
 	return true
 
 
+## The ways in E may get the bather out at now, facing them (the user got out with their back to
+## the bank): by an edge (a seat within EDGE_REACH) only one of those near whose bank cell lies
+## ahead of the way they face (soak_look, within FACE_CONE); further out any ahead, waded to.
+## Every way in for a bath with no wading (the footbath, the sento's tub).
+const FACE_CONE := 0.6   # the cosine: about 53 degrees either side
+func faced_spots() -> Array:
+	var m := maps.current()
+	var prop := m.prop_at(soak_at + soak_facing)
+	var all := soak_spots(prop, m)
+	if float(soak_cfg.get("wade", 0.0)) <= 0.0:
+		return all
+	var here := bath_point()
+	var near := all.filter(func(sp) -> bool:
+		return (Vector2(sp[0]) + Vector2(0.5, 0.5) + Vector2(sp[1]) * shore_reach(m, sp[0], sp[1])).distance_to(here) <= EDGE_REACH)
+	var look := Vector2(soak_look())
+	return (near if not near.is_empty() else all).filter(func(sp) -> bool:
+		var to: Vector2 = Vector2(sp[0]) + Vector2(0.5, 0.5) - here
+		return to.length() > 0.001 and to.normalized().dot(look) >= FACE_CONE)
+
+
+## May E get the bather out now? Always but in a pool to wade in, sat: then only facing an edge
+## (faced_spots). The action hint asks it each frame.
+func can_get_out() -> bool:
+	if not soaking_now or soak_phase != "sit" or float(soak_cfg.get("wade", 0.0)) <= 0.0:
+		return true
+	return not faced_spots().is_empty()
+
+
 ## Out from far in the pool (no edge within EDGE_REACH): they wade by themselves along the
 ## shortest way through the open water (route_in_pool) to the nearest seat of a way in, then get
 ## up there (the user found places in Kajika-yu they could not get out from). False when no seat
 ## can be reached from here.
-func _wade_out_far() -> bool:
+func _wade_out_far(among: Variant = null) -> bool:
 	var m := maps.current()
 	var prop := m.prop_at(soak_at + soak_facing)
 	var seats: Array[Vector2] = []
 	var by_seat := {}
-	for spot in soak_spots(prop, m):
+	for spot in (among if among is Array else soak_spots(prop, m)):
 		var seat := Vector2(spot[0]) + Vector2(0.5, 0.5) + Vector2(spot[1]) * shore_reach(m, spot[0], spot[1])
 		seats.append(seat)
 		by_seat[seat] = spot

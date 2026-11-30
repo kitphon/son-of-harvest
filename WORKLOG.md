@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — Out of Kajika-yu's pool only facing the edge
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user got out of the pool with their back to the bank. E now gets the bather out only
+  toward an edge they face (Game.faced_spots / can_get_out): by an edge (a way in's seat within
+  EDGE_REACH) one of those near whose bank cell lies within FACE_CONE (cos 0.6, about 53 degrees)
+  of the way they face (soak_look); further out any edge ahead, waded to by themselves as before.
+  Otherwise E says `face_message` ("Turn toward the edge to get out.", data/baths.json kajika;
+  the Thai in data/lang/th/items.json) and the "Get up" hint is gone (ActionHints). A push of
+  the move keys toward the bank turns them to it (wade_by turns them even when the bank stops
+  them). Only for a pool to wade in; the footbath and the sento's tub are as before.
+- Checked: test_baths `_shore_ways`: sat by the hut turned to the room, the bank behind: no
+  getting out, no hint, E only says to turn; a push toward the bank turns them, the hint is back
+  and E gets them out there; the far-out wade and the out-from-everywhere checks still pass. All
+  tests OK, smoke runs no ERROR, windowed run exit 0.
+- Left / next: nothing.
+
 ## 2026-11-30 — No slide on after getting into Kajika-yu's pool
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user did not want the bather to slide on toward the middle after getting in: where
