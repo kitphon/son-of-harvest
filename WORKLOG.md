@@ -10,6 +10,13 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — The art notes: rings at the farmer's feet
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: docs/ART_DIRECTION.md still listed "no ring at the farmer's feet" as open; the bather in
+  Kajika-yu has spread rings since the wading went in. The note now says where they come from.
+- Checked: docs only; no code changed, so no test run.
+- Left / next: nothing.
+
 ## 2026-11-30 — Out of Kajika-yu's pool only facing the edge
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user got out of the pool with their back to the bank. E now gets the bather out only
