@@ -159,6 +159,8 @@ uniform vec3 sun = vec3(1.0);
 uniform vec3 warm = vec3(1.0);
 uniform float match = 0.024;
 uniform float bloom = 0.0;
+uniform float side = 0.0;   // the figures' lit side by their normal maps (0: flat; the field)
+uniform float most = 2.0;   // the lit side at most this many times the flat lift
 varying vec4 lift;
 
 vec3 to_lin(vec3 c) {
@@ -189,17 +191,32 @@ void fragment() {
 	vec2 h = 0.5 / vec2(textureSize(TEXTURE, 0));
 	vec2 tries[5] = vec2[5](vec2(0.0), vec2(h.x, 0.0), vec2(-h.x, 0.0), vec2(0.0, h.y), vec2(0.0, -h.y));
 	vec4 hit = vec4(0.0);
+	vec2 at = UV;
 	for (int i = 0; i < 5; i++) {
 		vec4 own = texture(TEXTURE, UV + tries[i]);
 		if (own.a >= 0.5 && off(seen, own.rgb, lift.r) < match) {
 			hit = own;
+			at = UV + tries[i];
 			break;
 		}
 	}
 	if (hit.a < 0.5) {
 		discard;
 	}
-	COLOR = vec4(hit.rgb * warm * lift.r, lift.a);
+	float f = 1.0;
+	if (side > 0.0) {
+		// The light's side (SpriteNormals.side_factor): the colour's g, b hold its direction on
+		// the screen; a picture drawn mirrored (its u running right to left) turns its normals.
+		vec3 n = texture(NORMAL_TEXTURE, at).rgb * 2.0 - 1.0;
+		if (dFdx(UV.x) < 0.0) {
+			n.x = -n.x;
+		}
+		vec2 l = vec2(lift.g, lift.b) * 2.0 - 1.0;
+		float lz = sqrt(max(0.0, 1.0 - dot(l, l)));
+		float here = dot(n, vec3(l, lz)) * 0.5 + 0.5;
+		f = clamp(mix(1.0, here / max(lz * 0.5 + 0.5, 0.25), side), 0.0, most);
+	}
+	COLOR = vec4(hit.rgb * warm * lift.r * f, lift.a);
 }
 """
 
@@ -596,6 +613,9 @@ func _plan_warmth() -> void:
 		fm.set_shader_parameter("warm", Vector3(warm.r, warm.g, warm.b))
 		fm.set_shader_parameter("match", float(lr.get("match", 0.024)))
 	(figure_lift.material as ShaderMaterial).set_shader_parameter("bloom", float(lr.get("bloom", 0.0)))
+	var nr := SpriteNormals.rules()
+	(figure_lift.material as ShaderMaterial).set_shader_parameter("side", float(nr.get("side", 0.0)))
+	(figure_lift.material as ShaderMaterial).set_shader_parameter("most", float(nr.get("most", 2.0)))
 	# The field (its lifts kept for a game minute), in its own pass before the pools.
 	if _field_dirty or _field_changed():
 		_field_dirty = false
@@ -642,9 +662,9 @@ static func figure_lifts(figs: Array, spots: Array, rules: Dictionary, occ: Occl
 		if not (s is Sprite3D) or s.texture == null or not s.is_visible_in_tree():
 			continue
 		var mid := SpriteLight.middle(s)
-		var k := SpriteLight.lift_at(mid, spots, rules, occ, toward_eye)   # backlit: a rim only
-		if k > 0.01:
-			out.append({"sprite": s, "at": s.global_position, "mid": mid, "k": k})
+		var l := SpriteLight.light_at(mid, spots, rules, occ, toward_eye)   # backlit: a rim only
+		if float(l.k) > 0.01:
+			out.append({"sprite": s, "at": s.global_position, "mid": mid, "k": float(l.k), "dir": l.dir})
 	return out
 
 
@@ -690,10 +710,23 @@ static func field_quads(field: Array, cam: Camera3D) -> Array[Dictionary]:
 			quads = [{"pts": pts, "tex": e.tex,
 				"uvs": PackedVector2Array([Vector2(u0, 0), Vector2(1 - u0, 0), Vector2(1 - u0, 1), Vector2(u0, 1)])}]
 			shade = float(e.plant.shade)
+		var g := shade
+		var b := shade
+		if e.has("dir"):
+			var sd := screen_dir(e.dir, cam.global_basis)
+			g = sd.x * 0.5 + 0.5
+			b = sd.y * 0.5 + 0.5
 		for q in quads:
-			q.color = Color(shade, shade, shade, e.k)
+			q.color = Color(shade, g, b, e.k)
 			out.append(q)
 	return out
+
+
+## Light direction `dir` (world, length up to 1: SpriteLight.light_at) as the camera turned
+## `basis` sees it on the screen: x right, y up, the length kept (so spread lights stay short).
+static func screen_dir(dir: Vector3, basis: Basis) -> Vector2:
+	var v := Vector2(dir.dot(basis.x.normalized()), dir.dot(basis.y.normalized()))
+	return v.limit_length(1.0)
 
 
 ## A CropClusters plant's quad standing on `root` (its picture `tex` at `size`, FarmWorld.PX a
@@ -754,7 +787,7 @@ func _draw_field() -> void:
 
 func _draw_figure_lift() -> void:
 	for q in _warm:
-		figure_lift.draw_colored_polygon(q.pts, q.color, q.uvs, q.tex)
+		figure_lift.draw_colored_polygon(q.pts, q.color, q.uvs, SpriteNormals.canvas(q.tex))
 
 
 func _draw_pools() -> void:

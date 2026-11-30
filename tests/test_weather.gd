@@ -1187,9 +1187,12 @@ func _figure_pass(SL: GDScript, NL: GDScript, FW: GDScript, spots: Array, rules:
 	var mine: Array = lifts.filter(func(e): return e.sprite == fig)
 	var quads: Array = NL.field_quads(mine, cam)
 	var k: float = mine[0].k
+	var sd: Vector2 = NL.screen_dir(mine[0].dir, cam.global_basis)
+	var want := Color(1, sd.x * 0.5 + 0.5, sd.y * 0.5 + 0.5, k)
 	check(quads.size() == 2 and quads[0].tex == stand and quads[1].tex == held.texture
-		and quads.all(func(q): return q.color.is_equal_approx(Color(1, 1, 1, k)) and q.tex != note.texture),
-		"figure pass: one quad for the figure and its held item carrying (1, 1, 1, lift), the mark over it left out (%d)" % quads.size())
+		and quads.all(func(q): return q.color.is_equal_approx(want) and q.tex != note.texture),
+		"figure pass: one quad for the figure and its held item carrying (1, the light's screen direction, lift), the mark over it left out (%d)" % quads.size())
+	_figure_normals(SL, NL, cam, stand, rules)
 	var plain_uv: Vector2 = quads[0].uvs[0]
 	fig.flip_h = true
 	var flipped: Array = NL.field_quads(mine, cam)
@@ -1271,6 +1274,60 @@ func _figure_pass(SL: GDScript, NL: GDScript, FW: GDScript, spots: Array, rules:
 ## each plant's and sprite's quad unchanged, a plant's quad follows its sway and parting as the
 ## shader moves it (CropClusters.tip_shift on the `clock` uniform), and the pixel test that keeps
 ## the lift off whatever stands in front (NightLights.field_off, FIELD_SHADER's twin).
+## The figures' lit side (SpriteNormals, data/light.json "sprites" -> "normals"): a normal map
+## worked out from any picture (rounded at the outline, facing the eye inside and where it is
+## empty; a picture's own map kept), the lights' direction from the figure (SpriteLight.light_at),
+## put on the screen (NightLights.screen_dir), and the half-Lambert factor FIELD_SHADER uses.
+func _figure_normals(SL: GDScript, NL: GDScript, cam: Camera3D, stand: Texture2D, rules: Dictionary) -> void:
+	var SN: GDScript = load("res://scripts/art/sprite_normals.gd")
+	var nr: Dictionary = SN.rules()
+	check(float(nr.get("side", 0.0)) > 0.0 and float(nr.get("round", 0.0)) >= 1.0 and float(nr.get("most", 0.0)) > 1.0,
+		"figure normals: the rules in data/light.json (%s)" % [nr])
+	# A 12 x 12 block in a 16 x 16 picture: rounded at its outline, flat in its middle.
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill_rect(Rect2i(2, 2, 12, 12), Color(0.5, 0.5, 0.5))
+	var n: Image = SN.make(img, {"round": 4.0, "depth": 4.0, "detail": 0.0})
+	var nv := func(x: int, y: int) -> Vector3:
+		var c := n.get_pixel(x, y)
+		return Vector3(c.r * 2.0 - 1.0, c.g * 2.0 - 1.0, c.b * 2.0 - 1.0)
+	check(nv.call(0, 0).distance_to(Vector3(0, 0, 1)) < 0.01 and nv.call(8, 8).z > 0.99,
+		"figure normals: empty pixels and the middle face the eye")
+	check(nv.call(2, 8).x < -0.3 and nv.call(13, 8).x > 0.3 and nv.call(8, 2).y > 0.3 and nv.call(8, 13).y < -0.3,
+		"figure normals: the outline turns away, left, right, up (the top) and down (%s %s %s %s)" % [nv.call(2, 8), nv.call(13, 8), nv.call(8, 2), nv.call(8, 13)])
+	var d: PackedInt32Array = SN.edge_distance(img, 5)
+	check(d[0] == 0 and d[2 * 16 + 8] == 1 and d[8 * 16 + 8] == 5, "figure normals: the distance to the outline")
+	var own := ImageTexture.create_from_image(img)
+	var made: Texture2D = SN.of(own)
+	check(made != null and made == SN.of(own) and made.get_size() == own.get_size(), "figure normals: made once a picture, at its size")
+	var drawn := ImageTexture.create_from_image(img)
+	drawn.set_meta("normal_map", own)
+	check(SN.of(drawn) == own, "figure normals: a picture's own normal map (an artist's) is kept")
+	var ct := SN.canvas(stand) as CanvasTexture
+	check(ct != null and ct.diffuse_texture == stand and ct.normal_texture == SN.of(stand), "figure normals: the lift draws the picture with its normal map")
+	# The factor: as before with no side, a flat pixel lit from the front, the lit side up, the far side down.
+	var right := Vector3(0.7, 0, 0.714)
+	check(is_equal_approx(SN.side_factor(right, Vector2(0.9, 0), 0.0), 1.0) and is_equal_approx(SN.side_factor(Vector3(0, 0, 1), Vector2.ZERO, 2.0), 1.0),
+		"figure normals: no side, or a flat pixel lit from the front, as before")
+	var lit: float = SN.side_factor(right, Vector2(0.9, 0), 2.0, 3.5)
+	var away: float = SN.side_factor(right, Vector2(-0.9, 0), 2.0, 3.5)
+	check(lit > 1.5 and away < 0.3 and SN.side_factor(right, Vector2(0.99, 0), 50.0, 3.5) <= 3.5,
+		"figure normals: the side toward the light takes more, the far side less, capped (%.2f, %.2f)" % [lit, away])
+	# The lights' direction: toward one lantern, cancelled between two.
+	var one: Array = SL.spots_of([{"windows": [], "lamps": [{"pos": Vector3(2, 0.6, 0)}]}], [], 1.0, 0.0, rules)
+	var two: Array = SL.spots_of([{"windows": [], "lamps": [{"pos": Vector3(1, 0.6, 0)}, {"pos": Vector3(-1, 0.6, 0)}]}], [], 1.0, 0.0, rules)
+	var l1: Dictionary = SL.light_at(Vector3(1, 0.6, 0), one, rules)
+	var l2: Dictionary = SL.light_at(Vector3(0, 0.6, 0), two, rules)
+	check((l1.dir as Vector3).is_equal_approx(Vector3(1, 0, 0)) and is_equal_approx(l1.k, SL.lift_at(Vector3(1, 0.6, 0), one, rules))
+		and (l2.dir as Vector3).length() < 0.01 and l2.k > 0.0,
+		"figure normals: the light comes from the lantern, and from nowhere between two (%s, %s)" % [l1.dir, l2.dir])
+	var b := cam.global_basis
+	check(NL.screen_dir(b.x, b).is_equal_approx(Vector2(1, 0)) and NL.screen_dir(b.y * 0.5, b).is_equal_approx(Vector2(0, 0.5))
+		and NL.screen_dir(b.z, b).length() < 0.01, "figure normals: the direction on the screen, its length kept")
+	var code: String = NL.FIELD_SHADER
+	check(code.contains("NORMAL_TEXTURE") and code.contains("uniform float side = 0.0") and code.contains("dFdx(UV.x) < 0.0"),
+		"figure normals: the lift's shader reads the normal map, the field flat, a mirrored picture turned")
+
+
 func _field_pass(SL: GDScript, NL: GDScript, CC: GDScript, FW: GDScript, cc: Node3D, crop_s: Sprite3D,
 		item_s: Sprite3D, spots: Array, rules: Dictionary) -> void:
 	var lr: Dictionary = rules.get("lift", {})

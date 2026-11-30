@@ -23,6 +23,7 @@ shoji), a low bamboo lattice fence with rope ties, the seed stand as a roadside 
 a board roof and an indigo noren, and a lidded cedar shipping bin with a straw rope.
 
 ## Next up
+[x] 2026-11-30 Figures lit by the side facing a light (the user: HD-2D characters, step 1 of 3): normal maps worked out from any picture (SpriteNormals; an artist's own kept), the night lift by the lights' direction (SpriteLight.light_at, NightLights FIELD_SHADER); data/light.json sprites.normals; test_weather; see WORKLOG. Next: [ ] 2 the rim of light when backlit; [ ] 3 mist and depth on the figures.
 [x] 2026-11-30 Out of Kajika-yu's pool only facing the edge (the user's playtest): Game.faced_spots / can_get_out, `face_message`, the hint hidden; test_baths; see WORKLOG.
 [x] 2026-11-30 No slide on after getting into Kajika-yu's pool (the user): they stay where they sat; only getting out from far wades by itself; test_baths; see WORKLOG.
 [x] 2026-11-30 In and out of Kajika-yu's pool from all round (the user's playtest): a second-try way in waded on to a good seat, E anywhere in the water wades to the nearest edge and gets out (Game.route_in_pool); test_baths; see WORKLOG.

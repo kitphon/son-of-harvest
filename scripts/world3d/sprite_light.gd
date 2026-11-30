@@ -99,11 +99,20 @@ static func spots_of(worlds: Array, fests: Array, glow: float, dark: float, rule
 ## a window only to its lit side; `occ` (Occluders, or null) drops a spot a solid building stands
 ## between (a building faded see-through lets through its fade).
 static func lift_at(at: Vector3, spots: Array, rules: Dictionary, occ: Occluders = null, toward_eye := Vector3.ZERO) -> float:
+	return float(light_at(at, spots, rules, occ, toward_eye).k)
+
+
+## `lift_at`'s lift `k` and where it comes from: `dir`, the lights' directions from `at` (unit
+## vectors) summed by the same weights over their sum, so it is a unit vector toward one light
+## and shorter when lights round the figure pull different ways (0 with none). The figures'
+## normal maps turn it into a lit side (SpriteNormals, NightLights' FIELD_SHADER).
+static func light_at(at: Vector3, spots: Array, rules: Dictionary, occ: Occluders = null, toward_eye := Vector3.ZERO) -> Dictionary:
 	var lr: Dictionary = rules.get("lift", {})
 	var reach := maxf(float(lr.get("range", 2.4)), 0.01)
 	var back := clampf(float(lr.get("backlit", 1.0)), 0.0, 1.0)
 	var eye := Vector3(toward_eye.x, 0.0, toward_eye.z).normalized()
 	var k := 0.0
+	var dir := Vector3.ZERO
 	for s in spots:
 		var d := at.distance_to(s.pos)
 		if d >= reach:
@@ -113,8 +122,14 @@ static func lift_at(at: Vector3, spots: Array, rules: Dictionary, occ: Occluders
 			continue   # behind the window's wall
 		var seen := 1.0 if occ == null else NightLights.light_reaches(at, s.own, occ)
 		var f := 1.0 - d / reach
-		k += float(s.energy) * f * f * seen * facing(at, s.pos, eye, back)
-	return minf(k, float(lr.get("max", 0.6)))
+		var e := float(s.energy) * f * f * seen * facing(at, s.pos, eye, back)
+		k += e
+		var to: Vector3 = s.pos - at
+		if to.length() > 0.01:
+			dir += to.normalized() * e
+	if k > 0.0:
+		dir /= k
+	return {"k": minf(k, float(lr.get("max", 0.6))), "dir": dir}
 
 
 ## How much of a light at `light` lands on the side of a picture at `at` the eye sees (a

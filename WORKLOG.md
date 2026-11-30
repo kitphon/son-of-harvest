@@ -10,6 +10,52 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — Figures lit by the side facing a light (normal maps)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user asked for the HD-2D look on the characters, while keeping the pixel art and
+  leaving room for hand-drawn art later. Every figure picture (the farmer, villagers, the child,
+  animals, the dog and what they hold) now gets a normal map worked out from the picture alone
+  (scripts/art/sprite_normals.gd, SpriteNormals). Its height is a rounded bevel `round` pixels in
+  from the outline plus `detail` times the pixel's brightness, and the normal is the height's
+  slope times `depth`. A texture with the meta `normal_map` (an artist's or Laigter's map, for the
+  PNG loader to come) keeps its own. The night lift on the figures (NightLights' FigureLift pass)
+  now knows where its light comes from:
+  - SpriteLight.light_at returns the lift and the lights' direction (summed by their weights,
+    shorter when lights pull different ways);
+  - NightLights.screen_dir puts that direction on the screen, carried in the quad's colour (g, b);
+  - FIELD_SHADER multiplies the lift per pixel by a half-Lambert factor over a pixel facing the
+    eye (SpriteNormals.side_factor), `side` of the way, at most `most` times. A mirrored picture
+    turns its normals (dFdx of u).
+  So a villager by a lit window or a festival lantern turns a warm shoulder to it and keeps the
+  night blue on the far side. The field's pass is unchanged (side 0).
+  data/light.json sprites.normals: round 8, depth 6, detail 0.2, side 2.0, most 3.5.
+  - Why: tried on the farmer by the clinic's lit window at 19:30. round 3 / depth 2 / side 0.8
+    changed the figure by at most 9 levels in 255, unseen at 480 x 270. These values read as a
+    rounded body lit from one side without washing out the face.
+  - SpriteNormals reads its rules from the file itself (no Game), so tests and tools can name it.
+- Checked: test_weather `_figure_normals`:
+  - the rules are present;
+  - a block's normals: empty and middle pixels face the eye, the outline turns left, right, up and
+    down;
+  - the edge distance;
+  - one map per picture, at its size, and an artist's own map is kept;
+  - the CanvasTexture pairs the picture with its map;
+  - the factor: 1 with no side or for a flat pixel lit from the front, above 1.5 toward the light,
+    under 0.3 away from it, capped;
+  - light_at's direction points to one lantern and is about 0 between two;
+  - screen_dir is right and keeps its length;
+  - the shader reads NORMAL_TEXTURE, the field stays flat and a mirrored picture is turned.
+  The figure pass's quad colour check now expects (1, the screen direction, lift).
+  Frames: the clinic's window at 19:30, Lantern Night and the shrine at 20:30, before and after.
+  All 46 test scripts OK, the smoke runs 0 ERROR, the windowed run exits 0.
+- Left / next:
+  - By day the sprites still take the sun as one even tint. A sun side would light a figure
+    standing in a building's or a tree's shadow, because the sprites have no shadow query (see
+    SpriteLight's header).
+  - The flat view is as before.
+  - Next of the three HD-2D steps: the rim of light when backlit, then mist and depth on the
+    figures.
+
 ## 2026-11-30 — The art notes: rings at the farmer's feet
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: docs/ART_DIRECTION.md still listed "no ring at the farmer's feet" as open; the bather in
