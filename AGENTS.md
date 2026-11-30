@@ -114,16 +114,17 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   the same with `-- --demo` (the field), `-- --demo --map=town` (the village) and
   `-- --demo --mine=3` (a mine floor).
 - Never let a check's window cover the user's screen (they work on the same desktop; a window
-  popping up in the middle took their focus and seemed to hold the mouse, 2026-11-30). Movie
-  Maker runs (`--write-movie`: screenshots, the showcase) start minimized and unable to take
-  focus by themselves (project.godot `window/size/mode.movie`, `no_focus.movie`; they still
-  render every frame). Every other run with a window goes through `bash tools/hidden_run.sh
-  <godot args>`, which starts it minimized the same way (an override.cfg it writes and deletes
-  again; a leftover one would show in `git status`) and returns Godot's exit code.
+  popping up in the middle took their focus and seemed to hold the mouse, 2026-11-30). Every run
+  that opens a window, Movie Maker screenshots included, goes through `bash tools/hidden_run.sh
+  <godot args>`: it runs the console Godot on a Windows desktop of its own that is never shown
+  (tools/hidden_desktop.ps1), so nothing reaches the screen, the taskbar or the focus; frames
+  still render, output and Godot's exit code come back. tools/showcase.py does the same. Only
+  `--headless` runs go straight to the binary. (project.godot's `.movie` settings still start a
+  Movie Maker window minimized, but alone it took the foreground for about a second.)
 - Windowed run (headless runs and Movie Maker make no sound jobs, so they cannot catch a crash in
   the sound threads): `bash tools/hidden_run.sh --path . --quit-after 150 -- --demo`
   must exit 0 (a crash shows as exit 139 / signal 11).
-- Screenshot: `Godot_v4.7.2-stable_win64_console.exe --path . --write-movie shots/frame.png
+- Screenshot: `bash tools/hidden_run.sh --path . --write-movie shots/frame.png
   --fixed-fps 30 --quit-after 20 -- --demo` writes `shots/frameNNNNNNNN.png` (git-ignored). `--demo`
   starts at 10:00 with planted plots (without `--demo` the frame shows the title screen);
   add `--weather=rain` (storm, snow, blizzard) to force the weather, `--no-flashes` to turn

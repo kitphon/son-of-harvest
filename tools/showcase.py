@@ -56,7 +56,12 @@ def render(godot, out, view):
     movie = os.path.join(tmp, "frame.png")
     cmd = [godot, "--path", ROOT, "--write-movie", movie, "--fixed-fps", "30",
            "--quit-after", "30", "--"] + view["args"]
-    proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=TIMEOUT)
+    # On a desktop of its own (tools/hidden_desktop.ps1), so no window shows on the user's screen.
+    env = dict(os.environ, HIDDEN_RUN_CMD=subprocess.list2cmdline(cmd))
+    hidden = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+              os.path.join(ROOT, "tools", "hidden_desktop.ps1")]
+    proc = subprocess.run(hidden, capture_output=True, text=True, errors="replace", timeout=TIMEOUT,
+                          env=env, cwd=ROOT)
     lines = (proc.stdout + "\n" + proc.stderr).splitlines()
     errors = [l for l in lines if "ERROR" in l]
     frames = sorted(glob.glob(os.path.join(tmp, "frame*.png")))

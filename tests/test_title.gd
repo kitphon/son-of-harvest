@@ -136,10 +136,10 @@ func _init() -> void:
 	_dev_windows()
 
 
-# A Movie Maker run (a screenshot, a trailer view) starts its window minimized and unable to take
-# focus (project.godot's `.movie` settings), so a check never covers the user's screen or holds
-# their mouse; the player's own window is untouched. tools/hidden_run.sh does it for the windowed
-# checks (an override.cfg it deletes again), never leaving one behind.
+# No check's window reaches the user's screen: tools/hidden_run.sh (and tools/showcase.py) run
+# Godot on a Windows desktop of their own (tools/hidden_desktop.ps1). project.godot's `.movie`
+# settings stay as a second layer for a Movie Maker run started straight from the binary; the
+# player's own window is untouched, and no override.cfg is left in the project.
 func _dev_windows() -> void:
 	var cfg := ConfigFile.new()
 	check(cfg.load("res://project.godot") == OK, "project.godot reads")
@@ -150,8 +150,13 @@ func _dev_windows() -> void:
 		"the player's window is left as it was")
 	check(not FileAccess.file_exists("res://override.cfg"), "no override.cfg left in the project")
 	var sh := FileAccess.get_file_as_string("res://tools/hidden_run.sh")
-	check(sh.contains("window/size/mode=1") and sh.contains("window/size/no_focus=true") and sh.contains("rm -f override.cfg"),
-		"tools/hidden_run.sh minimizes the window and deletes its override.cfg")
+	check(sh.contains("tools/hidden_desktop.ps1") and sh.contains("HIDDEN_RUN_CMD"),
+		"tools/hidden_run.sh runs Godot through the hidden desktop")
+	var ps := FileAccess.get_file_as_string("res://tools/hidden_desktop.ps1")
+	check(ps.contains("CreateDesktop") and ps.contains("lpDesktop") and ps.contains("GetExitCodeProcess"),
+		"tools/hidden_desktop.ps1 starts the run on its own desktop and returns its exit code")
+	var py := FileAccess.get_file_as_string("res://tools/showcase.py")
+	check(py.contains("hidden_desktop.ps1"), "the showcase renders on the hidden desktop too")
 
 
 # The look step's screen reads the Game autoload, which is in the tree from the first frame.

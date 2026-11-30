@@ -10,6 +10,34 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — Check windows on a hidden desktop
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user again saw the game's window come up over their screen while the agent tested.
+  The last fix (minimized, unfocusable) was not enough: a probe still saw the window take the
+  foreground and sit in the taskbar during a plain Movie Maker run.
+  - tools/hidden_desktop.ps1 (new): runs a command line (from HIDDEN_RUN_CMD; PowerShell would
+    take Godot's `--` and `--path` as its own) on a Windows desktop of its own that is never
+    switched to (CreateDesktop, STARTUPINFO.lpDesktop), passing stdin / stdout / stderr through
+    and returning the exit code. Godot's console wrapper and the game it starts both stay there.
+  - tools/hidden_run.sh now goes through it (no override.cfg any more). Every windowed run,
+    Movie Maker screenshots included, uses it; tools/showcase.py does the same.
+  - project.godot's `.movie` settings stay as a second layer for a run started straight from
+    the binary.
+  - AGENTS.md / CLAUDE.md: screenshots through hidden_run.sh; only `--headless` runs call the
+    binary.
+- Checked (a Win32 probe listing visible and foreground windows of Godot processes on the
+  user's desktop every 0.1 s):
+  - Before, a plain Movie Maker run: `visible pid=304 iconic=True 'Harvest Son (DEBUG)'` and
+    `FOREGROUND pid=304`.
+  - Through hidden_run.sh: no Harvest Son window seen, 60 frames written, the last one a whole
+    --demo farm frame. The windowed sound smoke run exited 0 with no errors; a missing script
+    exited 1 (the exit code comes back). One showcase view (farm_morning) rendered, probe:
+    `no visible or foreground Godot window`.
+  - The probe also saw a "Haunt Hospital (DEBUG)" window: another Godot project on this
+    machine, not started by these checks.
+  - test_title `_dev_windows` checks the scripts; `test_title: OK (0 failed)`.
+- Left / next: none.
+
 ## 2026-11-30 — Check windows kept off the user's screen
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user asked: while the agent tested, the game's window opened over their screen, and

@@ -1,29 +1,24 @@
 #!/usr/bin/env bash
-# hidden_run.sh <godot args...>: runs the console Godot from the project folder with its window
-# started minimized and unable to take focus, so a windowed check (the sound threads' smoke run,
-# map_overview.gd, house_model.gd) never covers the user's screen or holds their mouse while
-# they work. Movie Maker runs need none of this: project.godot's `.movie` settings do the same
-# for every --write-movie run.
+# hidden_run.sh <godot args...>: runs the console Godot from the project folder on a Windows
+# desktop of its own (tools/hidden_desktop.ps1), so no check's window ever shows on the user's
+# screen, comes to the foreground, sits in the taskbar or holds the mouse while they work.
+# Every run that opens a window goes through it: Movie Maker screenshots and the showcase, the
+# sound threads' smoke run, map_overview.gd, house_model.gd. Headless runs need none of it.
 #
-# How: Godot reads `override.cfg` next to project.godot at start-up; this writes one with
-# display/window/size/mode=1 (minimized) and no_focus, runs Godot, and deletes it again on exit.
-# The file carries MARK; a second hidden run started meanwhile uses the one there. A file without
-# MARK is the user's own: left alone, and nothing is run.
-# Exit code: Godot's (2 when an override.cfg of the user's is in the way).
+# Before this, a minimized, unfocusable window (project.godot's `.movie` settings, an
+# override.cfg) still took the foreground for about a second at start-up and showed in the
+# taskbar (a Win32 probe saw both, 2026-11-30); a desktop that is never switched to shows nothing.
+# Output and Godot's exit code come back as usual.
 
-MARK="; hidden_run.sh"
 cd "$(dirname "$0")/.." || exit 1
-mine=0
-if [ -e override.cfg ]; then
-	if ! grep -q "^$MARK" override.cfg; then
-		echo "hidden_run.sh: override.cfg is not ours; not touching it" >&2
-		exit 2
-	fi
-else
-	printf '%s (deleted after the run)\n[display]\n\nwindow/size/mode=1\nwindow/size/no_focus=true\n' "$MARK" > override.cfg
-	mine=1
-	trap 'rm -f override.cfg' EXIT INT TERM
-fi
-./Godot_v4.7.2-stable_win64_console.exe "$@"
-rc=$?
-exit $rc
+quote() {
+	case "$1" in
+		*[[:space:]\"]* | "") printf '"%s"' "${1//\"/\\\"}" ;;
+		*) printf '%s' "$1" ;;
+	esac
+}
+cmd=$(quote "$(pwd -W)/Godot_v4.7.2-stable_win64_console.exe")
+for a in "$@"; do
+	cmd="$cmd $(quote "$a")"
+done
+HIDDEN_RUN_CMD="$cmd" powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/hidden_desktop.ps1
