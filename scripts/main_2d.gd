@@ -228,6 +228,7 @@ func _update_light() -> void:
 	var sun_c := SpriteLight.sun_tint(Game.sun_light(inside).color, rules)
 	var lit := night != null and is_instance_valid(night)
 	var spots := FlatLight.spots_from(night if lit else null, Game.window_light(), night.festival_dark() if lit else 0.0, rules)
+	FlatLight.sun_rim = {} if inside else SpriteLight.sun_part(Game.sun_light(), Game.sun_shadow(), rules)   # the rim of a figure lit from behind
 	if FlatLight.update(sun_c, spots, tint.color, rules):
 		get_tree().call_group(FlatLight.GROUP, "queue_redraw")
 
@@ -237,6 +238,7 @@ func _update_light() -> void:
 func _light_figures() -> void:
 	var c := FlatLight.at(player.position, PlaceholderArt.FIGURE_SIZE.y, FarmWorld.FIGURE_PX)
 	player.figure.self_modulate = c
+	FlatLight.dress(player.figure, player.figure.texture, player.position, PlaceholderArt.FIGURE_SIZE.y, FarmWorld.FIGURE_PX)   # its lit side and rim
 	player.light = c
 	if flying.visible and flying.texture != null:
 		flying.modulate = FlatLight.at(flying.position, flying.texture.get_height(), FarmWorld.PX)

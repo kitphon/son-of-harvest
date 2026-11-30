@@ -41,6 +41,7 @@ class Beast extends Node2D:
 
 	func _draw() -> void:
 		if tex != null:
+			FlatLight.dress(self, tex, position + Vector2(0, FigureLayer.FOOT), tex.get_height(), FlatLight.animal_px())   # its lit side and rim
 			AnimalView._draw_animal(self, tex, Vector2(0, FigureLayer.FOOT), position + Vector2(0, FigureLayer.FOOT))
 
 

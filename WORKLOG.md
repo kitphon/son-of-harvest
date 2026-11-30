@@ -10,6 +10,40 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — The figures' HD-2D light in the flat view
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user picked the flat view next. Its farmer, villagers, animals and dog now take the
+  3D view's steps 1 and 2 through FlatLight.dress (FIGURE_SHADER, a ShaderMaterial on each
+  figure's canvas item):
+  - The night lift by the side the picture's normal map turns to the light (SpriteNormals, the
+    same `side` / `most`). The plain modulate stays as it was (FlatLight.at); the shader only
+    takes the far side's share of its lift part back (`add`, `figure_light`), so the field,
+    items and props keep exactly their old light and the old checks hold.
+  - The rim on the outline toward a light behind (SpriteLight.rim_at; the same `outline` /
+    `inner` / `focus` / `own`), its colour over the night tint so it comes out as the light's.
+  - The flat view's figures face the viewer (south): "behind" is north of them (FlatLight.EYE),
+    and a light's way on the screen is the 3D camera's at the medium lens, height and the way
+    north both up the screen (FlatLight.screen_dir).
+  - SpriteLight.sun_part is now shared by both views (NightLights._sun_rim calls it).
+- Not done, on purpose:
+  - The evening sun stands west of the figures, beside them in this view, so it gives no rim
+    here. That is the geometry; the flat view looks north, the 3D view north-west.
+  - No depth of field in the flat view: it has no depth, and a blur by screen rows would soften
+    figures standing near the top of the screen.
+- Checked:
+  - test_view2d: the figure's lift part is the plain modulate's; the farmer dressed with its
+    picture's normal map; a lantern north of a figure rims it from above and one south none;
+    the screen way; a low sun to the north rims, the evening sun from the west does not.
+  - Before / after frames through tools/hidden_run.sh (`res://scenes/main_2d.tscn`):
+    - the clinic at 19:30: the figure under the lit window takes a golden rim on the head and
+      shoulders, the lift turned to the light (246 pixels changed, all on it);
+    - Lantern Night: the villager by the lit window rimmed on the hair (285 pixels);
+    - the village at 17:20: unchanged (0 pixels);
+    - the farm at 17:20: only the demo field's random weeds and rocks differ between the runs.
+  All 46 test scripts print OK (0 failed). Smoke runs (title, --demo, --map=town, --mine=3, three
+  Kajika runs) print 0 ERROR lines. The windowed run exits 0.
+- Left / next: none.
+
 ## 2026-11-30 — A settings switch for the depth blur
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the depth of field (DepthBlur) left a note for a settings switch. It is now a setting,

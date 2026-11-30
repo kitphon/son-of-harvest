@@ -169,6 +169,16 @@ static func sun_rim(elevation: float, shadow: float, rr: Dictionary) -> float:
 	return float(rr.get("sun", 0.0)) * clampf(shadow, 0.0, 1.0) * clampf((hi - elevation) / (hi - lo), 0.0, 1.0)
 
 
+## The sun's part of the rim for a sun pose `s` (Game.sun_light) with shadows `shadow` strong
+## (Game.sun_shadow; 0 indoors) by `rules` ("sprites"): {to (toward the sun), k (sun_rim), color},
+## or empty when it gives none (at night, under cloud, high, indoors). Both views use it.
+static func sun_part(s: Dictionary, shadow: float, rules: Dictionary) -> Dictionary:
+	var k := sun_rim(float(s.elevation), shadow, rules.get("rim", {}))
+	if k <= 0.0:
+		return {}
+	return {"to": -Game.sun_direction(s), "k": k, "color": s.color}
+
+
 ## Whether the sun from direction `to` (toward it, unit) reaches a figure whose middle is at `at`
 ## past `occ`'s things (houses, the coop and barn, trees, the torii; their boxes, whatever their
 ## fade: a tree faded for the eye still shades): 0 under one or behind one, else 1.

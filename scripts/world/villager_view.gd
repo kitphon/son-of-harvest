@@ -52,6 +52,7 @@ func refresh() -> void:
 		s.set_meta("breath_kind", BreathRules.kind_of(str(w.get("stage", ""))))
 		# The world's light (FlatLight) on the figure and what it carries; the note puff keeps its picture.
 		s.self_modulate = FlatLight.at(s.position, s.texture.get_height(), FlatLight.figure_px())
+		FlatLight.dress(s, s.texture, s.position, s.texture.get_height(), FlatLight.figure_px())   # its lit side and rim
 		_show_held(s, w)
 		_show_note(s, w)
 	for id in _sprites:

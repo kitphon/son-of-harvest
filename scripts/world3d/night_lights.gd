@@ -810,11 +810,7 @@ func _sun_rim(rules: Dictionary) -> Dictionary:
 	var m: MapData = Game.maps.current() if Game.maps != null else null
 	if m == null or m.indoor or Game.maps.mine_floor != null or m.light != null:
 		return {}
-	var s := Game.sun_light()
-	var k := SpriteLight.sun_rim(float(s.elevation), Game.sun_shadow(), rules.get("rim", {}))
-	if k <= 0.0:
-		return {}
-	return {"to": -Game.sun_direction(s), "k": k, "color": s.color}
+	return SpriteLight.sun_part(Game.sun_light(), Game.sun_shadow(), rules)
 
 
 ## The rims of the figures of `figs` lit from behind (SpriteLight.rim_at at the middle of each

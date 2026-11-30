@@ -696,6 +696,37 @@ func _sprite_light() -> void:
 	check(lift > 0.1 and near.is_equal_approx(FL.color_for(FL.sun, lift, rules, scene.tint.color)) and near.r > near.b and near.r > 1.0,
 		"flat light: by a lit window the farmer reads warm (lift %.2f, %s)" % [lift, near])
 	check(FL.at(Vector2(-40, -40) * 16.0, 32, FW.FIGURE_PX).is_equal_approx(Color.WHITE), "flat light: in the dark no lift")
+	# The HD-2D touches on the figures (FlatLight.dress, FIGURE_SHADER): the lift's part by the
+	# side facing the light, the rim toward a light behind (north of the figure, up the screen).
+	var fl: Dictionary = FL.figure_light(feet, PlaceholderArt.FIGURE_SIZE.y, FW.FIGURE_PX)
+	var plain: Color = FL.at(feet, PlaceholderArt.FIGURE_SIZE.y, FW.FIGURE_PX)
+	var add: Color = fl.add
+	check(Color(FL.sun.r + add.r, FL.sun.g + add.g, FL.sun.b + add.b).is_equal_approx(plain) and add.r > 0.0,
+		"flat light: the figure's lift part is the plain modulate's (%s)" % add)
+	var fmat := player.figure.material as ShaderMaterial
+	check(fmat != null and fmat.shader.code == FL.FIGURE_SHADER and (fmat.get_shader_parameter("add") as Vector3).is_equal_approx(Vector3(add.r, add.g, add.b))
+		and fmat.get_shader_parameter("normals") == SpriteNormals.of(player.figure.texture) and float(fmat.get_shader_parameter("side")) > 0.0,
+		"flat light: the farmer is dressed in it, with its picture's normal map")
+	var rim_k := func(at_feet: Vector2) -> float:
+		var r: Dictionary = FL.figure_light(at_feet, PlaceholderArt.FIGURE_SIZE.y, FW.FIGURE_PX)
+		return (r.rim as Color).r
+	var north_lamp := [{"pos": Vector3(5, 0.6, 4), "energy": 1.0, "normal": Vector3.ZERO, "own": Vector3(5, 0.6, 4)}]
+	var keep: Array = FL.spots
+	FL.spots = north_lamp
+	var behind_r: float = rim_k.call(Vector2(5, 5) * 16.0)
+	var front_r: float = rim_k.call(Vector2(5, 3) * 16.0)
+	var rd: Vector2 = FL.figure_light(Vector2(5, 5) * 16.0, PlaceholderArt.FIGURE_SIZE.y, FW.FIGURE_PX).rim_dir
+	FL.spots = keep
+	check(behind_r > 0.0 and front_r == 0.0 and rd.y > 0.0, "flat light: a lantern north of a figure rims it from above, one south of it none (%.2f)" % behind_r)
+	check(FL.screen_dir(Vector3(1, 0, 0)).is_equal_approx(Vector2(1, 0)) and FL.screen_dir(Vector3(0, 0, -1)).is_equal_approx(Vector2(0, FL.UP_SIN))
+		and FL.screen_dir(Vector3(0, 1, 0)).is_equal_approx(Vector2(0, FL.UP_COS)), "flat light: a light's way on the screen, as the 3D camera's")
+	var keep_sun: Dictionary = FL.sun_rim
+	FL.sun_rim = {"to": Vector3(0, 0.3, -1).normalized(), "k": 0.6, "color": Color(1, 0.7, 0.4)}
+	var sun_back: float = rim_k.call(Vector2(-40, -40) * 16.0)
+	FL.sun_rim = {"to": Vector3(-1, 0.3, 0.3).normalized(), "k": 0.6, "color": Color(1, 0.7, 0.4)}
+	var sun_side: float = rim_k.call(Vector2(-40, -40) * 16.0)
+	FL.sun_rim = keep_sun
+	check(sun_back > 0.0 and sun_side == 0.0, "flat light: a low sun to the north rims the figures, the evening sun from the west (beside them here) does not")
 	var villagers: Node = _vv(scene.view)
 	var vs: Array = villagers._sprites.values().filter(func(v): return v.visible) if villagers != null else []
 	var v_ok := true
