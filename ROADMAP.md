@@ -23,6 +23,7 @@ shoji), a low bamboo lattice fence with rope ties, the seed stand as a roadside 
 a board roof and an indigo noren, and a lidded cedar shipping bin with a straw rope.
 
 ## Next up
+[x] 2026-11-30 In and out of Kajika-yu's pool from all round (the user's playtest): a second-try way in waded on to a good seat, E anywhere in the water wades to the nearest edge and gets out (Game.route_in_pool); test_baths; see WORKLOG.
 [x] 2026-11-30 The hot spring's steam soft up close (the user: harsh): SteamWisps fade against the water, rocks and bathers (depth) and near the eye, curled fbm strands; data/mist.json; test_mist; see WORKLOG.
 [x] 2026-11-30 The hot spring's steam lower (the user: it rose too high): data/mist.json onsen wisps' rise about a seated bather's head; see WORKLOG.
 [x] 2026-11-30 Smoother play on Forward+: the builds ahead no longer stall (the reach map, the ground picture and the soft ponds a budget a step; the worst idle frame about 160 ms, was up to 1.9 s), SSIL, and volumetric fog for the mist and steam (RendererLook `ssil` / `fog`, MistLayer's FogVolume); see WORKLOG.

@@ -10,6 +10,38 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — In and out of Kajika-yu's pool from all round
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user found places round the hot spring with no way in or out (by the changing
+  house). Mapped every shore cell and wading point first: 13 ways in, many open shore cells with
+  none (a rock past the first deep water on the line, one between the seat and the eye, or the
+  north bank too near for the low camera), and the water more than EDGE_REACH (1.3) from a seat
+  only said "wade to the edge first". Now:
+  1. A second try at a way in (Game.shore_reach / second_try, SHORE_REACH_FIRST 1.4): with no good
+     seat on its line, in to the first deep water clear of the rocks, then waded on by themselves
+     to the nearest good seat (good_seat: deep all round, clear, none before the eye, open water
+     SEAT_ROOM_NORTH 2.4 behind; Game._settle_route). 13 -> 17 ways in; the cells left face a
+     rock straight ahead (the lantern's nook stays shut, as the user asked before).
+  2. E far out in the water wades by themselves along the shortest way through the open water to
+     the nearest seat of a way in and gets out there (Game._wade_out_far, route_in_pool over a
+     0.25-cell wading grid worked out once a map, a straight step out of a nook the grid misses
+     first; _route_step at the bath's `wade` pace with the rings and wading sound; the move keys
+     wait while it goes).
+  3. No swaying on the way (the user saw the bather sway wading on by themselves): the grid's
+     eight-way stair pulled into a few straight legs through deep water clear of the rocks
+     (Game._straighten / _wade_line), and the way faced kept on a slant until the other axis
+     leads by FACE_TURN 1.5 (Game.route_facing); settled, they turn to the room again.
+- Checked: before, the map of the pool (a throwaway tool) showed the shore cells with no way in
+  and the water with no way out; after, 17 ways, the 4 second tries each settling. Frames of
+  `--demo --map=kajika_yu@8,3 --flags=kajika_built --time=20:00 --towel --soak=down`: down the
+  bank by the hut, sat at the first deep water, waded on to a seat clear of the lantern's rock.
+  test_baths `_shore_ways`: in from nearly every open shore cell, by the hut too; every second
+  try settles in a few straight legs with no flicking of the way faced; played through from the hut (in, settled in deep water with rings, out); out
+  from every place a random wade from each way in reached; E in the middle now wades out. All
+  tests OK, smoke runs no ERROR, windowed run exit 0.
+- Left / next: four shore cells facing a rock straight ahead still have no way in (their
+  neighbours do).
+
 ## 2026-11-30 — The hot spring's steam soft up close
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user found the steam over Kajika-yu harsh up close. SteamWisps' shader: soft

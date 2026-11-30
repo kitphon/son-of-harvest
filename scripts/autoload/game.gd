@@ -121,6 +121,8 @@ var soak_entry := 0.0   # and where the deep bed starts on the way there (Game.s
 var wade := Vector2.ZERO   # how far the bather has moved in the water from where they sat (cells; a bath with `wade`: Kajika-yu); not saved
 var wade_facing := Vector2i.ZERO   # the way they last moved in the water (soak_look), ZERO before they move
 var _wade_since := 0.0   # cells waded since the last ring (data/baths.json `ring_every`)
+var wade_route: Array[Vector2] = []   # points (map cells) the bather wades along by themselves: on to a good seat after getting in, or to an edge to get out (Game.route_in_pool); not saved
+var _route_out := false   # get up once at the route's end
 var _wade_idle := 9.0   # seconds of game time since the bather last moved in the water: the wading sound plays while they keep moving
 ## The bather moving in the water stirred it at `at` (map cells): the views start a ring on the
 ## water there and the slosh plays (data/baths.json `ring_every` cells apart).
@@ -2294,6 +2296,8 @@ func soak(origin := Vector2i(-1, -1), facing := Vector2i.ZERO) -> Dictionary:
 	soak_t = 0.0
 	wade = Vector2.ZERO
 	wade_facing = Vector2i.ZERO
+	wade_route.clear()
+	_route_out = false
 	soak_from = maps.pos
 	if origin != Vector2i(-1, -1):
 		soak_at = origin
@@ -2343,8 +2347,12 @@ func in_water() -> bool:
 ## stand_seconds, then is free.
 func stop_soak() -> void:
 	if soaking_now and soak_phase != "up":
+		if _route_out:
+			return   # already wading to the edge to get out
+		wade_route.clear()   # still settling after getting in: out from where they are
 		if wade != Vector2.ZERO and not _wade_to_edge():
-			message.emit(str(soak_cfg.get("edge_message", "")))   # out in the middle: wade to an edge first
+			if not _wade_out_far():
+				message.emit(str(soak_cfg.get("edge_message", "")))   # no way from here to any edge
 			return
 		soak_phase = "up"
 		changed.emit()
@@ -2369,7 +2377,7 @@ func wading_now() -> bool:
 
 ## May the bather move about in the water now (sat in a bath with `wade`, not getting in or out)?
 func can_wade() -> bool:
-	return soaking_now and soak_phase == "sit" and float(soak_cfg.get("wade", 0.0)) > 0.0
+	return soaking_now and soak_phase == "sit" and float(soak_cfg.get("wade", 0.0)) > 0.0 and wade_route.is_empty()   # not while wading somewhere by themselves
 
 
 ## Moves the bather by `step` (cells) in the water if the point they would reach is deep water clear
@@ -2500,6 +2508,248 @@ func _wade_to_edge() -> bool:
 	return true
 
 
+## Out from far in the pool (no edge within EDGE_REACH): they wade by themselves along the
+## shortest way through the open water (route_in_pool) to the nearest seat of a way in, then get
+## up there (the user found places in Kajika-yu they could not get out from). False when no seat
+## can be reached from here.
+func _wade_out_far() -> bool:
+	var m := maps.current()
+	var prop := m.prop_at(soak_at + soak_facing)
+	var seats: Array[Vector2] = []
+	var by_seat := {}
+	for spot in soak_spots(prop, m):
+		var seat := Vector2(spot[0]) + Vector2(0.5, 0.5) + Vector2(spot[1]) * shore_reach(m, spot[0], spot[1])
+		seats.append(seat)
+		by_seat[seat] = spot
+	var route := route_in_pool(m, bath_point(), seats)
+	if route.is_empty():   # in a nook the wading grid misses: first over to open water in a straight line
+		var grid := _route_grid(m)
+		var near := grid.keys().filter(func(q: Vector2) -> bool: return q.distance_to(bath_point()) <= 1.5 and _line_clear(m, bath_point(), q))
+		near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(bath_point()) < b.distance_to(bath_point()))
+		for q in near:
+			route = route_in_pool(m, q, seats)
+			if not route.is_empty():
+				route.push_front(q)
+				break
+	if route.is_empty():
+		return false
+	var spot: Array = by_seat[route[-1]]
+	var here := bath_point()
+	soak_at = spot[0]
+	soak_facing = spot[1]
+	soak_reach = shore_reach(m, soak_at, soak_facing)
+	soak_entry = shore_entry(m, soak_at, soak_facing)
+	wade = here - (Vector2(soak_at) + Vector2(0.5, 0.5) + Vector2(soak_facing) * soak_reach)   # where they are, from the seat they get out at
+	wade_route = route
+	_route_out = true
+	return true
+
+
+## Just sat down at a way in whose seat is no place to stay (shore_reach's second try: too near the
+## far bank for the low camera, or a rock between them and the eye): they wade on by themselves to
+## the nearest good seat (good_seat).
+func _settle_route() -> void:
+	wade_route.clear()
+	_route_out = false
+	var m := maps.current()
+	if soak_reach <= 0.0 or not soak_cfg.has("bed") or not second_try(m, soak_at, soak_facing):
+		return
+	wade_route = route_in_pool(m, bath_point(), good_seats(m))
+
+
+## Wades along wade_route by itself at the bath's wading pace (data/baths.json `wade` of the walk),
+## turned the way it goes, rings on the water and the wading sound as when moved by hand; at its end
+## they get up if it was the way out.
+func _route_step(delta: float) -> void:
+	if wade_route.is_empty():
+		return
+	var speed := float(soak_cfg.get("wade", 0.5)) * WALK_PX / 16.0
+	var left := speed * delta
+	var from := bath_point()
+	while left > 0.0 and not wade_route.is_empty():
+		var to: Vector2 = wade_route[0] - bath_point()
+		if to.length() <= left:
+			wade += to
+			left -= to.length()
+			wade_route.remove_at(0)
+		else:
+			wade += to.normalized() * left
+			left = 0.0
+	var moved := bath_point() - from
+	if moved.length() > 0.0001:
+		wade_facing = route_facing(wade_facing, moved)
+		_wade_idle = 0.0
+		_wade_since += moved.length()
+		if _wade_since >= float(soak_cfg.get("ring_every", 0.35)):
+			_wade_since = 0.0
+			waded.emit(bath_point())
+	if wade_route.is_empty():
+		if _route_out:
+			_route_out = false
+			soak_phase = "up"
+		else:
+			wade_facing = Vector2i.ZERO   # settled: turned to the room again, as on sitting down
+		changed.emit()
+
+
+## The way a bather wading by themselves faces, moving by `moved`, from `now`: turned only when the
+## other axis leads by FACE_TURN (on a slant they keep the way they faced, never flicking between
+## two each frame: the user saw them sway as they went).
+const FACE_TURN := 1.5
+static func route_facing(now: Vector2i, moved: Vector2) -> Vector2i:
+	var along := Vector2i.RIGHT if moved.x > 0.0 else Vector2i.LEFT
+	var across := Vector2i.DOWN if moved.y > 0.0 else Vector2i.UP
+	if now == along or now == across:   # still one of the two ways it goes: kept until the other clearly leads
+		var mine := absf(moved.x) if now == along else absf(moved.y)
+		var other := absf(moved.y) if now == along else absf(moved.x)
+		if other <= mine * FACE_TURN:
+			return now
+	return along if absf(moved.x) > absf(moved.y) else across
+
+
+## A seat in a pool good to stay at (as a first-try way in gives): deep water all round, clear of
+## the rocks, none between it and the eye, and open water SEAT_ROOM_NORTH cells behind it (the low
+## soak camera looks north: nearer the far bank they read as sat in its edge, the user twice).
+const SEAT_ROOM_NORTH := 2.4
+const WALK_PX := 60.0   # Player.WALK_SPEED (px a second; not named here: Player names Game), test_baths checks they agree
+static func good_seat(m: MapData, p: Vector2) -> bool:
+	return depth_round(m, p) >= WADE_DEEP and clear_of_rocks_on(m, p) and _eye_clear(m, p) \
+		and m.tile(Vector2i((p - Vector2(0, SEAT_ROOM_NORTH)).floor())) == "water"
+
+
+## Is the straight way from `a` to `b` all in the water and clear of the rocks standing in it?
+static func _line_clear(m: MapData, a: Vector2, b: Vector2) -> bool:
+	var n := maxi(int(a.distance_to(b) / 0.1), 1)
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		if m.tile(Vector2i(p.floor())) != "water" or not clear_of_rocks_on(m, p):
+			return false
+	return true
+
+
+## The points of the pool's wading grid (ROUTE_STEP apart) that are good seats, once a map.
+static var _good_cache := {}
+static func good_seats(m: MapData) -> Array[Vector2]:
+	var id := m.get_instance_id()
+	if not _good_cache.has(id):
+		var out: Array[Vector2] = []
+		for p in _route_grid(m):
+			if good_seat(m, p):
+				out.append(p)
+		_good_cache[id] = out
+	return _good_cache[id]
+
+
+## The pool's wading grid on map `m`: every point ROUTE_STEP apart where a bather may wade (deep all
+## round, clear of the rocks), once a map instance.
+const ROUTE_STEP := 0.25
+static var _grid_cache := {}
+static func _route_grid(m: MapData) -> Dictionary:
+	var id := m.get_instance_id()
+	if not _grid_cache.has(id):
+		var pts := {}
+		for y in m.h:
+			for x in m.w:
+				if m.tile(Vector2i(x, y)) != "water":
+					continue
+				for j in 4:
+					for i in 4:
+						var p := Vector2(x + (i + 0.5) * ROUTE_STEP, y + (j + 0.5) * ROUTE_STEP)
+						if depth_round(m, p) >= WADE_DEEP and clear_of_rocks_on(m, p):
+							pts[p] = true
+		_grid_cache[id] = pts
+	return _grid_cache[id]
+
+
+## The grid point nearest `p` among the eight round its snapped place and itself, else INF.
+static func _grid_near(grid: Dictionary, p: Vector2) -> Vector2:
+	var half := Vector2(0.5, 0.5) * ROUTE_STEP
+	var snapped := ((p - half) / ROUTE_STEP).round() * ROUTE_STEP + half
+	var best := Vector2.INF
+	for o in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1)]:
+		var q: Vector2 = snapped + o * ROUTE_STEP
+		if grid.has(q) and (best == Vector2.INF or q.distance_to(p) < best.distance_to(p)):
+			best = q
+	return best
+
+
+## The shortest way (a list of points ending at the goal reached) through the open water of map `m`
+## from `from` to the nearest of `goals`, over the wading grid (eight ways a step); [] when none can
+## be reached. A goal counts when a grid point lies within a step of it.
+const ROUTE_WAYS := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1)]
+static func route_in_pool(m: MapData, from: Vector2, goals: Array[Vector2]) -> Array[Vector2]:
+	var grid := _route_grid(m)
+	var ends := {}
+	for g in goals:
+		var q := _grid_near(grid, g)
+		if q != Vector2.INF and not ends.has(q):
+			ends[q] = g
+	var start := _grid_near(grid, from)
+	if start == Vector2.INF or ends.is_empty():
+		return []
+	var came := {start: start}
+	var cost := {start: 0.0}
+	var open: Array[Vector2] = [start]
+	var done := {}
+	var found := Vector2.INF
+	while not open.is_empty():
+		var bi := 0
+		for i in open.size():
+			if cost[open[i]] < cost[open[bi]]:
+				bi = i
+		var c: Vector2 = open[bi]
+		open.remove_at(bi)
+		done[c] = true
+		if ends.has(c):
+			found = c
+			break
+		for o in ROUTE_WAYS:
+			var n: Vector2 = c + o * ROUTE_STEP
+			if not grid.has(n) or done.has(n):
+				continue
+			var nc: float = cost[c] + o.length()
+			if not cost.has(n) or nc < cost[n]:
+				if not cost.has(n):
+					open.append(n)
+				cost[n] = nc
+				came[n] = c
+	if found == Vector2.INF:
+		return []
+	var path: Array[Vector2] = [ends[found]]
+	var c := found
+	while c != start:
+		path.push_front(c)
+		c = came[c]
+	return _straighten(m, from, path)
+
+
+## The route's grid steps pulled straight (a point dropped while the way past it stays in deep water
+## clear of the rocks), so the bather wades in a few straight legs, not a stair of the grid's eight
+## ways (the user saw them sway).
+static func _straighten(m: MapData, from: Vector2, path: Array[Vector2]) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var at := from
+	var i := 0
+	while i < path.size():
+		var j := path.size() - 1
+		while j > i and not _wade_line(m, at, path[j]):
+			j -= 1
+		out.append(path[j])
+		at = path[j]
+		i = j + 1
+	return out
+
+
+## Is the straight way from `a` to `b` deep all round and clear of the rocks (as wade_ok) the whole way?
+static func _wade_line(m: MapData, a: Vector2, b: Vector2) -> bool:
+	var n := maxi(int(a.distance_to(b) / 0.1), 1)
+	for k in range(1, n):
+		var p := a.lerp(b, float(k) / n)
+		if depth_round(m, p) < WADE_DEEP or not clear_of_rocks_on(m, p):
+			return false
+	return true
+
+
 ## The bath's hour run out at once: what the clock has not yet run of it (soak_owed) passes now (on
 ## leaving the map, out of sight, so no bather is seen to jump).
 func soak_owed_paid() -> void:
@@ -2522,9 +2772,12 @@ func _soak_step(delta: float) -> void:
 			soak_t = minf(soak_t + delta / _soak_seconds("sit_seconds", 0.7), 1.0)
 			if soak_t >= 1.0:
 				soak_phase = "sit"
+				_settle_route()
 				var sfx := get_node_or_null("/root/Sfx")   # not named: tests load this script without the autoload
 				if sfx != null and bool(soak_cfg.get("splash", true)):   # a bench: no water
 					sfx.play("soak_in")
+		"sit":
+			_route_step(delta)
 		"up":
 			wade = wade.move_toward(Vector2.ZERO, delta * 3.0)   # to the edge they get out at
 			soak_t = maxf(soak_t - delta / _soak_seconds("stand_seconds", 0.5), 0.0)
@@ -2553,6 +2806,8 @@ func _glide_step() -> void:
 
 ## Up from the footbath at once (a map change, the night, a new game).
 func _stand_up_now() -> void:
+	wade_route.clear()
+	_route_out = false
 	wade = Vector2.ZERO
 	wade_facing = Vector2i.ZERO
 	soaking_now = false
@@ -2693,6 +2948,7 @@ static func soak_spots(prop: Dictionary, m: MapData = null) -> Array:
 const SHORE_REACH_LEAST := 1.9   # at least 1.4 cells out past the water's edge: open water between them and the bank
 const SHORE_REACH_TO_EYE := 2.9   # in from the far (north) shore, facing the eye: the low soak camera (pitch 13) sees the bank behind them; under about 2.4 cells off it the bank stood behind their head and shoulders and they read as sat in its edge (the user, twice)
 const SHORE_REACH_MOST := 3.6
+const SHORE_REACH_FIRST := 1.4   # a second-try way in: sat no nearer the bank than this, then waded on
 const EYE_WAY := Vector2(0.7071, 0.7071)   # toward the play and soak cameras (south-east, yaw 45)
 
 
@@ -2721,25 +2977,42 @@ static func shore_entry(m: MapData, at: Vector2i, d: Vector2i) -> float:
 ## every way in steps out through the pool against every prop, about 150 ms for the pool's
 ## spots, and the action hints ask each frame (the user felt the game stutter by the pool).
 static var _reach_cache := {}
+static var _second_cache := {}
 static func shore_reach(m: MapData, at: Vector2i, d: Vector2i) -> float:
 	var key := "%d|%d,%d|%d,%d" % [m.get_instance_id(), at.x, at.y, d.x, d.y]
 	if not _reach_cache.has(key):
-		_reach_cache[key] = _shore_reach_now(m, at, d)
+		var r := _shore_reach_now(m, at, d)   # a second try comes back as -(its reach) - 10
+		_second_cache[key] = r <= -10.0
+		_reach_cache[key] = -r - 10.0 if r <= -10.0 else r
 	return _reach_cache[key]
+
+
+## Is the way in from `at` along `d` a second try (shore_reach's first deep water, no good seat on
+## its line): waded on to a good seat once sat (Game._settle_route)?
+static func second_try(m: MapData, at: Vector2i, d: Vector2i) -> bool:
+	shore_reach(m, at, d)
+	return _second_cache["%d|%d,%d|%d,%d" % [m.get_instance_id(), at.x, at.y, d.x, d.y]]
 
 
 static func _shore_reach_now(m: MapData, at: Vector2i, d: Vector2i) -> float:
 	var from := Vector2(at) + Vector2(0.5, 0.5)
 	var least := SHORE_REACH_TO_EYE if d == Vector2i.DOWN else SHORE_REACH_LEAST
 	var x := 0.6
+	var first := -1.0   # the first deep water on the line past SHORE_REACH_FIRST, clear of the rocks up to it
 	while x <= SHORE_REACH_MOST + 0.001:
 		var p := from + Vector2(d) * x
 		if not clear_of_rocks_on(m, p):
-			return -1.0
+			break
+		if first < 0.0 and x >= SHORE_REACH_FIRST - 0.001 and depth_round(m, p) >= WADE_DEEP:
+			first = x
 		if x >= least - 0.001 and depth_round(m, p) >= WADE_DEEP and _eye_clear(m, p):
 			return x
 		x += 0.1
-	return -1.0
+	# No good seat on the line (a rock past the first deep water or between it and the eye, or the far
+	# bank too near): in to the first deep water all the same, then waded on to a good seat by
+	# themselves (Game._settle_route; the user found shore cells with no way in). Coded as
+	# -(reach) - 10 for shore_reach to tell it apart (second_try).
+	return -first - 10.0 if first > 0.0 else -1.0
 
 
 ## May the farmer on `origin` facing `facing` sit at the footbath in front (one of its soak_spots)?
