@@ -344,7 +344,7 @@ Light and Farmhouse model hold the technical detail of what is built.
       shader, no use of the bobber's eight slots; a dimple grows 0..3 px in its cell, two fade steps),
       more and quicker in a storm (`data/weather_fx.json` dimples: density, life per look; none in
       sun, snow, blizzard or indoors); `Game.dimple_style()`, `FarmWorld.set_rain`, `WaterView.set_rain`.
-      Rings at the farmer's feet (2026-11-24 on): the farmer still never walks into the ponds and the
+      Rings at the farmer's feet: the farmer still never walks into the ponds and the
       river (water cells are blocked), but in Kajika-yu's hot spring they wade: a ring spreads round
       them every `ring_every` cells (data/baths.json kajika), getting in and out and moving about,
       by hand or wading to an edge by themselves (`Game.waded`, both views' water sheets; test_baths).
