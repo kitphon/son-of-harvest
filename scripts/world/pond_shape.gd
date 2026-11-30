@@ -238,7 +238,19 @@ func on_bed(p: Vector2) -> bool:
 ## line at its foot; on the land side of the shoreline the land stays, and where a water cell's
 ## corner is rounded off it turns to grass.
 func paint(base: Callable, grass: Callable, gravel := Callable()) -> Image:
-	var img := Image.create(picture.size.x * T, picture.size.y * T, false, Image.FORMAT_RGBA8)
+	var img := blank()
+	paint_rows(img, base, grass, gravel, 0, img.get_height())
+	return img
+
+
+## The empty picture paint fills (the picture's cells at T pixels each).
+func blank() -> Image:
+	return Image.create(picture.size.x * T, picture.size.y * T, false, Image.FORMAT_RGBA8)
+
+
+## Paints rows y0 .. y1 - 1 of `img` (blank's) as paint does, so a big pond can be painted a band
+## at a time (MapWorld's build steps: the temple pond took a second in one go).
+func paint_rows(img: Image, base: Callable, grass: Callable, gravel: Callable, y0: int, y1: int) -> void:
 	var o := picture.position * T
 	# The land's picture at a map pixel: a grass or gravel cell by the lawn's curve, else as it is.
 	var land_at := func(at: Vector2i, q: Vector2) -> Color:
@@ -249,7 +261,7 @@ func paint(base: Callable, grass: Callable, gravel := Callable()) -> Image:
 		if want == swaps[cell]:
 			return base.call(at)
 		return grass.call(at) if want == "grass" else gravel.call(at)
-	for py in img.get_height():
+	for py in range(maxi(y0, 0), mini(y1, img.get_height())):
 		for px in img.get_width():
 			var at := o + Vector2i(px, py)
 			var p := (Vector2(at) + Vector2(0.5, 0.5)) / T
@@ -274,7 +286,6 @@ func paint(base: Callable, grass: Callable, gravel := Callable()) -> Image:
 			else:
 				col = grass.call(at) if water else land_at.call(at, p)
 			img.set_pixel(px, py, col)
-	return img
 
 
 ## The hot spring's bank `u` of the way down (0 at the shoreline, 1 at the bed) over ground of

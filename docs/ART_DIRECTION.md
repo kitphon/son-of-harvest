@@ -115,8 +115,13 @@ Light and Farmhouse model hold the technical detail of what is built.
   and steam's alpha at 0.6 (`veil`: a pale veil blended in linear space reads stronger); rooms
   and mine floors came out as they were and take none of it. New with it: SSAO, the soft
   shading where walls meet the ground, under the eaves, between houses and in the rooms'
-  corners (`ssao`, everywhere). Still none: SSIL, SDFGI, volumetric fog (the mist stays its
-  quads). `--rendering-method gl_compatibility` runs the old renderer for a comparison (the
+  corners (`ssao`, everywhere); SSIL, the light bounced off what is near (`ssil`, everywhere,
+  faint); volumetric fog for the mist and the hot spring's steam (`fog`: MistLayer's FogVolume
+  over the map, its density a texture of the source cells times their amount now, lit by the
+  scene's lights so a lantern glows in it; the sheets kept at half their alpha for the wisps; the
+  environment's fog on only while the mist is out, and then the clear colour given in sRGB, as
+  Forward+ reads it as linear with the fog on). Still none: SDFGI (the sprites are unshaded and
+  the ground lights itself, so it would only change the look of the meshes, with leaks). `--rendering-method gl_compatibility` runs the old renderer for a comparison (the
   rules then do nothing).
 - **Resolution.** The game draws at 480 x 270 and scales up, so fine detail under about 1/16
   of a unit disappears; make shapes read at that size.

@@ -412,6 +412,11 @@ func _day_light(game_script: GDScript, fx: Dictionary) -> void:
 	check(env.adjustment_enabled and env.ssao_enabled and is_equal_approx(env.adjustment_saturation, float(fp.adjust[2])), "Forward+ outdoors: the adjustment and the corners' shading")
 	RendererLook.apply_env(env, fp, true)
 	check(not env.adjustment_enabled and env.ssao_enabled, "Forward+ indoors: the corners' shading, no adjustment")
+	check(env.ssil_enabled and not env.volumetric_fog_enabled, "Forward+ indoors: the bounced light too, no fog")
+	RendererLook.apply_env(env, fp, false, true)
+	check(env.ssil_enabled and env.volumetric_fog_enabled and env.volumetric_fog_density == 0.0, "Forward+ with the mist out: the volumetric fog on (only the mist's volumes dense)")
+	RendererLook.apply_env(env, fp, false, false)
+	check(not env.volumetric_fog_enabled, "Forward+ with no mist out: the fog off")
 	RendererLook.apply_env(env, {})
 	check(not env.adjustment_enabled and not env.ssao_enabled, "no rules: neither")
 

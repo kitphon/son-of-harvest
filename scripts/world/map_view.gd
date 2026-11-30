@@ -183,8 +183,25 @@ static var _ponds: Dictionary = {}   # map id and tiles -> the soft pond's pictu
 ## The soft pond's picture over its `picture` rect (the pond and the lawn's curve round it) (PondShape.paint on the plain tiles; `keys`: the cells'
 ## ground keys when the caller has them, else ground_key), kept a run.
 static func pond_picture(m: MapData, keys: Dictionary = {}, look := PondShape.LOOK) -> Image:
-	var id := "%s|%d|%d|%s" % [m.id, m.tiles.hash(), m.looks.hash(), look]
+	var id := _pond_id(m, look)
 	if not _ponds.has(id):
+		var job := pond_job(m, keys, look)
+		pond_rows(m, keys, look, 0, (job.img as Image).get_height())
+	return _ponds[id]
+
+
+static func _pond_id(m: MapData, look: String) -> String:
+	return "%s|%d|%d|%s" % [m.id, m.tiles.hash(), m.looks.hash(), look]
+
+
+static var _pond_jobs := {}   # the same id -> {pond, img, base, grass, gravel, left: rows not painted}
+
+## The pond picture under way for map `m`'s pond of `look` (made if new); {} once it is kept.
+static func pond_job(m: MapData, keys: Dictionary, look: String) -> Dictionary:
+	var id := _pond_id(m, look)
+	if _ponds.has(id):
+		return {}
+	if not _pond_jobs.has(id):
 		var pond := PondShape.of(m, look)
 		var base := func(at: Vector2i) -> Color:
 			var c := Vector2i(floori(at.x / float(T)), floori(at.y / float(T)))
@@ -203,8 +220,27 @@ static func pond_picture(m: MapData, keys: Dictionary = {}, look := PondShape.LO
 			return PlaceholderArt.image("ground:%s:%d" % [land, posmod(at.x / T * 7 + at.y / T * 13, PlaceholderArt.GROUND_VARIANTS)]).get_pixel(posmod(at.x, T), posmod(at.y, T))
 		var gravel := func(at: Vector2i) -> Color:
 			return PlaceholderArt.image("ground:gravel:%d" % posmod(at.x / T * 7 + at.y / T * 13, PlaceholderArt.GROUND_VARIANTS)).get_pixel(posmod(at.x, T), posmod(at.y, T))
-		_ponds[id] = pond.paint(base, grass, gravel)
-	return _ponds[id]
+		var img := pond.blank()
+		_pond_jobs[id] = {"pond": pond, "img": img, "base": base, "grass": grass, "gravel": gravel, "left": {}}
+		for y in img.get_height():
+			_pond_jobs[id].left[y] = true
+	return _pond_jobs[id]
+
+
+## Paints rows y0 .. y1 - 1 of the pond picture under way (pond_job); keeps it once every row is.
+static func pond_rows(m: MapData, keys: Dictionary, look: String, y0: int, y1: int) -> void:
+	var job := pond_job(m, keys, look)
+	if job.is_empty():
+		return
+	var pond: PondShape = job.pond
+	for y in range(y0, y1):
+		if job.left.has(y):
+			pond.paint_rows(job.img, job.base, job.grass, job.gravel, y, y + 1)
+			job.left.erase(y)
+	if job.left.is_empty():
+		var id := _pond_id(m, look)
+		_ponds[id] = job.img
+		_pond_jobs.erase(id)
 
 
 static var _pond_tex: Dictionary = {}

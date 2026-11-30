@@ -20,6 +20,7 @@ var tiles := {}           # tile key -> true
 var _low := 0.2
 var _high := 1.3
 var _max_cells := 900
+var _todo: Array = []     # [Mesh, Transform3D] gathered by collect_later, not placed yet
 
 
 func _init(rules := {}) -> void:
@@ -51,7 +52,31 @@ func has_point(x: float, z: float) -> bool:
 ## insects, grass, crops ... layers), the ground layer's meshes and what is hidden are left out,
 ## and so are the `skip` nodes (the land past the map's edge).
 func collect(root: Node, skip: Array = []) -> void:
+	collect_later(root, skip)
+	work(INF)
+
+
+## As collect, but only gathers the meshes (cheap); `work` places them a budget at a time. Building
+## a map ahead (Main3D._prebuild) does this: one world's meshes took up to a second in one go
+## (the village's, measured 2026-11-30), a stall in the middle of play.
+func collect_later(root: Node, skip: Array = []) -> void:
 	_walk(root, Transform3D.IDENTITY, skip)
+
+
+## Places gathered meshes for up to `ms` milliseconds (at least one); true when none are left.
+func work(ms: float) -> bool:
+	var start := Time.get_ticks_usec()
+	while not _todo.is_empty():
+		var t: Array = _todo.pop_back()
+		add_mesh(t[0], t[1])
+		if (Time.get_ticks_usec() - start) >= ms * 1000.0:
+			break
+	return _todo.is_empty()
+
+
+## Meshes gathered and not placed yet.
+func pending() -> int:
+	return _todo.size()
 
 
 func _walk(n: Node, xf: Transform3D, skip: Array) -> void:
@@ -67,7 +92,7 @@ func _walk(n: Node, xf: Transform3D, skip: Array) -> void:
 			var mi := c as MeshInstance3D
 			if mi.mesh != null and mi.layers != NightLamps.GROUND_LAYER \
 					and mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-				add_mesh(mi.mesh, t)
+				_todo.append([mi.mesh, t])
 		if c.get_child_count() > 0:
 			_walk(c, t, skip)
 

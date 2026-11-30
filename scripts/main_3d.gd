@@ -250,6 +250,7 @@ func _enter_map() -> void:
 			world = _pre.world   # was being built ahead: only the rest of its steps now
 			for i in range(_pre.next, _pre.steps.size()):
 				_pre.steps[i].call()
+			world.finish_reach()
 			_pre = {}
 		else:
 			var made := new_world(m)
@@ -372,12 +373,19 @@ func _prebuild(delta: float) -> void:
 		if m == null:
 			return
 		var made := new_world(m)
+		(made[0] as FarmWorld).reach_later = true   # its footprints placed a budget a frame, below
 		_pre = {"id": m.id, "key": world_key(m), "world": made[0], "steps": made[1], "next": 0}
 	var start := Time.get_ticks_usec()
-	while _pre.next < _pre.steps.size() and (Time.get_ticks_usec() - start) < PREBUILD_MS * 1000.0:
-		_pre.steps[_pre.next].call()
-		_pre.next += 1
-	if _pre.next < _pre.steps.size():
+	var w0: FarmWorld = _pre.world
+	while (Time.get_ticks_usec() - start) < PREBUILD_MS * 1000.0:
+		if w0.reach != null and w0.reach.pending() > 0:
+			w0.reach.work(PREBUILD_MS - (Time.get_ticks_usec() - start) / 1000.0)
+		elif _pre.next < _pre.steps.size():
+			_pre.steps[_pre.next].call()
+			_pre.next += 1
+		else:
+			break
+	if _pre.next < _pre.steps.size() or (w0.reach != null and w0.reach.pending() > 0):
 		return
 	var w: FarmWorld = _pre.world
 	var id: String = _pre.id
@@ -756,6 +764,12 @@ func _update_flash(delta: float) -> void:
 	flash.color = Lightning.flash_color(Game.lightning_style(), b)
 
 
+## Whether the shown world's mist has its volumetric fog out now (MistLayer.fog visible).
+func _fog_now() -> bool:
+	var mist := world.get_node_or_null("Mist") as MistLayer if world != null else null
+	return mist != null and mist.fog != null and mist.fog.visible
+
+
 ## Day / night light outdoors; a room has its own steady lamp light; a mine floor its own
 ## (darker deeper) with the farmer's lantern. The clear colour behind the land follows the
 ## clock outdoors too (Game.sky_background; rooms and mines keep their map's background).
@@ -772,9 +786,11 @@ func _update_tint() -> void:
 	tint.color = Color(tint.color.r / maxf(day.r, 0.001), tint.color.g / maxf(day.g, 0.001), tint.color.b / maxf(day.b, 0.001))
 	env.ambient_light_color = SKY_LIGHT * day
 	var look := RendererLook.of(Game.light_data())
-	RendererLook.apply_env(env, look, inside)   # Forward+: the colour adjustment outdoors, the corners' shading everywhere
+	RendererLook.apply_env(env, look, inside, _fog_now())   # Forward+: the colour adjustment outdoors, the corners' shading everywhere, the fog while the mist is out
 	env.ambient_light_energy = SKY_ENERGY * Game.moon_energy(inside).y * RendererLook.scale(look, "ambient", inside)   # a weaker fill by moonlight
 	env.background_color = Game.sky_background(inside, m.background) * day
+	if env.volumetric_fog_enabled:   # with the volumetric fog on, Forward+ takes the clear colour as linear: given back in sRGB
+		env.background_color = env.background_color.linear_to_srgb()
 	_aim_sun(inside)
 	_show_shadows(inside)
 	_aim_lantern()

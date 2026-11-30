@@ -30,7 +30,16 @@ func build(m: MapData) -> void:
 ## all at once; Main3D runs a neighbour map's over idle frames, ahead of the visit).
 func build_steps(m: MapData) -> Array[Callable]:
 	map = m
-	var steps: Array[Callable] = [_make_tile_ground, _make_walls, _make_pond_stones]
+	var steps: Array[Callable] = []
+	# The ground picture a band of rows a step, then its ponds (a village's took near two seconds
+	# in one go the first time, measured 2026-11-30); nothing once it is kept.
+	for r in range(0, map.h, GROUND_ROWS):
+		steps.append(_ground_rows.bind(r))
+	for pond in PondShape.all_of(map):   # the soft shores, POND_ROWS pixel rows a step
+		for y in range(0, pond.picture.size.y * T, POND_ROWS):
+			steps.append(_pond_band.bind(pond.look, y))
+	steps.append(_ground_ponds)
+	steps.append_array([_make_tile_ground, _make_walls, _make_pond_stones])
 	for p in map.props:
 		steps.append(occlude.bind(_prop.bind(p), house_tag(p) if str(p.kind) == "village_house" else "",
 			Occluders.THIN if str(p.kind) == "bamboo" else Occluders.FADED, not str(p.kind) in BODY_ONLY))
@@ -162,24 +171,72 @@ func _make_tile_ground() -> void:
 
 
 static var _grounds := {}   # map id and tiles -> the ground picture (the same every visit)
+static var _ground_work := {}   # the same id -> {img, keys, rows: the bands laid, ponds: done} while it is made in steps
+const GROUND_ROWS := 8          # rows of cells a ground step lays
+const POND_ROWS := 4            # pixel rows of a soft pond's picture a step paints (the temple pond: about 6 ms a row)
 
-## The map's tiles laid into one picture (indoors with the corners shaded), kept a run.
+## The map's tiles laid into one picture (indoors with the corners shaded), kept a run. Made in
+## steps by build_steps (_ground_rows, _ground_ponds); whatever is left is done here.
 func ground_picture() -> ImageTexture:
-	var season := Game.season_name()
-	var id := "%s|%d|%s|%s|%d|%d" % [map.id, map.tiles.hash(), map.indoor, season, str(map.props).hash(), map.looks.hash()]
+	var id := _ground_id()
 	if not _grounds.has(id):
-		var keys := ground_keys(map, season)
-		var img := Image.create(map.w * T, map.h * T, false, Image.FORMAT_RGBA8)
-		for y in map.h:
-			for x in map.w:
-				var tile := PlaceholderArt.image(keys[Vector2i(x, y)])
-				img.blit_rect(tile, Rect2i(0, 0, T, T), Vector2i(x * T, y * T))
-		if map.indoor:
-			_shade_corners(img)
-		for pond in PondShape.all_of(map):   # the soft shore: rounded, its bank painted down to the water (PondShape.paint)
-			img.blit_rect(MapView.pond_picture(map, keys, pond.look), Rect2i(Vector2i.ZERO, pond.picture.size * T), pond.picture.position * T)
-		_grounds[id] = ImageTexture.create_from_image(img)
+		for r in range(0, map.h, GROUND_ROWS):
+			_ground_rows(r)
+		_ground_ponds()
 	return _grounds[id]
+
+
+func _ground_id() -> String:
+	return "%s|%d|%s|%s|%d|%d" % [map.id, map.tiles.hash(), map.indoor, Game.season_name(), str(map.props).hash(), map.looks.hash()]
+
+
+## The picture under way for this map (made if new); {} when it is kept already.
+func _ground_job() -> Dictionary:
+	var id := _ground_id()
+	if _grounds.has(id):
+		return {}
+	if not _ground_work.has(id):
+		_ground_work[id] = {"img": Image.create(map.w * T, map.h * T, false, Image.FORMAT_RGBA8),
+			"keys": ground_keys(map, Game.season_name()), "rows": {}, "ponds": false}
+	return _ground_work[id]
+
+
+## Lays the cells of rows r .. r + GROUND_ROWS - 1 into the picture under way (once).
+func _ground_rows(r: int) -> void:
+	var job := _ground_job()
+	if job.is_empty() or job.rows.has(r):
+		return
+	var img: Image = job.img
+	for y in range(r, mini(r + GROUND_ROWS, map.h)):
+		for x in map.w:
+			var tile := PlaceholderArt.image(job.keys[Vector2i(x, y)])
+			img.blit_rect(tile, Rect2i(0, 0, T, T), Vector2i(x * T, y * T))
+	job.rows[r] = true
+
+
+## Paints a band of a soft pond's picture (MapView.pond_rows) while the ground picture is under way.
+func _pond_band(look: String, y: int) -> void:
+	var job := _ground_job()
+	if not job.is_empty():
+		MapView.pond_rows(map, job.keys, look, y, y + POND_ROWS)
+
+
+## Finishes the picture under way once every band is laid: the corners indoors, the ponds' soft
+## shores (PondShape.paint), and keeps it.
+func _ground_ponds() -> void:
+	var job := _ground_job()
+	if job.is_empty():
+		return
+	for r in range(0, map.h, GROUND_ROWS):
+		_ground_rows(r)
+	var img: Image = job.img
+	if map.indoor:
+		_shade_corners(img)
+	for pond in PondShape.all_of(map):   # the soft shore: rounded, its bank painted down to the water (PondShape.paint)
+		img.blit_rect(MapView.pond_picture(map, job.keys, pond.look), Rect2i(Vector2i.ZERO, pond.picture.size * T), pond.picture.position * T)
+	var id := _ground_id()
+	_grounds[id] = ImageTexture.create_from_image(img)
+	_ground_work.erase(id)
 
 
 ## The ground key of every cell as the 3D view draws it (ground_picture): MapView.ground_key_at

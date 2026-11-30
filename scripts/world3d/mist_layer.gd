@@ -53,6 +53,13 @@ var _mm: MultiMesh
 var _mmi: MultiMeshInstance3D
 var _placed: Array[Vector3] = []   # where the sheets shown stand (for tests: a headless MultiMesh keeps no transforms)
 var _water: Callable   # the sunk water cells (SunkenGround): the sheets over them lie as much lower
+## Forward+ (RendererLook "fog"): the mist as real volumetric fog too, one FogVolume over the map
+## whose density a texture of the source cells scales (each cell its kind's amount now), lit by
+## the scene's lights (the sun, the moon, the night lamps glowing in it); the sheets stay, at
+## `sheets` of their alpha, for the wisps' texture.
+var fog: FogVolume
+var _fog_rules := {}
+var _fog_key := ""
 
 
 func _init(m: MapData, f: FarmGrid = null) -> void:
@@ -80,6 +87,22 @@ func _init(m: MapData, f: FarmGrid = null) -> void:
 	_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mmi.extra_cull_margin = 50.0
 	add_child(_mmi)
+	_fog_rules = RendererLook.fog_rules()
+	if not _fog_rules.is_empty():
+		fog = FogVolume.new()
+		fog.name = "Fog"
+		fog.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+		var bottom := float(_fog_rules.get("bottom", -0.6))
+		var top := float(_fog_rules.get("top", 0.9))
+		fog.size = Vector3(m.w, top - bottom, m.h)
+		fog.position = Vector3(m.w / 2.0, (top + bottom) / 2.0, m.h / 2.0)
+		var fm := FogMaterial.new()
+		fm.density = 0.0
+		fm.height_falloff = float(_fog_rules.get("height_falloff", 1.5))
+		fm.edge_fade = float(_fog_rules.get("edge_fade", 0.1))
+		fog.material = fm
+		fog.visible = false
+		add_child(fog)
 
 
 func _ready() -> void:
@@ -100,6 +123,8 @@ func refresh() -> void:
 	_placed.clear()
 	if amounts.is_empty():
 		_mm.visible_instance_count = 0
+		if fog != null:
+			fog.visible = false
 		return
 	var key := "%s|%d|%d|%d" % [map.id, game.season, game.day, MistRules.rice_cells(farm).size()]
 	if key != _scene_key:
@@ -118,7 +143,46 @@ func refresh() -> void:
 		pos.y += SunkenGround.sink_at(Vector2(pos.x, pos.z), _water)   # over the sunk water, as low over it as over the land
 		_mm.set_instance_transform(i, Transform3D(b, pos))
 		_placed.append(pos)
-		_mm.set_instance_color(i, Color(steam if str(s.kind) == "onsen" else rgb, float(s.alpha)))
+		_mm.set_instance_color(i, Color(steam if str(s.kind) == "onsen" else rgb, float(s.alpha) * _sheet_share()))
+	if fog != null:
+		_lay_fog(amounts, rgb, steam)
+
+
+## The sheets' share of their alpha: all of it, or the fog rules' `sheets` with the fog on.
+func _sheet_share() -> float:
+	return 1.0 if fog == null else float(_fog_rules.get("sheets", 1.0))
+
+
+## The fog's density texture (a cell a texel: its kind's amount, 0 elsewhere), worked out again
+## only when the amounts move a step (1/32) or the scene changes; its colour the mist's (white
+## steam where only a hot spring steams).
+func _lay_fog(amounts: Dictionary, rgb: Color, steam: Color) -> void:
+	var fm := fog.material as FogMaterial
+	var cells: Array = _scene.get("cells", [])
+	var kinds: Array = _scene.get("kinds", [])
+	var parts: Array[String] = [_scene_key]
+	for k in amounts:
+		parts.append("%s=%d" % [k, roundi(float(amounts[k]) * 32.0)])
+	var key := "|".join(parts)
+	if key != _fog_key:
+		_fog_key = key
+		var img := Image.create(map.w, map.h, false, Image.FORMAT_L8)
+		var any := false
+		for i in cells.size():
+			var a := clampf(float(amounts.get(kinds[i], 0.0)), 0.0, 1.0)
+			if a > 0.0:
+				var c: Vector2 = cells[i]
+				img.set_pixel(int(c.x), int(c.y), Color(a, a, a))
+				any = true
+		fog.visible = any
+		if not any:
+			return
+		var tex := ImageTexture3D.new()
+		tex.create(Image.FORMAT_L8, map.w, map.h, 2, false, [img, img])
+		fm.density_texture = tex
+	var only_steam := amounts.size() == 1 and amounts.has("onsen")
+	fm.albedo = steam if only_steam else rgb
+	fm.density = float(_fog_rules.get("density", 1.0))
 
 
 ## Where each sheet shown stands, in cells (x, height, z) (for tests).

@@ -10,6 +10,43 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — Smoother builds ahead, SSIL and volumetric mist on Forward+
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user, in that order):
+  1. Stutter. Measured in a window (a throwaway tools/_tmp_stutter.gd: the farm, then town,
+     hill, kaminoda, sakurazaka, kajika_yu, river, house, farm, the night, town, hill, farm, 150
+     frames each; both renderers): no stall was Forward+'s own (the frames after a fade, the night
+     coming on: the same tens of ms on both, varying run to run). The real stalls were the maps
+     built ahead while the farmer stood still (Main3D._prebuild, meant as 4 ms a frame), some
+     steps far over it: the village's ReachMap 1036 ms, its ground picture 1409-1868 ms (most of
+     it the temple pond's soft shore, PondShape.paint), the first frames of the run 1.1-1.9 s.
+     Now ReachMap.collect_later gathers the meshes and `work` places them a budget at a time
+     (FarmWorld.reach_later, finish_reach on entering a map built ahead), MapWorld lays the
+     ground picture a band of GROUND_ROWS (8) cell rows a step and paints the soft ponds
+     POND_ROWS (4) pixel rows a step (MapView.pond_rows / pond_job, PondShape.paint_rows), the
+     rest finished on the spot when called whole. After: no step over 200 ms; the worst left are
+     _make_tile_ground's mesh (~160 ms, SunkenGround.place), _make_edges (50-130 ms), the
+     mountains' parts and a few houses (30-60 ms); the run's first shown frames 1112 -> 175 ms.
+  2. SSIL (data/light.json forward_plus "ssil": intensity 1.5, radius 3): the bounced light,
+     faint (a warmer floor in the farmhouse, a hint of green low on the walls by the grass).
+  3. Volumetric fog (forward_plus "fog"): MistLayer adds one FogVolume over the map, its
+     FogMaterial's density texture a texel a cell (the cell's kind's amount now: water, paddy,
+     onsen; remade when an amount moves 1/32), density 0.25, -0.6 .. 0.9 high with a height
+     falloff; coloured the mist's colour (the steam's white where only a hot spring steams); the
+     sheets kept at `sheets` 0.5 of their alpha for the wisps. Lit by the scene: the dawn sun
+     tints it, a lantern glows in it at night. The environment's volumetric fog is on only while
+     a mist's fog is out (Main3D._fog_now), since with it on Forward+ read the clear colour as
+     linear (the dawn sky went dark red): then the colour is given back as linear_to_srgb.
+     Density 1.2 at first fogged the whole map (the froxels are coarse); 0.35 hazed the farmer
+     beside the river; 0.25 keeps it to a soft veil over the water.
+- Checked: the stutter tool before / after as above; SSIL off / on and fog off / on rendered side
+  by side (the village street, the farm, the farmhouse, the temple at night, Kajika-yu by day
+  and night, the dawn river and paddies); before / after against the last commit; all tests,
+  the smoke runs and the windowed run below.
+- Left / next: SDFGI left out (sprites unshaded, the ground lit by its own shader: it would
+  change only the meshes, with leaks); _make_tile_ground's mesh and _make_edges could be split
+  too if the 100-160 ms idle hitch shows in play.
+
 ## 2026-11-30 — The 3D view on Forward+ with soft corner shading
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user picked docs/ART_DIRECTION.md's limit item 4): project.godot's

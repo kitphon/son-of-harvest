@@ -26,6 +26,7 @@ var wet_dirty := false   # the field changed since the wet mask was last drawn
 var occluders := Occluders.new()
 ## Where the built meshes stand low enough to hide a figure's side, finer than the cells (ReachMap).
 var reach: ReachMap
+var reach_later := false   # build_reach only gathers; the meshes are placed later (Main3D._prebuild)
 const FARM_HOUSE := "farmhouse"   # the farmhouse's Occluders tag (its hearth smoke follows it)
 var surroundings: Surroundings   # the land past the map's edge (outdoors)
 var backdrop: Backdrop           # the far mountain ridges past it (data/backdrop.json maps; else null)
@@ -91,7 +92,16 @@ func setup_plots(f: FarmGrid) -> void:
 ## left out; wall_pull reads it. The last step of a build.
 func build_reach() -> void:
 	reach = ReachMap.new()
-	reach.collect(self, [surroundings, backdrop])
+	if reach_later:   # built ahead: the meshes placed a budget a frame (Main3D._prebuild, finish_reach)
+		reach.collect_later(self, [surroundings, backdrop])
+	else:
+		reach.collect(self, [surroundings, backdrop])
+
+
+## Places whatever build_reach left for later, all of it.
+func finish_reach() -> void:
+	if reach != null:
+		reach.work(INF)
 
 
 ## A build step for each mountain past the map (VistaMountain.add_part), so a new map's

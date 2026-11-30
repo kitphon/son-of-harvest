@@ -387,6 +387,13 @@ func _soft_pond() -> void:
 	var pond := PondShape.of(t)
 	check(pond != null and pond.cells.size() >= 30 and pond.bounds.has_point(Vector2i(19, 21)), "the town's pond shape from its jade cells")
 	check(PondShape.of(MapManager.data("river")) == null, "the river has no soft pond (its banks stay stone)")
+	# Painted a band of rows at a time (MapWorld's build steps, 2026-11-30), the same picture as at once.
+	var flat := func(at: Vector2i) -> Color: return Color(float(posmod(at.x, 16)) / 16.0, float(posmod(at.y, 16)) / 16.0, 0.5)
+	var whole := pond.paint(flat, flat, flat)
+	var banded := pond.blank()
+	for y in range(0, banded.get_height(), 5):
+		pond.paint_rows(banded, flat, flat, flat, y, y + 5)
+	check(banded.get_data() == whole.get_data(), "a soft pond painted in bands of rows is the picture painted at once")
 	# The user (2026-11-16): a spit of land stuck out into the pond's east side at (25, 25); it is water now, a
 	# smooth bay, and no lone cell of land pokes into the pond (land with water on three sides).
 	check(t.tile(Vector2i(25, 25)) == "water" and t.look(Vector2i(25, 25)) == "jade", "the east shore's spit at (25, 25) is water")
@@ -893,6 +900,25 @@ func _wall_reach(fw: GDScript, cam: Transform3D, lid: String, rules: Dictionary)
 	bm.size = Vector3(0.6, 1.0, 0.1)
 	r2.add_mesh(bm, Transform3D(Basis(Vector3.UP, PI / 2), Vector3(10.8, 0.5, 9.9)))
 	check(r2.has_point(10.8, 9.7) and r2.has_point(10.8, 10.1) and not r2.has_point(10.5, 9.9), "wall reach: lens %s, a turned prop's footprint turns with it" % lid)
+	# Gathered now and placed a budget at a time (a world built ahead, 2026-11-30): the same footprint.
+	var holder := Node3D.new()
+	for i in 6:
+		var mi := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.3 + 0.1 * i, 1.0, 0.3)
+		mi.mesh = b
+		mi.position = Vector3(2.0 * i, 0.5, 3.0)
+		holder.add_child(mi)
+	var at_once = rm.new()
+	at_once.collect(holder)
+	var later = rm.new()
+	later.collect_later(holder)
+	var rounds := 0
+	while not later.work(0.0):
+		rounds += 1
+	check(later.pending() == 0 and rounds >= 4 and later.tiles == at_once.tiles and at_once.count() > 0,
+		"wall reach: placed a mesh a round (%d rounds), the same footprint as at once" % rounds)
+	holder.free()
 	# Together with a solid wall: the longer way out counts.
 	var wall := func(c: Vector2i) -> bool: return c.y == 9
 	var both: float = fw.wall_pull(feet, 0.4, 0.4, cam, wall, {}, behind)
