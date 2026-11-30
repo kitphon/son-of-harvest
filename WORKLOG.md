@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — The hot spring's steam lower over the water
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user found the steam in Kajika-yu rising too high. data/mist.json onsen `wisps`:
+  `rise` [1.2, 2.2] -> [0.6, 1.1] (a seated bather's head height; the farmer stands about 1.5),
+  `tall` 1.9 -> 1.5, `fade_out` 0.5 -> 0.4 (thinning sooner), `life` [4, 7] -> [3.5, 6] s (a
+  little slower for the shorter climb). Count and alpha kept, so the steam is as thick, only
+  hugging the water. The volumetric fog box (top 0.9) and the flat sheets were already low.
+- Checked: before / after frames at `--map=kajika_yu@pool --flags=kajika_built --towel --soak`
+  (summer 17:30, winter snow 21:00, fall 7:30): the wisps no longer reach the tree crowns. All
+  tests OK, smoke runs no ERROR, windowed run exit 0.
+- Left / next: nothing.
+
 ## 2026-11-30 — Smoother builds ahead, SSIL and volumetric mist on Forward+
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user, in that order):

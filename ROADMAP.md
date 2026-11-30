@@ -23,6 +23,7 @@ shoji), a low bamboo lattice fence with rope ties, the seed stand as a roadside 
 a board roof and an indigo noren, and a lidded cedar shipping bin with a straw rope.
 
 ## Next up
+[x] 2026-11-30 The hot spring's steam lower (the user: it rose too high): data/mist.json onsen wisps' rise about a seated bather's head; see WORKLOG.
 [x] 2026-11-30 Smoother play on Forward+: the builds ahead no longer stall (the reach map, the ground picture and the soft ponds a budget a step; the worst idle frame about 160 ms, was up to 1.9 s), SSIL, and volumetric fog for the mist and steam (RendererLook `ssil` / `fog`, MistLayer's FogVolume); see WORKLOG.
 [x] 2026-11-30 The 3D view on Forward+ (the user, from docs/ART_DIRECTION.md's limits): SSAO in the corners, the look kept by data/light.json `forward_plus` (RendererLook: the sun and lamps' pi, a colour adjustment, the veil of mist and steam; rooms and mines as they were); test_weather; see WORKLOG.
 [x] 2026-11-30 A lit door no longer shines through the farmer (the user's playtest): figures drawn back over the ground pools (NightLights PoolShields) and the night lift by the light's side (SpriteLight.facing, `backlit`); test_weather; see WORKLOG.
