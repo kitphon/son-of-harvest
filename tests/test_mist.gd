@@ -57,6 +57,14 @@ func _wisps() -> void:
 	check(later[0].pos.y != full[0].pos.y or later[0].pos.x != full[0].pos.x, "the wisps rise as time goes")
 	var mw := FileAccess.get_file_as_string("res://scripts/world3d/map_world.gd")
 	check("SteamWisps.new(" in mw and "looks.has(\"onsen\")" in mw, "maps with a hot spring build the 3D wisps")
+	# Soft up close (2026-11-30): fading where they meet the water or a rock and near the eye.
+	var sw = load("res://scripts/world3d/steam_wisps.gd").new(m, 0.0)
+	var mat := ((sw.get_child(0) as MultiMeshInstance3D).multimesh.mesh as QuadMesh).material as ShaderMaterial
+	var code: String = mat.shader.code
+	check("hint_depth_texture" in code and "fbm(" in code and is_equal_approx(float(mat.get_shader_parameter("soft")), float(cfg.soft)) \
+		and mat.get_shader_parameter("near") == Vector2(float(cfg.near[0]), float(cfg.near[1])) and float(cfg.near[0]) < float(cfg.near[1]) \
+		and mat.get_shader_parameter("edge") == Vector2(float(cfg.edge[0]), float(cfg.edge[1])), "the wisps fade softly against what is behind them and near the eye, by data/mist.json")
+	sw.free()
 
 
 func check(ok: bool, what: String) -> void:

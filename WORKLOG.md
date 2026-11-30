@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — The hot spring's steam soft up close
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user found the steam over Kajika-yu harsh up close. SteamWisps' shader: soft
+  against what is behind it (the depth texture: each wisp fades out `soft` 0.4 units in front of
+  the water, a rock or a bather, so no hard line where its quad meets them; Compatibility's depth
+  turned to its -1..1 range), gone nearer the eye than `near` [0.6, 2.2], the strands' noise four
+  octaves (quintic) curled by a warp of itself instead of two plain ones (no blocky cells), their
+  edge wider (`edge` [0.1, 0.85], was 0.15-0.7) and the sides of each wisp eased off instead of a
+  steep step. All three in data/mist.json onsen wisps.
+- Checked: before / after frames at `--map=kajika_yu@pool --flags=kajika_built --towel --soak`
+  (summer 17:30, winter snow 21:00, fall 7:30) and two 6x crops: the before's vertical hard-edged
+  bands over the water are gone, the steam reads as soft drifts. A gl_compatibility frame renders
+  with no error. test_mist checks the shader's depth fade, fbm and its data. All tests OK, smoke
+  runs no ERROR, windowed run exit 0.
+- Left / next: nothing.
+
 ## 2026-11-30 — The hot spring's steam lower over the water
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user found the steam in Kajika-yu rising too high. data/mist.json onsen `wisps`:
