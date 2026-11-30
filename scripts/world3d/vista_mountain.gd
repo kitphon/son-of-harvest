@@ -11,6 +11,7 @@ extends Node3D
 
 const SHADER := """shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
 uniform vec3 dark : source_color = vec3(0.24, 0.37, 0.23);
 uniform vec3 light : source_color = vec3(0.37, 0.54, 0.3);
 uniform vec3 accent : source_color = vec3(0.9, 0.7, 0.78);
@@ -54,7 +55,7 @@ void fragment() {
 	c = mix(c, lit_snow, cover);
 	float d = length(world - CAMERA_POSITION_WORLD);
 	c = mix(c, sky, smoothstep(haze.x, haze.y, d) * haze.z);
-	ALBEDO = c;
+	ALBEDO = (c) * day_light.rgb;
 }
 """
 

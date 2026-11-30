@@ -10,6 +10,7 @@ extends Node3D
 const SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
 
 uniform float strength = 0.0;
 uniform vec3 color : source_color = vec3(1.0, 0.94, 0.78);
@@ -20,7 +21,7 @@ void fragment() {
 	across = across * across;
 	float along = smoothstep(0.0, 0.55, UV.y) * (1.0 - smoothstep(0.88, 1.0, UV.y));   // out of the leaves, brightest low in the steam, gone at the water
 	float shimmer = 0.75 + 0.25 * sin(TIME * 0.6 + phase + UV.y * 2.0);
-	ALBEDO = color * strength * across * along * shimmer;
+	ALBEDO = (color * strength * across * along * shimmer) * day_light.rgb;
 }
 """
 const LENGTH := 5.5     # units, from the leaves to the water

@@ -1098,6 +1098,15 @@ func light_color() -> Color:
 	return sky_at(hour * 60 + minute, light_data().get("sky", [])) * Color(weather_style().get("tint", "ffffff"))
 
 
+## The clock's daylight the 3D scene itself is lit by (DayLight): data/light.json "sky" now
+## outdoors when "mode" is "lit", else white (all of light_color on the screen tint, as rooms and
+## mine floors always are).
+func day_light(inside := false) -> Color:
+	if inside or not DayLight.lit(light_data()):
+		return Color.WHITE
+	return sky_at(hour * 60 + minute, light_data().get("sky", []))
+
+
 ## The outdoor sky behind the land now (data/light.json "background"): the clock's colour,
 ## greyed under cloud and darkened by the weather tint (sky_view).
 func sky_color() -> Color:
@@ -1232,6 +1241,34 @@ func shade_sun() -> float:
 func sun_shadow() -> float:
 	var day := clampf((light_color().get_luminance() - 0.6) / 0.35, 0.0, 1.0)
 	return day * float(weather_style().get("sun", 1.0))
+
+
+## How much of the night's moonlight there is outdoors, 0..1, with the daylight in the scene
+## (DayLight.lit; on the screen tint the night sun stayed plain): none until the dusk has turned
+## to night (the light's luminance under 0.45), all of it under 0.35; none under a clouded sky
+## (the weather's sun, as for the sun's shadows) and none indoors.
+func moon_share(inside := false) -> float:
+	var rules := light_data()
+	if inside or not DayLight.lit(rules):
+		return 0.0
+	var night := clampf((0.45 - light_color().get_luminance()) / 0.1, 0.0, 1.0)
+	return night * clampf(float(weather_style().get("sun", 1.0)), 0.0, 1.0)
+
+
+## How strong the moon's shadows are outdoors at night (data/light.json sun "moon" "shadow"
+## times moon_share). The 3D view's sun throws them (Main3D); the birds' and insects' sun-cast
+## shadows keep to sun_shadow.
+func moon_shadow() -> float:
+	return moon_share() * float(light_data().get("sun", {}).get("moon", {}).get("shadow", 0.0))
+
+
+## The night sun's and the ambient light's energy factors by moonlight (data/light.json sun
+## "moon" "sun" / "ambient", eased in by moon_share): a stronger light from the moon's side and a
+## weaker fill, so the houses and trees are modelled by it, about as bright on the whole.
+func moon_energy(inside := false) -> Vector2:
+	var k := moon_share(inside)
+	var m: Dictionary = light_data().get("sun", {}).get("moon", {})
+	return Vector2(lerpf(1.0, float(m.get("sun", 1.0)), k), lerpf(1.0, float(m.get("ambient", 1.0)), k))
 
 
 ## Which look today's weather has: a storm in winter is a blizzard (snow, not rain).

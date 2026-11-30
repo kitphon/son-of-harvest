@@ -42,6 +42,7 @@ void fragment() {
 ## from the tip, stretching a little, and fades as it goes (and with its building).
 const DROP_SHADER := "shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled, unshaded;
+global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
 uniform vec3 drop_color : source_color = vec3(0.9, 0.95, 0.98);
 uniform float light = 1.0;
 varying float fade;
@@ -54,7 +55,7 @@ void vertex() {
 	fade = 1.0 - t;
 }
 void fragment() {
-	ALBEDO = drop_color * light;
+	ALBEDO = (drop_color * light) * day_light.rgb;
 	ALPHA = 0.8 * fade * own;
 }
 "

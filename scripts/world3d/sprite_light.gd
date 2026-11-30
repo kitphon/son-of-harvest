@@ -25,6 +25,7 @@ const GROUP := "sun_sprites"
 
 ## The sun's share on the sprites now (Main3D sets it each game minute; white until then).
 static var now := Color.WHITE
+static var sun_share := Color.WHITE   # the sun's share alone, without DayLight's daylight (apply)
 
 
 ## The rules, data/light.json "sprites" (Game.light_data() in the game; tests pass their own).
@@ -56,7 +57,9 @@ static func unlit(s: SpriteBase3D) -> void:
 
 ## Sets the sun's share `c` on every sprite in GROUP and every CropClusters of `tree`.
 static func apply(tree: SceneTree, c: Color) -> void:
-	now = Color(c.r, c.g, c.b, 1.0)
+	var d := DayLight.color   # the clock's daylight in the scene (DayLight; white on the screen tint)
+	sun_share = Color(c.r, c.g, c.b, 1.0)
+	now = Color(c.r * d.r, c.g * d.g, c.b * d.b, 1.0)
 	for n in tree.get_nodes_in_group(GROUP):
 		if n is SpriteBase3D:
 			_paint(n, now)

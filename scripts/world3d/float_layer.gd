@@ -30,6 +30,7 @@ func _init(m: MapData, water_top: float) -> void:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.vertex_color_use_as_albedo = true
+		DayLight.track(mat)   # the clock's daylight on it (DayLight)
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		mat.alpha_scissor_threshold = 0.5
 		mat.albedo_texture = picture(kind)

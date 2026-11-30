@@ -465,6 +465,7 @@ static func flat_material(color: Color) -> StandardMaterial3D:
 	m.albedo_color = color
 	if color.a < 1.0:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	DayLight.track(m)   # dark at night with the scene (data/light.json "mode" "lit")
 	return m
 
 

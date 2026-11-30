@@ -112,10 +112,20 @@ Light and Farmhouse model hold the technical detail of what is built.
   only on the user's word.
 - **Resolution.** The game draws at 480 x 270 and scales up, so fine detail under about 1/16
   of a unit disappears; make shapes read at that size.
-- **Day / night** is still a multiply tint over the picture (data/light.json), not real lights;
-  house windows glow warm over it at night (`NightLights`, a screen overlay that skips
-  windows behind solid buildings and is kept off figures in front), with warm dithered pools
-  on the ground under lit windows and round the stone lanterns (data/light.json "pools").
+- **Day / night** is in the scene's own light in the 3D view since 2026-11-30 (data/light.json
+  "mode": "lit", `DayLight`): the clock's colour ("sky") lights the scene through the sun and
+  the ambient light, and every unshaded picture takes it too (the sprites and crop clusters
+  through SpriteLight, the hand-written unshaded shaders through the global shader parameter
+  `day_light`, plain unshaded materials through `DayLight.track`); what gives off light (lantern
+  paper, embers) is left out. The screen tint keeps only the weather and a wood's shade. So the
+  real lamps (`NightLamps`) light the walls, posts and trees near them past the night's blue
+  (`lit_energy`, by the dark: `lit_dark`), the walls' painted washes are dropped (`pools.wall.lit_share`
+  0), and by moonlight the night sun is stronger from its side with a weaker fill and casts
+  faint shadows (`sun.moon`: Game.moon_share / moon_shadow / moon_energy). `"mode": "tint"` is
+  the way back (the old multiply over the finished picture). Still drawn over the picture: the
+  lit windows' panes and halos and the warm dithered pools on the ground (`NightLights`; the
+  ground, the water and the grass are left out of the lamps), the festival glows, the figures'
+  warm lift. Rooms, mine floors and the flat view (its CanvasModulate) are as before.
 
 ## Roadmap (in order; tick and add the commit as each lands)
 ### 1. Scenery to the farmhouse's bar

@@ -42,6 +42,8 @@ func _process(_delta: float) -> void:
 		picked = nearest(spots_now(rules), focus(cam), lights.size(), float(rules.get("fade", 1.5)))
 	var through := color_through(Color(str(rules.get("color", "ffa050"))),
 		tint.color if tint != null else Color.WHITE, float(rules.get("boost", 6.0)))
+	if DayLight.lit(Game.light_data()):   # uncapped in the scene's own light: `lit_energy` of it, by the dark
+		through.energy *= lit_energy(rules, DayLight.color)
 	for i in lights.size():
 		var l := lights[i]
 		l.visible = i < picked.size()
@@ -110,6 +112,16 @@ static func nearest(spots: Array, at: Vector3, n: int, fade: float) -> Array[Dic
 			out.append(s)
 	return out
 
+
+
+## The lamps' share with the daylight in the scene (DayLight.lit): `lit_energy`, by how dark the
+## daylight `day` is: none at its luminance `lit_dark` [0] and over, all of it at [1] and under.
+## On the screen tint the lamps' light was capped at the tint, so a lamp at dawn or dusk, on a
+## wall already lit by the day, hardly showed; uncapped it would wash the wall white.
+static func lit_energy(rules: Dictionary, day: Color) -> float:
+	var d: Array = rules.get("lit_dark", [0.85, 0.45])
+	var dark := clampf((float(d[0]) - day.get_luminance()) / maxf(float(d[0]) - float(d[1]), 0.001), 0.0, 1.0)
+	return float(rules.get("lit_energy", 1.0)) * dark
 
 ## The light's own colour and an energy factor so that, multiplied by `tint` afterwards, it lands
 ## as `warm`: warm / tint, scaled to a colour of at most 1 (its largest part 1) and the factor

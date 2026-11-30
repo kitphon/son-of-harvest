@@ -9,6 +9,7 @@ extends MeshInstance3D
 
 const SHADER := """shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
 uniform vec4 foam : source_color = vec4(0.93, 0.97, 1.0, 0.8);
 uniform float speed = 9.0;   // px a second downstream
 void fragment() {
@@ -18,7 +19,7 @@ void fragment() {
 	float dash = step(fract((q.x - TIME * speed) / 6.0), 0.5);
 	float fade = 1.0 - clamp(q.x / 16.0, 0.0, 1.0);
 	float cap = step(length(vec2(q.x + 1.0, q.y * 0.8)), 2.2) * step(0.35, fract(TIME * 1.7 + q.y * 0.31));
-	ALBEDO = foam.rgb;
+	ALBEDO = (foam.rgb) * day_light.rgb;
 	ALPHA = max(wake * dash * fade, cap * 0.9) * foam.a;
 }
 """

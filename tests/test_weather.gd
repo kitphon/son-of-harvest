@@ -325,6 +325,7 @@ func _finish(game_script: GDScript, fx: Dictionary) -> void:
 	_sprite_light(game_script, fx)
 	_greenhouse_glow()   # NightLights reads the Game autoload: after the first frame
 	_lamp_mirrors()
+	_day_light(game_script, fx)   # reads the 3D scripts, which read the Game autoload: after the first frame
 	_hud_icons_refined()
 	print("test_weather: %s (%d failed)" % ["OK" if failures == 0 else "FAILED", failures])
 	quit(1 if failures else 0)
@@ -332,6 +333,74 @@ func _finish(game_script: GDScript, fx: Dictionary) -> void:
 
 ## Day / night (data/light.json): plain daylight 7:00..16:00, a deep blue night that is still
 ## readable, dusk and dawn without jumps, and house windows lit with the dark in their hours.
+## The clock's daylight in the scene (data/light.json "mode" "lit", DayLight; the user,
+## 2026-11-30): outdoors the 3D scene is lit by the sky's colour, the screen tint keeps the
+## weather; the unshaded pictures take it (SpriteLight, the shaders' `day_light`, DayLight.track);
+## the walls' washes give way to the real lamps; the lamps scale with the dark; the moon by night.
+func _day_light(game_script: GDScript, fx: Dictionary) -> void:
+	var light: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/light.json"))
+	var SL: GDScript = load("res://scripts/world3d/sprite_light.gd")
+	var FW: GDScript = load("res://scripts/world3d/farm_world.gd")
+	var NL: GDScript = load("res://scripts/world3d/night_lights.gd")
+	var LA: GDScript = load("res://scripts/world3d/night_lamps.gd")
+	check(DayLight.lit(light), "the daylight is in the scene (mode lit)")
+	check(not DayLight.lit({}) and not DayLight.lit({"mode": "tint"}), "no mode, or tint: the old screen tint")
+	var gm: Node = game_script.new()
+	gm.weather_fx = fx
+	gm.weather_today = "sunny"
+	gm.hour = 21
+	gm.minute = 0
+	var night: Color = game_script.sky_at(1260, light.sky)
+	check(gm.day_light() == night and gm.day_light(true) == Color.WHITE, "21:00 outdoors the sky's night colour; indoors none")
+	gm.hour = 12
+	check(gm.day_light() == Color.WHITE, "noon: plain daylight")
+	check(gm.moon_share() == 0.0 and gm.moon_energy() == Vector2.ONE and gm.moon_shadow() == 0.0, "no moon by day")
+	gm.hour = 21
+	var moon: Dictionary = light.sun.moon
+	check(is_equal_approx(gm.moon_share(), 1.0) and is_equal_approx(gm.moon_shadow(), float(moon.shadow)), "a clear night: the moon's shadows (%.2f)" % gm.moon_shadow())
+	check(gm.moon_energy().is_equal_approx(Vector2(float(moon.sun), float(moon.ambient))) and float(moon.sun) > 1.0 and float(moon.ambient) < 1.0,
+		"by moonlight a stronger light from its side and a weaker fill")
+	check(gm.moon_share(true) == 0.0, "no moon indoors")
+	gm.weather_today = "rain"
+	check(gm.moon_share() == 0.0 and gm.moon_shadow() == 0.0, "no moon in the rain")
+	var t: Color = gm.light_color()
+	var w := Color(str(fx.rain.get("tint", "ffffff")))
+	check(Color(t.r / night.r, t.g / night.g, t.b / night.b).is_equal_approx(w), "the screen keeps only the weather's tint (light / daylight = the rain's)")
+	gm.free()
+	# Tracked unshaded materials: base x daylight, kept up to date, freed ones dropped.
+	var keep := DayLight.color
+	DayLight.set_color(Color.WHITE)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.8, 0.6, 0.4, 0.5)
+	DayLight.track(m)
+	var n0 := DayLight.tracked()
+	DayLight.set_color(Color(0.5, 0.5, 1.0))
+	check(m.albedo_color.is_equal_approx(Color(0.4, 0.3, 0.4, 0.5)), "a tracked material takes the daylight, its alpha kept (%s)" % m.albedo_color)
+	DayLight.set_color(Color.WHITE)
+	check(m.albedo_color.is_equal_approx(Color(0.8, 0.6, 0.4, 0.5)), "and its own colour back by day")
+	m = null
+	DayLight.set_color(Color(0.9, 0.9, 0.9))
+	check(DayLight.tracked() == n0 - 1, "a freed material is dropped")
+	check(FW.flat_material(Color.WHITE).albedo_color.is_equal_approx(Color(0.9, 0.9, 0.9)), "a flat unshaded colour starts in the daylight now")
+	# The sprites: the sun's share times the daylight; the share alone kept for the night lift.
+	DayLight.set_color(Color(0.5, 0.6, 1.0))
+	SL.apply(self, Color(1.0, 0.8, 0.6))
+	check(SL.now.is_equal_approx(Color(0.5, 0.48, 0.6)) and SL.sun_share.is_equal_approx(Color(1.0, 0.8, 0.6)),
+		"sprites: the sun's share x the daylight (%s); the share alone apart" % SL.now)
+	DayLight.set_color(keep)
+	SL.apply(self, Color.WHITE)
+	# The hand-written unshaded shaders (not the multiplying ones, not what gives off light) take it.
+	for f in ["backdrop", "bridge_wake", "kakehi_flow", "mist_layer", "steam_wisps", "vista_mountain", "light_shafts", "icicle_layer"]:
+		var src := FileAccess.get_file_as_string("res://scripts/world3d/%s.gd" % f)
+		check(src.count("global uniform vec4 day_light;") == src.count("ALBEDO = (") and src.count("* day_light.rgb") >= 1, "%s: its unshaded colour times day_light" % f)
+	# The washes give way to the real lamps; the lamps scale with the dark.
+	check(NL.wash_share({}) == 1.0 and NL.wash_share(light) == float(light.pools.wall.lit_share), "the walls' washes: all on the tint, lit_share lit")
+	var lr: Dictionary = light.lamps
+	check(LA.lit_energy(lr, Color.WHITE) == 0.0 and is_equal_approx(LA.lit_energy(lr, night), float(lr.lit_energy)),
+		"lit lamps: none in daylight, lit_energy at night")
+	check(LA.lit_energy(lr, game_script.sky_at(390, light.sky)) < 0.3, "hardly any at dawn's 6:30 (the walls already lit by the day)")
+
+
 func _night_light(game_script: GDScript, fx: Dictionary) -> void:
 	var light: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/light.json"))
 	var gm: Node = game_script.new()

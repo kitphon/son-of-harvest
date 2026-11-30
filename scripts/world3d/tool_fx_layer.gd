@@ -53,6 +53,7 @@ class Burst extends MultiMeshInstance3D:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.vertex_color_use_as_albedo = true
+		DayLight.track(mat)   # the clock's daylight on it (DayLight)
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		mat.billboard_keep_scale = true
@@ -83,7 +84,7 @@ class Burst extends MultiMeshInstance3D:
 		if _mm.instance_count < sp.size():
 			_mm.instance_count = sp.size() + 8
 		_mm.visible_instance_count = sp.size()
-		var sun := SpriteLight.now
+		var sun := SpriteLight.sun_share   # the daylight is on the material (DayLight.track)
 		for i in sp.size():
 			var s: Dictionary = sp[i]
 			var w: float = maxf(1.0, roundf(s.size)) * FarmWorld.PX

@@ -10,6 +10,44 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — Day / night in the scene's own light
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user picked it from docs/ART_DIRECTION.md's limits, item 3): the clock's day / night
+  colour (data/light.json "sky") multiplied the finished 3D picture from Main3D's screen tint, so
+  nothing could be lit past the night's blue: the real lamps barely lifted the white plaster and
+  the walls needed painted washes. Now (data/light.json "mode": "lit") the colour lights the
+  scene: the sun and the ambient light are times it (Main3D), the clear colour too, and every
+  unshaded picture takes it: the sprites and the crop clusters through SpriteLight (`now` = the
+  sun's share x the daylight; `sun_share` kept apart for the night lift's maths), the hand-written
+  unshaded shaders (backdrop, bridge wake, kakehi, mist, steam, far mountains, light shafts, the
+  icicles' drip) through a global shader parameter `day_light` (project.godot [shader_globals]),
+  the plain unshaded materials (FarmWorld.flat_material's timber, breath, petals, floating
+  leaves, tool bits) through `DayLight.track`. What gives off light (lantern paper, embers) is left
+  out, so it glows. The screen tint keeps the weather and a wood's shade (tint / daylight).
+  Lit, the walls' washes are dropped (pools.wall `lit_share` 0: the lamps light the plaster
+  themselves), the lamps are `lit_energy` 0.5 of their light by the dark (`lit_dark` [0.7, 0.4]
+  of the daylight's luminance: none in daylight, so a lamp at dawn does not wash a sunlit wall),
+  and by moonlight (Game.moon_share: night, clear sky, outdoors) the night sun is 1.6x with the
+  fill at 0.6x and casts shadows at 0.5 (`sun.moon`). "mode": "tint" is the way back, the old
+  picture exactly. Rooms, mine floors and the flat view are unchanged.
+- Why these numbers: the lamps at 1.0 lit uncapped plaster near white (the cap used to hide
+  their strength); 0.5 gives a warm falloff across the wall like the washes' brightest. The
+  moon's 1.6 / 0.6 keeps the night's overall level about where it was while the houses get a
+  lit and a shaded side.
+- Checked: test_weather `_day_light` (the mode, the daylight outdoors / indoors / noon, the moon
+  by day, night, rain and indoors, the screen keeping only the weather's tint, tracked materials
+  updated and dropped when freed, flat materials in the daylight, the sprites' share, every
+  unshaded shader multiplying by day_light, the washes' share, the lamps by the dark); test_maps
+  (the farm's sun is the clock's sun x the daylight); the same ten scenes rendered in "tint" and
+  "lit" (noon, dawn, dusk, night on the farm, the temple, the village street, Kajika-yu at night,
+  Lantern Night, the snowy bamboo path, rain) and looked at side by side: noon unchanged; at night
+  the plaster, posts and engawa near lit windows take a warm falloff instead of a flat wash with
+  greenish rims, stone lanterns' fire boxes glow, the dawn sun lights the wall unclipped; all
+  tests, the smoke runs and the windowed run below.
+- Left / next: the ground, water and grass still take the lamps as painted pools (left out of the
+  lamps' cull mask on purpose: the dithered pool edge is the style); the flat view keeps its
+  multiply (no 3D lights there).
+
 ## 2026-11-29 — Eight directions for carrying and eating
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user: the eight-way pictures for the other poses): carrying the baby, the crawler or

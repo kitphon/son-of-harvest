@@ -765,7 +765,14 @@ func _update_tint() -> void:
 	tint.material = _lantern if f != null else _mul
 	tint.color = f.light if f != null else (m.light if m.light != null else Game.light_color() * Game.shade_tint())   # under a wood's canopy, greener and dimmer (MapData.shade)
 	var inside := _inside()
-	env.background_color = Game.sky_background(inside, m.background)
+	# Lit (data/light.json "mode"): the clock's daylight leaves the screen tint for the scene's
+	# own light (DayLight), the tint keeping the weather and the shade.
+	var day := Game.day_light(inside)
+	DayLight.set_color(day)
+	tint.color = Color(tint.color.r / maxf(day.r, 0.001), tint.color.g / maxf(day.g, 0.001), tint.color.b / maxf(day.b, 0.001))
+	env.ambient_light_color = SKY_LIGHT * day
+	env.ambient_light_energy = SKY_ENERGY * Game.moon_energy(inside).y   # a weaker fill by moonlight
+	env.background_color = Game.sky_background(inside, m.background) * day
 	_aim_sun(inside)
 	_show_shadows(inside)
 	_aim_lantern()
@@ -777,8 +784,8 @@ func _update_tint() -> void:
 func _aim_sun(inside: bool) -> void:
 	var s := Game.sun_light(inside)
 	sun.rotation_degrees = Vector3(-float(s.elevation), float(s.yaw), 0)
-	sun.light_color = s.color
-	sun.light_energy = s.energy * (1.0 if inside else Game.shade_sun())
+	sun.light_color = s.color * DayLight.color   # the clock's daylight in the scene (white on the screen tint)
+	sun.light_energy = s.energy * (1.0 if inside else Game.shade_sun()) * Game.moon_energy(inside).x   # the moon's side stronger
 	SpriteShadow.sun_yaw = SpriteShadow.face_yaw(Game.sun_direction(s))
 	# The sprites take a share of the sun's colour (SpriteLight; white for the plain sun).
 	SpriteLight.apply(get_tree(), SpriteLight.sun_tint(s.color, SpriteLight.rules_of(Game.light_data())))
@@ -786,7 +793,7 @@ func _aim_sun(inside: bool) -> void:
 
 ## Sun shadows outdoors only (Game.sun_shadow: by the daylight and the sky).
 func _show_shadows(inside: bool) -> void:
-	var strength := 0.0 if inside else Game.sun_shadow()
+	var strength := 0.0 if inside else maxf(Game.sun_shadow(), Game.moon_shadow())   # the moon's by night, lit (DayLight)
 	sun.shadow_enabled = strength > 0.0
 	sun.shadow_opacity = strength
 	SpriteShadow.sun_strength = strength

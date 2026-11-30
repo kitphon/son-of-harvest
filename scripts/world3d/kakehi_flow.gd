@@ -14,11 +14,12 @@ const FOAM := 0.42               # the foam's size, units
 const STREAM_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
 
 void fragment() {
 	float across = abs(UV.x * 2.0 - 1.0);
 	float streak = 0.5 + 0.5 * sin(UV.y * 46.0 - TIME * 24.0 + floor(UV.x * 3.0) * 2.1);
-	ALBEDO = mix(vec3(0.72, 0.86, 0.84), vec3(1.0), 0.35 + 0.45 * streak);
+	ALBEDO = (mix(vec3(0.72, 0.86, 0.84), vec3(1.0), 0.35 + 0.45 * streak)) * day_light.rgb;
 	ALPHA = (1.0 - smoothstep(0.45, 1.0, across)) * (0.5 + 0.35 * streak);
 }
 """
@@ -26,6 +27,7 @@ void fragment() {
 const FOAM_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -36,7 +38,7 @@ void fragment() {
 	float r = length(p);
 	vec2 cell = floor(UV * 14.0);
 	float flick = hash(cell + floor(TIME * 9.0));
-	ALBEDO = vec3(0.95, 0.98, 0.97);
+	ALBEDO = (vec3(0.95, 0.98, 0.97)) * day_light.rgb;
 	ALPHA = smoothstep(1.0, 0.2, r) * (0.25 + 0.6 * step(0.45 + r * 0.4, flick));
 }
 """

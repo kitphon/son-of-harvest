@@ -1093,7 +1093,7 @@ func _start_view() -> void:
 	_farm_world_ok = _scene.world.surroundings != null and _scene.world.occluders.count() == 4
 	var sun_now: Dictionary = g.sun_light()
 	check(is_equal_approx(_scene.sun.rotation_degrees.x, -sun_now.elevation) and is_equal_approx(_scene.sun.rotation_degrees.y, sun_now.yaw)
-		and _scene.sun.light_color == sun_now.color, "on the farm the sun follows the clock (%s)" % _scene.sun.rotation_degrees)
+		and _scene.sun.light_color.is_equal_approx(sun_now.color * g.day_light()), "on the farm the sun follows the clock, in the daylight of the scene (%s)" % _scene.sun.rotation_degrees)
 	check(_scene.world.windows.size() == 4, "the farmhouse lights three windows and its door (%d)" % _scene.world.windows.size())
 	var season_was: int = g.season
 	var ice_m: ShaderMaterial = _scene.world.surroundings.water.material_override

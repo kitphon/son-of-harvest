@@ -356,6 +356,9 @@ func _plan() -> void:
 	var rules: Dictionary = Game.light_data().get("windows", {})
 	var warm := Color(str(rules.get("color", "ffb25c")))
 	var wall_rules: Dictionary = pool_rules.get("wall", {})
+	# The washes stood in for the lamps on walls the screen tint capped; lit in the scene
+	# (DayLight) the real lamps light them, so the washes keep only `lit_share` of themselves.
+	var wash_k := wash_share(Game.light_data())
 	var tint := Game.light_color()
 	var wm := washes.material as ShaderMaterial
 	wm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
@@ -393,18 +396,18 @@ func _plan() -> void:
 					"pos": win.pos, "normal": win.normal})
 				var wash := wall_wash(win, glow * seen, wall_rules)
 				var wc := Color(str(wall_rules.get("color", "ffa050")))
-				wc.a = wash.strength
-				for piece in (wash.pieces if wash.strength > 0.0 else []):
+				wc.a = wash.strength * wash_k
+				for piece in (wash.pieces if wc.a > 0.0 else []):
 					var wpts := _project(piece.corners, cam)
 					if not wpts.is_empty():
 						_washes.append({"pts": wpts, "uvs": piece.uvs, "color": wc})
 						_lit.append({"rect": _bounds(wpts), "pos": win.pos, "normal": win.normal})
 				var own := finish_wash(win, glow * seen, wall_rules)
-				for piece in (own.pieces if own.strength > 0.0 else []):
+				for piece in (own.pieces if own.strength * wash_k > 0.0 else []):
 					var fpts := _project(piece.corners, cam)
 					if not fpts.is_empty():
 						var fc: Color = own.color
-						fc.a = own.strength
+						fc.a = own.strength * wash_k
 						_finishes.append({"pts": fpts, "uvs": piece.uvs, "color": fc})
 						_lit.append({"rect": _bounds(fpts), "pos": win.pos, "normal": win.normal})
 		for g in w.roof_glows:
@@ -418,7 +421,7 @@ func _plan() -> void:
 		# The stone lanterns' wash on the walls they stand in front of (lamp_washes).
 		for lw in lamp_washes(w.windows, w.lamps, glow, wall_rules, w.occluders):
 			var at: Vector3 = lw.at + lw.normal * 0.05
-			var k: float = lw.strength * (_through(at, lw.own, eye, w.occluders) if lw.normal.dot(eye - at) > 0.0 else 0.0)
+			var k: float = lw.strength * wash_k * (_through(at, lw.own, eye, w.occluders) if lw.normal.dot(eye - at) > 0.0 else 0.0)
 			if k <= 0.0:
 				continue
 			var lc: Color = lw.color
@@ -575,7 +578,7 @@ func _plan_warmth() -> void:
 	for layer: Control in [field, figure_lift]:
 		var fm := layer.material as ShaderMaterial
 		fm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
-		fm.set_shader_parameter("sun", Vector3(SpriteLight.now.r, SpriteLight.now.g, SpriteLight.now.b))
+		fm.set_shader_parameter("sun", Vector3(SpriteLight.sun_share.r, SpriteLight.sun_share.g, SpriteLight.sun_share.b))   # the daylight is in `tint`
 		fm.set_shader_parameter("warm", Vector3(warm.r, warm.g, warm.b))
 		fm.set_shader_parameter("match", float(lr.get("match", 0.024)))
 	(figure_lift.material as ShaderMaterial).set_shader_parameter("bloom", float(lr.get("bloom", 0.0)))
@@ -963,6 +966,14 @@ static func pools_from(windows: Array, lamps: Array, glow: float, rules: Diction
 
 
 ## The warm wash on the wall round lit window `win` when it glows `glow` (0..1), by data/light.json
+## How much of the walls' washes is drawn (data/light.json pools.wall): all of it on the screen
+## tint, `lit_share` of it when the daylight is in the scene (DayLight.lit).
+static func wash_share(light: Dictionary) -> float:
+	if not DayLight.lit(light):
+		return 1.0
+	return clampf(float(light.get("pools", {}).get("wall", {}).get("lit_share", 0.0)), 0.0, 1.0)
+
+
 ## "pools" → "wall": {pieces: [{corners (on the window's wall plane, top left first), uvs (-1..1
 ## from the window's middle, `reach` cells to the edge)}], strength}. The wash runs `reach`
 ## either side of the window, from the ground up to `up` over the window, in up to four pieces

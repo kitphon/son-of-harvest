@@ -17,6 +17,7 @@ const NO_SNOW := 10000.0   # a snow line no peak reaches
 
 const SHADER := """shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
 uniform vec3 ridge : source_color = vec3(0.4, 0.5, 0.6);
 uniform vec3 haze_color : source_color = vec3(0.56, 0.78, 0.91);
 uniform vec3 snow_color : source_color = vec3(0.95, 0.97, 0.98);
@@ -32,7 +33,7 @@ void fragment() {
 	vec3 c = (world.y > snow_line + jag ? snow_color : ridge) * COLOR.rgb;
 	c = mix(c, haze_color, haze);
 	c = mix(c, haze_color, smoothstep(mist_top, mist_bottom, world.y));
-	ALBEDO = c;
+	ALBEDO = (c) * day_light.rgb;
 }
 """
 
