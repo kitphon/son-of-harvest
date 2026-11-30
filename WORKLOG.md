@@ -10,6 +10,53 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — A rim of light on figures lit from behind
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: step 2 of the user's HD-2D look for the characters. A figure with the low sun or a
+  night light on its far side from the eye now takes a thin rim of light on the side toward it.
+  - SpriteLight.rim_at gives the rim's strength, direction and the lamps' share. The sun counts
+    with its shadows' strength (Game.sun_shadow: none at night, under cloud or indoors), how low
+    it stands (`low`) and how far behind the figure it is (SpriteLight.behind). It is dropped
+    when a house or tree's box (Occluders) stands between the sun and the figure
+    (SpriteLight.sun_reaches). The night lights count as the lift does (range, a window's lit
+    side, a building between), times how far behind they are.
+  - NightLights' new FigureRim pass (RIM_SHADER, on the same FieldCopy as the lift) draws it.
+    It runs by day too, while the sun's rim is on. The quad's colour carries the light's screen
+    direction, the lamps' share and the strength.
+  - The pixel-art way, from the picture alone: on the side toward the light (the eight ways by
+    the cosine squared), the texel inside the drawn outline takes `inner` and the outline texel
+    `outline`. The dark outline stays dark and the colour inside it lights up. A hand-drawn
+    picture gets it too.
+  - data/light.json sprites.rim: sun 1.6, low [12, 40], from 0, lamp 1.4, lamp_color ffb868,
+    max 0.9, match 0.06, outline 0.2, inner 1.0, focus 1.0, own 0.5. Why:
+    - The evening sun (17:20, yaw about -77, from the back left) stands mostly beside the
+      figures, only about half behind, so `from` is 0 and `sun` 1.6 for a rim that reads.
+    - First tried on the outline texel, from the normal map's edge: the dark outline turned
+      grey and read as a washed edge. Hence inside it, from the alpha.
+    - The lift's match (0.024) failed on the dark outline and hair: the 3D view's fog lies on
+      them. The rim has its own 0.06, which a debug render showed covering the whole figure.
+- Checked: test_weather `_figure_rim`:
+  - the rules;
+  - `behind` (straight behind all, beside and in front none, `from`);
+  - `sun_rim` by elevation and cloud;
+  - the sun's rim from behind but not in front, and none past a building;
+  - a lantern behind gives a rim in the lamps' colour, one in front none;
+  - the pass's quads (the figure and its held item, the mark left out, the colour carrying the
+    direction, the lamps' share and the strength);
+  - the shader's strings.
+  Before / after frames: --demo --time=17:20 --weather=sunny (farm), --map=town@temple, the
+  clinic at 19:30 and Lantern Night. The left edges of the face, hair and coat take the gold
+  evening sun; by night, the side toward a lit window behind takes a warm rim.
+  All 46 test scripts print OK (0 failed). Smoke runs (title, --demo, --map=town, --mine=3, three
+  Kajika runs) print 0 ERROR lines. The windowed run exits 0.
+- Left / next:
+  - The night lift's own match (0.024) still misses the dark outline and hair under the fog, so
+    they take no warm lift by night. A wider match would light them; not changed here.
+  - The morning sun is in front of the figures (lower left), so the sun's rim is a late
+    afternoon thing.
+  - The flat view is unchanged.
+  - Step 3 next: mist and depth on the figures.
+
 ## 2026-11-30 — Figures lit by the side facing a light (normal maps)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user asked for the HD-2D look on the characters, while keeping the pixel art and

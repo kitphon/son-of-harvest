@@ -220,11 +220,114 @@ void fragment() {
 }
 """
 
+## Pass 0 too, the rim (FigureRim, after FigureLift, the same FieldCopy): a figure lit from behind
+## (SpriteLight.rim_at) takes a thin line of light on the outline's edges that face the light, the
+## pixel-art way: on the side toward the light (any of the eight ways, by the cosine squared) the
+## texel inside the outline takes `inner` of it, the outline texel itself (its neighbour that way
+## open: transparent or off the picture) `outline`, so a drawn dark outline stays dark and the
+## colour inside it lights up; `focus` of it only toward the light (0: all round). The picture alone decides, so a
+## hand-drawn one gets its rim too. The same match as FIELD_SHADER (the figure's own pixels only,
+## a sprite's shade 1) at its own `match` (data/light.json "rim": the 3D view's fog lies on the
+## dark outline and hair more than the lift's 0.024 allows). The vertex colour holds the light's
+## screen direction (r, g), the lamps' share of it (b: `sun_rim` .. `lamp_rim`) and the strength
+## (a). Added: the light's colour, `own` of the way toward the picture's own colour.
+const RIM_SHADER := """
+shader_type canvas_item;
+render_mode blend_add;
+
+uniform sampler2D screen : hint_screen_texture, filter_nearest;
+uniform vec3 tint = vec3(1.0);
+uniform vec3 sun = vec3(1.0);
+uniform float match = 0.024;
+uniform float bloom = 0.0;
+uniform vec3 sun_rim = vec3(1.0);
+uniform vec3 lamp_rim = vec3(1.0);
+uniform float outline = 0.2;
+uniform float inner = 1.0;
+uniform float focus = 0.8;
+uniform float own = 0.3;
+varying vec4 rim;
+
+vec3 to_lin(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
+vec3 to_srgb(vec3 c) {
+	return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
+
+float off(vec3 seen, vec3 texel) {
+	vec3 da = seen - to_srgb(to_lin(texel) * sun) * tint;
+	vec3 db = seen - texel * sun * tint;
+	vec3 a = max(-da, da - bloom);
+	vec3 b = max(-db, db - bloom);
+	return min(max(a.r, max(a.g, a.b)), max(b.r, max(b.g, b.b)));
+}
+
+void vertex() {
+	rim = COLOR;
+}
+
+void fragment() {
+	if (texture(TEXTURE, UV).a < 0.5) {
+		discard;
+	}
+	vec3 seen = textureLod(screen, SCREEN_UV, 0.0).rgb;
+	vec2 h = 0.5 / vec2(textureSize(TEXTURE, 0));
+	vec2 tries[5] = vec2[5](vec2(0.0), vec2(h.x, 0.0), vec2(-h.x, 0.0), vec2(0.0, h.y), vec2(0.0, -h.y));
+	vec4 hit = vec4(0.0);
+	vec2 at = UV;
+	for (int i = 0; i < 5; i++) {
+		vec4 t = texture(TEXTURE, UV + tries[i]);
+		if (t.a >= 0.5 && off(seen, t.rgb) < match) {
+			hit = t;
+			at = UV + tries[i];
+			break;
+		}
+	}
+	if (hit.a < 0.5) {
+		discard;
+	}
+	// The outline toward the light, each of the eight ways (by the cosine squared to the light's
+	// screen direction `l`, so an edge square to it takes all and one at 45 degrees half): the
+	// outline texel (the next one that way open: transparent or off the picture) takes `outline`,
+	// the texel inside it (the next one that way the figure's, the one after open) `inner`, so a
+	// drawn dark outline stays dark and the colour inside it lights up; `focus` of the way from
+	// any open way. A picture drawn mirrored (u right to left) steps the other way across.
+	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
+	float mirror = dFdx(UV.x) < 0.0 ? -1.0 : 1.0;
+	vec2 l = vec2(rim.r, rim.g) * 2.0 - 1.0;
+	bool aimed = length(l) > 0.05;
+	vec2 ld = aimed ? normalize(l) : vec2(0.0);
+	float toward = 0.0;
+	float any = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * 0.785398;
+		vec2 d = vec2(cos(a), sin(a));   // screen: x right, y up
+		vec2 step1 = vec2(d.x * mirror, -d.y) * px;
+		vec2 uv1 = at + step1;
+		vec2 uv2 = at + step1 * 2.0;
+		bool in1 = uv1.x >= 0.0 && uv1.y >= 0.0 && uv1.x <= 1.0 && uv1.y <= 1.0;
+		bool in2 = uv2.x >= 0.0 && uv2.y >= 0.0 && uv2.x <= 1.0 && uv2.y <= 1.0;
+		float open1 = in1 ? 1.0 - step(0.5, texture(TEXTURE, uv1).a) : 1.0;
+		float open2 = in2 ? 1.0 - step(0.5, texture(TEXTURE, uv2).a) : 1.0;
+		float k = open1 > 0.5 ? outline : open2 * inner;
+		any = max(any, k);
+		float face = aimed ? max(dot(normalize(d), ld), 0.0) : 1.0;
+		toward = max(toward, k * face * face);
+	}
+	float w = mix(any, toward, focus) * rim.a;
+	vec3 c = mix(sun_rim, lamp_rim, rim.b);
+	COLOR = vec4(c * mix(vec3(1.0), hit.rgb, own) * w, 1.0);
+}
+"""
+
 static var _dot: Texture2D
 
 var field_copy: BackBufferCopy   # pass 0's copy of the tinted picture (shown only while the field is lit)
 var field: Control     # pass 0: the field's lift, kept to its own pixels
 var figure_lift: Control   # pass 0 too: the figures' lift, kept to their own pixels (same copy)
+var figure_rim: Control    # pass 0 too: the rim of a figure lit from behind (same copy)
 var pools: Control     # pass 1: the ground pools
 var washes: Control    # pass 2: warm light on the pale walls round lit windows
 var finishes: Control  # pass 2 too: on the earthen and charred board walls
@@ -246,6 +349,7 @@ var _mirrors: Array[Dictionary] = []   # {at: Vector2, px, color, seed}: the lam
 var _lit: Array[Dictionary] = []       # {rect: Rect2, pos, normal} everything glowing on screen
 var _shields: Array[Dictionary] = []   # {pts, uvs, tex} figure quads drawn back
 var _warm: Array[Dictionary] = []      # {pts, uvs, tex, color (1, 1, 1, lift)} the figures' lift (FigureLift)
+var _rims: Array[Dictionary] = []      # {pts, uvs, tex, color (dir x, dir y, lamp share, rim)} (FigureRim)
 var _shielded := {}                     # the figures already in _shields this frame
 var _field_quads: Array[Dictionary] = []   # {pts, uvs, tex, color (shade, shade, shade, lift)} pass 0
 ## The field's lifts (SpriteLight.field_lifts), worked out once a game minute or when the field
@@ -273,6 +377,11 @@ func _ready() -> void:
 	figure_lift.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	figure_lift.visible = false
 	figure_lift.draw.connect(_draw_figure_lift)
+	figure_rim = _layer("FigureRim")   # the same FieldCopy too: the rim of a figure lit from behind
+	figure_rim.material = _shader_material(RIM_SHADER)
+	figure_rim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	figure_rim.visible = false
+	figure_rim.draw.connect(_draw_figure_rim)
 	pool_copy = BackBufferCopy.new()   # the picture before the pools, for pool_shields
 	pool_copy.name = "PoolCopy"
 	pool_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
@@ -347,11 +456,13 @@ func _process(_delta: float) -> void:
 	_plan()
 	_plan_warmth()
 	# The lift's copy costs a full-screen copy a frame: only while a figure or the field is lit.
-	field_copy.visible = not (_field_quads.is_empty() and _warm.is_empty())
+	field_copy.visible = not (_field_quads.is_empty() and _warm.is_empty() and _rims.is_empty())
 	field.visible = not _field_quads.is_empty()
 	figure_lift.visible = not _warm.is_empty()
+	figure_rim.visible = not _rims.is_empty()
 	field.queue_redraw()
 	figure_lift.queue_redraw()
+	figure_rim.queue_redraw()
 	pools.queue_redraw()
 	pool_shields.queue_redraw()
 	washes.queue_redraw()
@@ -574,38 +685,63 @@ static func _quads(s: Sprite3D, cam: Camera3D, lit_only := false) -> Array[Dicti
 func _plan_warmth() -> void:
 	_warm.clear()
 	_field_quads.clear()
+	_rims.clear()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
 	var glow := Game.window_light()
 	var dark := FestivalGlow.darkness(Game.light_color())
-	if glow <= 0.0 and dark <= 0.05:
+	var rules := SpriteLight.rules_of(Game.light_data())
+	var sun := _sun_rim(rules)
+	var night := glow > 0.0 or dark > 0.05
+	if not night:
 		_field.clear()
 		_field_dirty = true
-		return
+		if sun.is_empty():
+			return
 	var worlds: Array[FarmWorld] = []
 	for w in get_tree().get_nodes_in_group(GROUP):
 		if w is FarmWorld and w.is_inside_tree() and w.is_visible_in_tree():
 			worlds.append(w)
 	var fests: Array = []
-	for n in get_tree().get_nodes_in_group(FestivalProps.GROUP):
-		if n.is_inside_tree() and n.is_visible_in_tree() and n.shown():
-			fests.append(n)
-	var rules := SpriteLight.rules_of(Game.light_data())
-	var spots := SpriteLight.spots_of(worlds, fests, glow, dark, rules)
+	if night:
+		for n in get_tree().get_nodes_in_group(FestivalProps.GROUP):
+			if n.is_inside_tree() and n.is_visible_in_tree() and n.shown():
+				fests.append(n)
+	var spots := SpriteLight.spots_of(worlds, fests, glow, dark, rules) if night else ([] as Array[Dictionary])
+	var occ: Occluders = worlds[0].occluders if worlds.size() == 1 else null
+	var figs: Array = []
+	for s in get_tree().get_nodes_in_group(FIGURES):
+		if s is Sprite3D and s.is_visible_in_tree() and s.texture != null:
+			figs.append(s)
+	var tint := Game.light_color()
+	var lr: Dictionary = rules.get("lift", {})
+	var warm := Color(str(lr.get("color", "ffa050")))
+	_rims = rim_quads(figure_rims(figs, spots, sun, rules, occ, cam.global_basis.z), cam)
+	if not _rims.is_empty():
+		var rr: Dictionary = rules.get("rim", {})
+		var rm := figure_rim.material as ShaderMaterial
+		var sc: Color = sun.get("color", Color.WHITE)
+		var lc := Color(str(rr.get("lamp_color", lr.get("color", "ffa050"))))
+		rm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+		rm.set_shader_parameter("sun", Vector3(SpriteLight.sun_share.r, SpriteLight.sun_share.g, SpriteLight.sun_share.b))
+		rm.set_shader_parameter("match", float(rr.get("match", 0.06)))
+		rm.set_shader_parameter("bloom", float(lr.get("bloom", 0.0)))
+		rm.set_shader_parameter("sun_rim", Vector3(sc.r, sc.g, sc.b))
+		rm.set_shader_parameter("lamp_rim", Vector3(lc.r, lc.g, lc.b))
+		rm.set_shader_parameter("outline", float(rr.get("outline", 0.2)))
+		rm.set_shader_parameter("inner", float(rr.get("inner", 1.0)))
+		rm.set_shader_parameter("focus", float(rr.get("focus", 0.8)))
+		rm.set_shader_parameter("own", float(rr.get("own", 0.3)))
 	if spots.is_empty():
 		_field.clear()
 		return
-	var lr: Dictionary = rules.get("lift", {})
-	var warm := Color(str(lr.get("color", "ffa050")))
-	var occ: Occluders = worlds[0].occluders if worlds.size() == 1 else null
 	var eye := cam.global_position
 	var behind := func(at: Vector3) -> bool:
 		for w in worlds:
 			if hidden(at, eye, w.occluders):
 				return true
 		return false
-	var tint := Game.light_color()
 	for layer: Control in [field, figure_lift]:
 		var fm := layer.material as ShaderMaterial
 		fm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
@@ -635,10 +771,6 @@ func _plan_warmth() -> void:
 		elif not behind.call(e.mid):
 			shown.append(e)
 	_field_quads = field_quads(shown, cam)
-	var figs: Array = []
-	for s in get_tree().get_nodes_in_group(FIGURES):
-		if s is Sprite3D and s.is_visible_in_tree() and s.texture != null:
-			figs.append(s)
 	var lifted := figure_lifts(figs, spots, rules, occ, cam.global_basis.z)
 	_warm = field_quads(lifted, cam)
 	for e in lifted:
@@ -665,6 +797,52 @@ static func figure_lifts(figs: Array, spots: Array, rules: Dictionary, occ: Occl
 		var l := SpriteLight.light_at(mid, spots, rules, occ, toward_eye)   # backlit: a rim only
 		if float(l.k) > 0.01:
 			out.append({"sprite": s, "at": s.global_position, "mid": mid, "k": float(l.k), "dir": l.dir})
+	return out
+
+
+## The sun's part of the rim now (SpriteLight.rim_at's `sun`): {to (toward the sun), k
+## (SpriteLight.sun_rim), color (the sun's)}, or empty indoors, down the mine, at night, under
+## cloud or with the sun high.
+func _sun_rim(rules: Dictionary) -> Dictionary:
+	var m: MapData = Game.maps.current() if Game.maps != null else null
+	if m == null or m.indoor or Game.maps.mine_floor != null or m.light != null:
+		return {}
+	var s := Game.sun_light()
+	var k := SpriteLight.sun_rim(float(s.elevation), Game.sun_shadow(), rules.get("rim", {}))
+	if k <= 0.0:
+		return {}
+	return {"to": -Game.sun_direction(s), "k": k, "color": s.color}
+
+
+## The rims of the figures of `figs` lit from behind (SpriteLight.rim_at at the middle of each
+## figure's picture, as figure_lifts): {sprite, at, mid, k, dir, lamp} for each over 0.01.
+static func figure_rims(figs: Array, spots: Array, sun: Dictionary, rules: Dictionary, occ: Occluders = null, toward_eye := Vector3.ZERO) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if spots.is_empty() and sun.is_empty():
+		return out
+	for s in figs:
+		if not (s is Sprite3D) or s.texture == null or not s.is_visible_in_tree():
+			continue
+		var mid := SpriteLight.middle(s)
+		var r := SpriteLight.rim_at(mid, spots, sun, rules, occ, toward_eye)
+		if float(r.k) > 0.01:
+			out.append({"sprite": s, "at": s.global_position, "mid": mid, "k": float(r.k), "dir": r.dir, "lamp": float(r.lamp)})
+	return out
+
+
+## FigureRim's quads for the rims `rims` (figure_rims) seen by `cam`: the figure and the lit
+## sprites it holds, coloured (the light's screen direction x and y as 0..1, the lamps' share,
+## the rim's strength) for RIM_SHADER.
+static func rim_quads(rims: Array, cam: Camera3D) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e in rims:
+		var s = e.sprite
+		if not is_instance_valid(s) or not s.is_visible_in_tree():
+			continue
+		var sd := screen_dir(e.dir, cam.global_basis)
+		for q in _quads(s, cam, true):
+			q.color = Color(sd.x * 0.5 + 0.5, sd.y * 0.5 + 0.5, float(e.lamp), float(e.k))
+			out.append(q)
 	return out
 
 
@@ -788,6 +966,11 @@ func _draw_field() -> void:
 func _draw_figure_lift() -> void:
 	for q in _warm:
 		figure_lift.draw_colored_polygon(q.pts, q.color, q.uvs, SpriteNormals.canvas(q.tex))
+
+
+func _draw_figure_rim() -> void:
+	for q in _rims:
+		figure_rim.draw_colored_polygon(q.pts, q.color, q.uvs, q.tex)
 
 
 func _draw_pools() -> void:

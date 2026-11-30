@@ -1193,6 +1193,7 @@ func _figure_pass(SL: GDScript, NL: GDScript, FW: GDScript, spots: Array, rules:
 		and quads.all(func(q): return q.color.is_equal_approx(want) and q.tex != note.texture),
 		"figure pass: one quad for the figure and its held item carrying (1, the light's screen direction, lift), the mark over it left out (%d)" % quads.size())
 	_figure_normals(SL, NL, cam, stand, rules)
+	_figure_rim(SL, NL, cam, fig, held, note, rules, occ)
 	var plain_uv: Vector2 = quads[0].uvs[0]
 	fig.flip_h = true
 	var flipped: Array = NL.field_quads(mine, cam)
@@ -1268,6 +1269,65 @@ func _figure_pass(SL: GDScript, NL: GDScript, FW: GDScript, spots: Array, rules:
 	for n in [fig, cow, far]:
 		n.free()
 	cam.free()
+
+
+## The rim of a figure lit from behind (data/light.json "sprites" -> "rim"; SpriteLight.rim_at,
+## NightLights.figure_rims / rim_quads, RIM_SHADER): a low sun or a lantern on the far side of the
+## figure from the eye outlines it, the sun only low, under open sky and not past a building.
+func _figure_rim(SL: GDScript, NL: GDScript, cam: Camera3D, fig: Sprite3D, held: Sprite3D, note: Sprite3D, rules: Dictionary, occ) -> void:
+	var rr: Dictionary = rules.get("rim", {})
+	var low: Array = rr.get("low", [])
+	check(float(rr.get("sun", 0.0)) > 0.0 and float(rr.get("lamp", 0.0)) > 0.0 and low.size() == 2 and float(low[0]) < float(low[1])
+		and float(rr.get("match", 0.0)) > float(rules.lift.match) and float(rr.get("outline", 1.0)) < float(rr.get("inner", 0.0)),
+		"figure rim: the rules in data/light.json, the drawn outline kept darker than the colour inside it (%s)" % [rr])
+	var eye := Vector3(0, 0, 1)
+	var r0 := {"from": 0.0}
+	check(is_equal_approx(SL.behind(Vector3(0, 0.4, -1), eye, r0), 1.0) and SL.behind(Vector3(1, 0, 0), eye, r0) < 0.01
+		and SL.behind(Vector3(0, 0, 1), eye, r0) == 0.0 and SL.behind(Vector3(0, 0, -1), Vector3.ZERO, r0) == 0.0
+		and is_equal_approx(SL.behind(Vector3(0, 0, -1), eye, {"from": 0.5}), 1.0) and SL.behind(Vector3(-1, 0, -1), eye, {"from": 0.8}) == 0.0,
+		"figure rim: straight behind all, beside and in front none, `from` the least that counts")
+	var r1 := {"sun": 1.0, "low": [10.0, 40.0]}
+	check(is_equal_approx(SL.sun_rim(5.0, 1.0, r1), 1.0) and is_equal_approx(SL.sun_rim(25.0, 1.0, r1), 0.5) and SL.sun_rim(60.0, 1.0, r1) == 0.0
+		and SL.sun_rim(5.0, 0.0, r1) == 0.0, "figure rim: the sun's share by how low it stands, none under cloud or at night")
+	# The sun behind the figure, from the left: the rim from the sun's way; in front none; a
+	# building between (the wall at x -0.5) keeps it off.
+	var to := Vector3(-0.8, 0.3, -0.5).normalized()
+	var sun := {"to": to, "k": 0.6}
+	var back: Dictionary = SL.rim_at(Vector3(1, 0.6, 0), [], sun, rules, null, eye)
+	var front: Dictionary = SL.rim_at(Vector3(1, 0.6, 0), [], {"to": -to, "k": 0.6}, rules, null, eye)
+	check(float(back.k) > 0.0 and (back.dir as Vector3).is_equal_approx(to) and back.lamp == 0.0 and front.k == 0.0,
+		"figure rim: the low sun behind outlines the figure from its way, in front none (%.2f)" % back.k)
+	var west := {"to": Vector3(-1, 0.3, -1).normalized(), "k": 0.6}
+	check(SL.rim_at(Vector3(1, 0.6, 1), [], west, rules, occ, eye).k == 0.0 and SL.rim_at(Vector3(-1, 0.6, 1.5), [], west, rules, occ, eye).k > 0.0
+		and SL.sun_reaches(Vector3(-1, 0.6, 0), Vector3(1, 0.3, 0), occ) == 0.0,
+		"figure rim: a building between the sun and the figure keeps it off")
+	# A lantern behind the figure gives a rim, one in front none, with the lamps' colour.
+	var lamp_behind: Array = SL.spots_of([{"windows": [], "lamps": [{"pos": Vector3(0, 0.6, -1)}]}], [], 1.0, 0.0, rules)
+	var lamp_front: Array = SL.spots_of([{"windows": [], "lamps": [{"pos": Vector3(0, 0.6, 1)}]}], [], 1.0, 0.0, rules)
+	var lb: Dictionary = SL.rim_at(Vector3(0, 0.6, 0), lamp_behind, {}, rules, null, eye)
+	check(float(lb.k) > 0.0 and lb.k <= float(rr.max) + 0.0001 and is_equal_approx(lb.lamp, 1.0) and (lb.dir as Vector3).is_equal_approx(Vector3(0, 0, -1))
+		and SL.rim_at(Vector3(0, 0.6, 0), lamp_front, {}, rules, null, eye).k == 0.0,
+		"figure rim: a lantern behind outlines the figure, one in front none (%.2f)" % lb.k)
+	# The pass: the figure and what it holds, the mark over it left out, the colour carrying the
+	# light's screen direction, the lamps' share and the strength; nothing with no light.
+	var saved := fig.position
+	fig.position = Vector3(1, 0, 0)
+	var toward := (cam.global_position - fig.global_position)
+	var cam_sun := {"to": (-Vector3(toward.x, -2.0, toward.z)).normalized(), "k": 0.6}
+	var rims: Array = NL.figure_rims([fig], [], cam_sun, rules, null, cam.global_basis.z)
+	var quads: Array = NL.rim_quads(rims, cam)
+	var ok: bool = rims.size() == 1 and quads.size() == 2 and quads[0].tex == fig.texture and quads[1].tex == held.texture
+	if ok:
+		var sd: Vector2 = NL.screen_dir(rims[0].dir, cam.global_basis)
+		var want := Color(sd.x * 0.5 + 0.5, sd.y * 0.5 + 0.5, 0.0, rims[0].k)
+		ok = quads.all(func(q): return q.color.is_equal_approx(want) and q.tex != note.texture) and sd.y > 0.0
+	check(ok and NL.figure_rims([fig], [], {}, rules).is_empty(),
+		"figure rim: the figure and its held item lit from behind, the light's way up the screen (%d quads)" % quads.size())
+	fig.position = saved
+	var code: String = NL.RIM_SHADER
+	check(code.contains("blend_add") and code.contains("uniform float inner") and code.contains("uniform float outline") and code.contains("uniform float focus")
+		and code.contains("dFdx(UV.x) < 0.0") and code.contains("off(seen, t.rgb) < match"),
+		"figure rim: the shader's outline toward the light, mirrored pictures, the figure's own pixels")
 
 
 ## The field's lift in its own pass (NightLights pass 0): the lift and its falloff and cap reach

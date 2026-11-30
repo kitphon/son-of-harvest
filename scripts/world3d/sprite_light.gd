@@ -20,6 +20,8 @@ extends RefCounted
 ## No sun-and-shadow on the sprites: the only cheap scene query is Occluders' boxes, which hold
 ## the houses but not the trees, the fences or a hip roof's real outline, so a sprite would
 ## darken where the ground shows no shadow (WORKLOG 2026-11-07 "Sprites take the world's light").
+## The one touch of the sun's direction on them: a rim of light when the low sun stands behind a
+## figure (`rim_at`, NightLights' FigureRim), only a thin line, dropped past a house or tree's box.
 
 const GROUP := "sun_sprites"
 
@@ -142,6 +144,89 @@ static func facing(at: Vector3, light: Vector3, eye: Vector3, back: float) -> fl
 	if eye == Vector3.ZERO or to.length() < 0.05:
 		return 1.0
 	return lerpf(back, 1.0, (to.normalized().dot(eye) + 1.0) * 0.5)
+
+
+## How far behind a picture at the eye's side a light shining from direction `to` (toward the
+## light, any length; only its ground part counts) stands, 0 (beside it or on the eye's side) .. 1
+## (straight behind), by `rr` ("sprites" → "rim"): nothing up to `from`, all of it at 1. `eye`
+## (flat, unit; zero: no telling, 0) points toward the eye.
+static func behind(to: Vector3, eye: Vector3, rr: Dictionary) -> float:
+	var flat := Vector3(to.x, 0.0, to.z)
+	if eye == Vector3.ZERO or flat.length() < 0.05:
+		return 0.0
+	var from := clampf(float(rr.get("from", 0.2)), 0.0, 0.95)
+	return clampf((-flat.normalized().dot(eye) - from) / (1.0 - from), 0.0, 1.0)
+
+
+## The sun's share of the rim (before its shade): `sun` of rr times how strong its shadows are
+## (`shadow`, Game.sun_shadow: none at night, under cloud or indoors) times how low it stands:
+## all of it at `low`[0] degrees above the ground or lower, none from `low`[1] up (a high sun
+## behind a figure lights its top, not its outline).
+static func sun_rim(elevation: float, shadow: float, rr: Dictionary) -> float:
+	var low: Array = rr.get("low", [12.0, 40.0])
+	var lo := float(low[0])
+	var hi := maxf(float(low[1]), lo + 0.01)
+	return float(rr.get("sun", 0.0)) * clampf(shadow, 0.0, 1.0) * clampf((hi - elevation) / (hi - lo), 0.0, 1.0)
+
+
+## Whether the sun from direction `to` (toward it, unit) reaches a figure whose middle is at `at`
+## past `occ`'s things (houses, the coop and barn, trees, the torii; their boxes, whatever their
+## fade: a tree faded for the eye still shades): 0 under one or behind one, else 1.
+static func sun_reaches(at: Vector3, to: Vector3, occ: Occluders) -> float:
+	if occ == null:
+		return 1.0
+	var far := at + to.normalized() * 40.0
+	for i in occ.count():
+		var box := occ.box_of(i)
+		if box.has_point(at) or box.intersects_segment(at, far) != null:
+			return 0.0
+	return 1.0
+
+
+## The rim of light round a figure lit from behind (the HD-2D look: a low sun or a lantern behind
+## a figure outlines it in light; data/light.json "sprites" → "rim"): `k` how strong, `dir` where
+## from (world; the screen direction picks which edges take it) and `lamp` the lamps' share of it
+## (0 the sun's colour .. 1 the lamps'). `sun` is {to (toward the sun, unit), k (sun_rim)} or
+## empty; `spots` the night's lights (spots_of), each within `range` cells giving its energy times
+## (1 - distance / range)² times how far behind the figure it stands (`behind`), a window only to
+## its lit side, a building between dropping it (as light_at), times `lamp`.
+static func rim_at(at: Vector3, spots: Array, sun: Dictionary, rules: Dictionary, occ: Occluders = null, toward_eye := Vector3.ZERO) -> Dictionary:
+	var rr: Dictionary = rules.get("rim", {})
+	var lr: Dictionary = rules.get("lift", {})
+	var eye := Vector3(toward_eye.x, 0.0, toward_eye.z).normalized()
+	var ks := 0.0
+	var dir := Vector3.ZERO
+	if not sun.is_empty() and float(sun.k) > 0.0:
+		var to: Vector3 = (sun.to as Vector3).normalized()
+		ks = float(sun.k) * behind(to, eye, rr)
+		if ks > 0.0:
+			ks *= sun_reaches(at, to, occ)
+		dir += to * ks
+	var kl := 0.0
+	var reach := maxf(float(lr.get("range", 2.4)), 0.01)
+	var lamp := float(rr.get("lamp", 0.0))
+	if lamp > 0.0:
+		for s in spots:
+			var d := at.distance_to(s.pos)
+			if d >= reach:
+				continue
+			var n: Vector3 = s.normal
+			if n != Vector3.ZERO and (at - s.own).dot(n) <= 0.0:
+				continue
+			var to: Vector3 = s.pos - at
+			var b := behind(to, eye, rr)
+			if b <= 0.0:
+				continue
+			var seen := 1.0 if occ == null else NightLights.light_reaches(at, s.own, occ)
+			var f := 1.0 - d / reach
+			var e := float(s.energy) * f * f * seen * b * lamp
+			kl += e
+			if to.length() > 0.01:
+				dir += to.normalized() * e
+	var k := ks + kl
+	if k > 0.0:
+		dir /= k
+	return {"k": minf(k, float(rr.get("max", 0.8))), "dir": dir, "lamp": kl / k if k > 0.0 else 0.0}
 
 
 ## Whether `s` is a figure (NightLights.FIGURES: the farmer, villagers, animals) or part of one
