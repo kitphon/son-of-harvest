@@ -37,6 +37,8 @@ var weather: WeatherFX
 var world: FarmWorld
 var env: Environment
 var sun: DirectionalLight3D
+var depth := CameraAttributesPractical.new()   # the follow camera's depth of field (DepthBlur)
+var _depth_rules := DepthBlur.rules()
 var lamps: NightLamps
 var flash: ColorRect
 var fade: MapFade
@@ -135,6 +137,7 @@ func _ready() -> void:
 	cam = Camera3D.new()
 	cam.fov = lens.fov
 	cam.far = 200.0
+	cam.attributes = depth   # the HD-2D depth (DepthBlur, data/camera.json "depth"), set each frame in _follow
 	add_child(cam)
 	cam.make_current()
 
@@ -587,6 +590,7 @@ func _follow() -> void:
 	cam.position = target + (_cam.back as Vector3) * float(_cam.dist)
 	cam.fov = float(_cam.fov)
 	cam.look_at(target, Vector3.UP)
+	DepthBlur.apply(depth, DepthBlur.of(_depth_rules, DepthBlur.depth_of(cam, sprite.global_position + Vector3.UP * 0.6), _inside(), view_w))
 	weather.follow(target)
 
 

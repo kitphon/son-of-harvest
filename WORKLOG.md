@@ -10,6 +10,46 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — Depth of field round the farmer (HD-2D step 3)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: step 3 of the user's HD-2D look for the characters, "mist and depth".
+  - Mist: checked first, already there. On Forward+ the volumetric fog of the mist and the
+    hot spring's steam (MistLayer's FogVolumes) falls on the unshaded figure sprites too. Step 2
+    met it on the dark outline (it shifted their colours past the lift's match).
+  - Depth: added the depth of field HD-2D is known for (scripts/world3d/depth_blur.gd,
+    DepthBlur; Godot's CameraAttributesPractical on the follow camera). Main3D measures the
+    farmer's own depth each frame (DepthBlur.depth_of) and lays the blur round it, so a
+    viewpoint's or a bath's camera keeps the farmer sharp too. The land further back softens,
+    and a little of the nearest strip. None in rooms and on mine floors.
+  - data/camera.json depth: far 3, far_fade 10, near 4, near_fade 4, amount 0.14,
+    view_amount 0.006. Why:
+    - In the play view the top of the screen stands only about 9 units deeper than the farmer.
+      At 0.07 the change was barely measurable (the top band's sharpness 39.0 -> 35.8), so 0.14
+      with the blur starting 3 units behind him.
+    - At a viewpoint the mountains stand far past the fade. 0.08 smeared them and 0.02 still
+      did, so view_amount 0.006, eased in with the view's tilt (view_w).
+    - The near blur starts 4 units in front, so only the bottom corner's tall crops soften.
+- Checked: test_vista `_depth_blur`:
+  - the rules;
+  - the distances round the farmer's depth;
+  - a viewpoint's amount eased in;
+  - no near blur without `near`, and never behind the eye;
+  - none without rules, indoors, turned off or with no depth;
+  - laid on the attributes, and off again indoors;
+  - a point's depth.
+  Before / after frames (sharpness of five bands, top to bottom, mean Laplacian):
+  - the farm at 11:00: 39.0 / 54.7 / 48.2 / 40.2 / 64.4 -> 35.3 / 54.0 / 48.2 / 40.4 / 64.4
+    (the far pines and fence soft, the field and farmer as before);
+  - the bridge viewpoint: 35.1 / 71.3 / 51.9 / 38.6 / 54.7 -> 34.3 / 47.6 / 40.0 / 29.8 / 50.5;
+  - Kajika-yu sat in the pool: the wood and hut soft, the bather sharp;
+  - the farmhouse room: unchanged.
+  All 46 test scripts print OK (0 failed). Smoke runs (title, --demo, --map=town, --mine=3, three
+  Kajika runs) print 0 ERROR lines. The windowed run exits 0.
+- Left / next:
+  - No settings switch yet; data/camera.json depth `on` turns it off.
+  - The flat view is unchanged.
+  - Figures blurred far back take no night lift or rim: their pixels no longer match.
+
 ## 2026-11-30 — A rim of light on figures lit from behind
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: step 2 of the user's HD-2D look for the characters. A figure with the low sun or a

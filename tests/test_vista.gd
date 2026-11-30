@@ -28,6 +28,7 @@ func _run() -> void:
 	_far_water()
 	_views()
 	_blend()
+	_depth_blur()
 	await _worlds()
 	print("test_vista: %s (%d failed)" % ["OK" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
@@ -333,6 +334,39 @@ func _more_views() -> void:
 	for id in ["start", "shige", "kaede", "kiku", "shino", "shrine", "barn"]:
 		check(VistaRules.view_at("minamino", sp_cell(mina, id)).is_empty(), "Minamino's %s spawn is no viewpoint" % id)
 	check(VistaRules.view_at("sakurazaka", Vector2i(15, 10)).is_empty(), "Sakurazaka's roofed bridge is no viewpoint")
+
+
+## The HD-2D depth (DepthBlur, data/camera.json "depth"): the depth of field round the farmer's
+## own depth, a lower amount at a viewpoint, none indoors, laid on the camera's attributes.
+func _depth_blur() -> void:
+	var DB: GDScript = load("res://scripts/world3d/depth_blur.gd")
+	var r: Dictionary = DB.rules()
+	check(bool(r.get("on", false)) and float(r.get("amount", 0.0)) > 0.0 and float(r.get("view_amount", 1.0)) < float(r.amount)
+		and r.has("far") and r.has("near"), "depth: the rules in data/camera.json (%s)" % [r])
+	var d: Dictionary = DB.of({"far": 3.0, "far_fade": 10.0, "near": 4.0, "near_fade": 4.0, "amount": 0.14, "view_amount": 0.006}, 12.0)
+	check(d.far_on and is_equal_approx(d.far, 15.0) and is_equal_approx(d.far_fade, 10.0) and d.near_on and is_equal_approx(d.near, 8.0)
+		and is_equal_approx(d.near_fade, 4.0) and is_equal_approx(d.amount, 0.14), "depth: sharp round the farmer, the blur from his depth on (%s)" % [d])
+	var v: Dictionary = DB.of({"far": 3.0, "amount": 0.14, "view_amount": 0.006}, 12.0, false, 1.0)
+	var half: Dictionary = DB.of({"far": 3.0, "amount": 0.14, "view_amount": 0.006}, 12.0, false, 0.5)
+	check(is_equal_approx(v.amount, 0.006) and is_equal_approx(half.amount, 0.073) and not v.near_on,
+		"depth: a viewpoint's lower amount eased in with the view, no near blur without `near`")
+	var shallow: Dictionary = DB.of({"near": 4.0, "near_fade": 9.0, "amount": 0.1}, 5.0)
+	check(shallow.near_on and shallow.near_fade <= shallow.near and DB.of({"near": 6.0, "amount": 0.1}, 5.0).near_on == false,
+		"depth: the near blur never reaches behind the eye")
+	var none := [DB.of({}, 12.0), DB.of(r, 12.0, true), DB.of({"on": false, "far": 3.0, "amount": 0.1}, 12.0), DB.of(r, 0.0)]
+	check(none.all(func(x): return not x.far_on and not x.near_on), "depth: none without rules, indoors, turned off or with no depth")
+	var attr := CameraAttributesPractical.new()
+	DB.apply(attr, d)
+	check(attr.dof_blur_far_enabled and attr.dof_blur_near_enabled and is_equal_approx(attr.dof_blur_far_distance, 15.0)
+		and is_equal_approx(attr.dof_blur_near_distance, 8.0) and is_equal_approx(attr.dof_blur_amount, 0.14), "depth: laid on the camera's attributes")
+	DB.apply(attr, DB.of(r, 12.0, true))
+	check(not attr.dof_blur_far_enabled and not attr.dof_blur_near_enabled, "depth: off again indoors")
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.position = Vector3(0, 6, 10)
+	cam.look_at(Vector3.ZERO)
+	check(is_equal_approx(DB.depth_of(cam, Vector3.ZERO), Vector3(0, 6, 10).length()), "depth: a point's depth along the view")
+	cam.free()
 
 
 func sp_cell(m: MapData, id: String) -> Vector2i:
