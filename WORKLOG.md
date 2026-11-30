@@ -10,6 +10,24 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — A lit door no longer shines through the farmer
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user's playtest: standing between the temple's lit door and the camera, the farmer
+  glowed as if the light went through him): two causes. The ground pools are painted flat on the
+  screen, so the door's pool, on the ground behind him, was laid over the upper body hiding that
+  ground; and the night lift warmed a figure by its distance to a light whichever side the light
+  was on, though a billboard always shows the camera its front. Now NightLights draws every
+  figure over a pool back as it was before the pools (PoolCopy, PoolShields: the figures' own
+  pixels only, not behind a building), and SpriteLight.lift_at takes the way to the eye
+  (the camera's back vector, so the field's minute cache still holds): a light on the eye's side
+  gives all of itself, one straight behind only `backlit` 0.15 (a rim), by the angle on the
+  ground between (SpriteLight.facing; data/light.json sprites.lift.backlit). The flat view,
+  seen from above, takes all as before.
+- Checked: test_weather (the lift with the light before / behind the figure, a light to the
+  side half way); frames at the temple door and the farmhouse door at 21:00 before and after:
+  the farmer before the temple door reads as a dark figure against the lit door, no warm wash
+  over the shoulders and head; all tests, the smoke runs and the windowed run below.
+
 ## 2026-11-30 — Day / night in the scene's own light
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user picked it from docs/ART_DIRECTION.md's limits, item 3): the clock's day / night

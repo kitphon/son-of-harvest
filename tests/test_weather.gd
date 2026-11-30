@@ -1003,6 +1003,13 @@ func _sprite_light(game_script: GDScript, fx: Dictionary) -> void:
 	var further: float = SL.lift_at(Vector3(5, 0.6, 6.8), spots, rules)
 	check(near > further and further > 0.0 and near > 0.15, "sprite light: in front of a window, more the nearer (%.2f > %.2f)" % [near, further])
 	check(SL.lift_at(Vector3(5, 0.6, 4.2), spots, rules) == 0.0, "sprite light: none behind the window's wall")
+	# Backlit (the playtest of 2026-11-30): with the eye on the far side, only the rim's share.
+	var backlit := float(rules.lift.backlit)
+	var lit_front: float = SL.lift_at(Vector3(5, 0.6, 5.8), spots, rules, null, Vector3(0, 0.5, -1))
+	var lit_back: float = SL.lift_at(Vector3(5, 0.6, 5.8), spots, rules, null, Vector3(0, 0.5, 1))
+	check(backlit < 0.3 and is_equal_approx(lit_front, near) and is_equal_approx(lit_back, near * backlit),
+		"sprite light: the light between the figure and the eye lifts it all (%.3f), behind it only a rim (%.3f)" % [lit_front, lit_back])
+	check(is_equal_approx(SL.facing(Vector3.ZERO, Vector3(1, 0, 0), Vector3(0, 0, 1), 0.2), 0.6), "sprite light: a light to the side, half way")
 	check(SL.lift_at(Vector3(5, 0.6, 5 + reach + 1.0), spots, rules) == 0.0, "sprite light: none in the dark far off")
 	var many := {"windows": [win, win, win, win, win], "lamps": [{"pos": Vector3(5, 0.6, 6)}]}
 	check(is_equal_approx(SL.lift_at(Vector3(5, 0.6, 5.6), SL.spots_of([many], [], 1.0, 0.0, rules), rules), cap),

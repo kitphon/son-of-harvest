@@ -98,9 +98,11 @@ static func spots_of(worlds: Array, fests: Array, glow: float, dark: float, rule
 ## "lift" → max: each spot within `range` cells gives its energy times (1 - distance / range)²,
 ## a window only to its lit side; `occ` (Occluders, or null) drops a spot a solid building stands
 ## between (a building faded see-through lets through its fade).
-static func lift_at(at: Vector3, spots: Array, rules: Dictionary, occ: Occluders = null) -> float:
+static func lift_at(at: Vector3, spots: Array, rules: Dictionary, occ: Occluders = null, toward_eye := Vector3.ZERO) -> float:
 	var lr: Dictionary = rules.get("lift", {})
 	var reach := maxf(float(lr.get("range", 2.4)), 0.01)
+	var back := clampf(float(lr.get("backlit", 1.0)), 0.0, 1.0)
+	var eye := Vector3(toward_eye.x, 0.0, toward_eye.z).normalized()
 	var k := 0.0
 	for s in spots:
 		var d := at.distance_to(s.pos)
@@ -111,8 +113,20 @@ static func lift_at(at: Vector3, spots: Array, rules: Dictionary, occ: Occluders
 			continue   # behind the window's wall
 		var seen := 1.0 if occ == null else NightLights.light_reaches(at, s.own, occ)
 		var f := 1.0 - d / reach
-		k += float(s.energy) * f * f * seen
+		k += float(s.energy) * f * f * seen * facing(at, s.pos, eye, back)
 	return minf(k, float(lr.get("max", 0.6)))
+
+
+## How much of a light at `light` lands on the side of a picture at `at` the eye sees (a
+## billboard always shows the camera its face): all of it with the light on the eye's side of it,
+## `back` with the light straight behind it (a rim of light only; the playtest of 2026-11-30: the
+## farmer between the temple's lit door and the camera glowed as if lit from the front), in
+## between by the angle on the ground. `eye` (flat, unit; zero: no telling) points toward the eye.
+static func facing(at: Vector3, light: Vector3, eye: Vector3, back: float) -> float:
+	var to := Vector3(light.x - at.x, 0.0, light.z - at.z)
+	if eye == Vector3.ZERO or to.length() < 0.05:
+		return 1.0
+	return lerpf(back, 1.0, (to.normalized().dot(eye) + 1.0) * 0.5)
 
 
 ## Whether `s` is a figure (NightLights.FIGURES: the farmer, villagers, animals) or part of one
@@ -138,7 +152,7 @@ static func middle(s: SpriteBase3D) -> Vector3:
 ## listed: {sprite, at (its position then), mid, k} or {crops, plant (its CropClusters.planted
 ## entry), tex, root, mid, k}. A plant its cell's snow may fold away (a hold, snow lying) takes
 ## none. NightLights works this out once a game minute (or when the field changes), not per frame.
-static func field_lifts(sprites: Array, clusters: Array, spots: Array, rules: Dictionary, occ: Occluders = null) -> Array[Dictionary]:
+static func field_lifts(sprites: Array, clusters: Array, spots: Array, rules: Dictionary, occ: Occluders = null, toward_eye := Vector3.ZERO) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if spots.is_empty():
 		return out
@@ -146,7 +160,7 @@ static func field_lifts(sprites: Array, clusters: Array, spots: Array, rules: Di
 		if not (s is Sprite3D) or s.texture == null or not s.is_visible_in_tree() or in_figure(s):
 			continue
 		var mid := middle(s)
-		var k := lift_at(mid, spots, rules, occ)
+		var k := lift_at(mid, spots, rules, occ, toward_eye)
 		if k > 0.01:
 			out.append({"sprite": s, "at": s.global_position, "mid": mid, "k": k})
 	for cc in clusters:
@@ -158,7 +172,7 @@ static func field_lifts(sprites: Array, clusters: Array, spots: Array, rules: Di
 			var tex := PlaceholderArt.tex(p.tex)
 			var root: Vector3 = cc.global_transform * (p.pos as Vector3)
 			var mid := root + Vector3.UP * (tex.get_height() * FarmWorld.PX * float(p.size) / 2.0)
-			var k := lift_at(mid, spots, rules, occ)
+			var k := lift_at(mid, spots, rules, occ, toward_eye)
 			if k > 0.01:
 				out.append({"crops": cc, "plant": p, "tex": tex, "root": root, "mid": mid, "k": k})
 	return out

@@ -216,6 +216,9 @@ var glows: Control     # pass 3: panes, halos, lantern glows
 var figures: Control   # pass 4: the figures in front or lifted, drawn back from the copy
 var copy: BackBufferCopy
 ## This frame's work, worked out in _process and drawn by the three passes.
+var pool_copy: BackBufferCopy
+var pool_shields: Control   # figures drawn back over the pools (PoolCopy): a pool lights the ground, not who stands before it
+var _pool_shields: Array[Dictionary] = []   # {pts, uvs, tex} figure quads over a pool
 var _pools: Array[Dictionary] = []     # {pts: PackedVector2Array, color}
 var _panes: Array[Dictionary] = []     # {win, k} windows to draw
 var _washes: Array[Dictionary] = []    # {pts, uvs, color} wall washes
@@ -253,9 +256,17 @@ func _ready() -> void:
 	figure_lift.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	figure_lift.visible = false
 	figure_lift.draw.connect(_draw_figure_lift)
+	pool_copy = BackBufferCopy.new()   # the picture before the pools, for pool_shields
+	pool_copy.name = "PoolCopy"
+	pool_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(pool_copy)
 	pools = _layer("Pools")
 	pools.material = _shader_material(POOL_SHADER)
 	pools.draw.connect(_draw_pools)
+	pool_shields = _layer("PoolShields")
+	pool_shields.material = _shader_material(FIGURE_SHADER)
+	pool_shields.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pool_shields.draw.connect(_draw_pool_shields)
 	copy = BackBufferCopy.new()
 	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 	add_child(copy)
@@ -325,6 +336,7 @@ func _process(_delta: float) -> void:
 	field.queue_redraw()
 	figure_lift.queue_redraw()
 	pools.queue_redraw()
+	pool_shields.queue_redraw()
 	washes.queue_redraw()
 	finishes.queue_redraw()
 	roofs.queue_redraw()
@@ -335,6 +347,7 @@ func _process(_delta: float) -> void:
 ## Works out this frame's pools, panes, lantern glows and the figures to draw back.
 func _plan() -> void:
 	_pools.clear()
+	_pool_shields.clear()
 	_panes.clear()
 	_washes.clear()
 	_finishes.clear()
@@ -443,6 +456,7 @@ func _plan() -> void:
 			_lamps.append({"at": at, "px": px, "color": c})
 			_lit.append({"rect": Rect2(at - Vector2(px, px) / 2, Vector2(px, px)), "pos": l.pos, "normal": flat_back})
 		_plan_mirrors(w, cam, glow, lamp)
+	_plan_pool_shields(cam, worlds)
 	if _lit.is_empty():
 		return
 	for s in get_tree().get_nodes_in_group(FIGURES):
@@ -593,7 +607,7 @@ func _plan_warmth() -> void:
 				_field_key.append(n.planted)
 			elif n is Sprite3D:
 				lit.append(n)
-		_field = SpriteLight.field_lifts(lit, _field_key.filter(func(x): return x is CropClusters), spots, rules, occ)
+		_field = SpriteLight.field_lifts(lit, _field_key.filter(func(x): return x is CropClusters), spots, rules, occ, cam.global_basis.z)
 	var shown: Array[Dictionary] = []
 	for e in _field:
 		if e.has("sprite") and not is_instance_valid(e.sprite):
@@ -605,7 +619,7 @@ func _plan_warmth() -> void:
 	for s in get_tree().get_nodes_in_group(FIGURES):
 		if s is Sprite3D and s.is_visible_in_tree() and s.texture != null:
 			figs.append(s)
-	var lifted := figure_lifts(figs, spots, rules, occ)
+	var lifted := figure_lifts(figs, spots, rules, occ, cam.global_basis.z)
 	_warm = field_quads(lifted, cam)
 	for e in lifted:
 		if not _shielded.has(e.sprite) and not behind.call(e.mid):
@@ -620,7 +634,7 @@ func _plan_warmth() -> void:
 ## marks over it left out) and FIELD_SHADER keeps the lift to the figure's own pixels. A figure
 ## behind a building is not skipped: the building's pixels are not the figure's, so it takes the
 ## lift only where it shows.
-static func figure_lifts(figs: Array, spots: Array, rules: Dictionary, occ: Occluders = null) -> Array[Dictionary]:
+static func figure_lifts(figs: Array, spots: Array, rules: Dictionary, occ: Occluders = null, toward_eye := Vector3.ZERO) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if spots.is_empty():
 		return out
@@ -628,7 +642,7 @@ static func figure_lifts(figs: Array, spots: Array, rules: Dictionary, occ: Occl
 		if not (s is Sprite3D) or s.texture == null or not s.is_visible_in_tree():
 			continue
 		var mid := SpriteLight.middle(s)
-		var k := SpriteLight.lift_at(mid, spots, rules, occ)
+		var k := SpriteLight.lift_at(mid, spots, rules, occ, toward_eye)   # backlit: a rim only
 		if k > 0.01:
 			out.append({"sprite": s, "at": s.global_position, "mid": mid, "k": k})
 	return out
@@ -774,6 +788,38 @@ func _draw_glows() -> void:
 	for m in _mirrors:
 		for d in mirror_dashes(m, t, rr):
 			glows.draw_texture_rect(_dot, d.rect, false, d.color)
+
+
+## The figures over a pool on screen, drawn back as they were before the pools (the playtest of
+## 2026-11-30): a pool is light on the ground, painted flat on the screen, so a figure standing
+## before a lit door had the door's pool laid over the upper body that hides that ground. Their
+## warmth from the lights is the night lift (SpriteLight.lift_at), which knows the light's side.
+func _plan_pool_shields(cam: Camera3D, worlds: Array[FarmWorld]) -> void:
+	if _pools.is_empty():
+		return
+	var boxes: Array[Rect2] = []
+	for p in _pools:
+		boxes.append(_bounds(p.pts))
+	for s in get_tree().get_nodes_in_group(FIGURES):
+		if not (s is Sprite3D and s.is_visible_in_tree() and s.texture != null):
+			continue
+		var quads := _quads(s, cam)
+		if quads.is_empty():
+			continue
+		var box := _bounds(quads[0].pts)
+		for q in quads:
+			box = box.merge(_bounds(q.pts))
+		if not boxes.any(func(b: Rect2): return b.intersects(box)):
+			continue
+		var mid: Vector3 = s.global_position + cam.global_basis.y * (s.texture.get_height() * s.pixel_size / 2.0)
+		if worlds.any(func(w: FarmWorld): return hidden(mid, cam.global_position, w.occluders)):
+			continue
+		_pool_shields.append_array(quads)
+
+
+func _draw_pool_shields() -> void:
+	for q in _pool_shields:
+		pool_shields.draw_colored_polygon(q.pts, Color.WHITE, q.uvs, q.tex)
 
 
 func _draw_figures() -> void:
