@@ -10,6 +10,37 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — Check windows kept off the user's screen
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user asked: while the agent tested, the game's window opened over their screen, and
+  sometimes held their mouse in the middle of it. The game sets no mouse mode and never warps the
+  cursor (searched the scripts). The windows were the checks' own: the Movie Maker screenshot runs
+  and the windowed sound smoke run open a 1440 x 810 window in the middle of the screen. It takes
+  focus and, rendering frame by frame, hardly answers, so the cursor seems stuck over it.
+  - project.godot: `window/size/mode.movie=1` (minimized) and `window/size/no_focus.movie=true`.
+    They take effect only in a Movie Maker run (Godot's `movie` feature tag), so the player's
+    window is unchanged. Frames still render (a --demo frame came out whole).
+  - tools/hidden_run.sh: every other windowed run (the sound smoke run, map_overview.gd,
+    house_model.gd) is started minimized and unfocusable through an override.cfg it writes and
+    deletes again, keeping Godot's exit code. It refuses when an override.cfg of the user's is
+    there; a second run meanwhile shares the one there.
+  - `--position` was tried first: Godot put the window back at the screen's top-left, and it
+    still took focus.
+  - AGENTS.md and CLAUDE.md say to use both.
+- Checked:
+  - A Win32 probe (EnumWindows / GetForegroundWindow every 0.7 s) found no visible Harvest Son
+    window through a Movie Maker run (120 frames written), a hidden windowed --demo run (exit 0)
+    and a hidden map_overview run (farm.png drawn whole). override.cfg was gone after each.
+  - Godot still comes to the foreground for about a second at start-up while minimized; nothing
+    shows on the screen.
+  - The Godot windows titled "Haunt Hospital" seen in the probe belong to another project, not
+    this one.
+  - test_title `_dev_windows`: the `.movie` settings, the player's window settings untouched, no
+    override.cfg left, and what the script writes and deletes. test_title prints
+    `test_title: OK (0 failed)`.
+- Left / next: the one-second focus blip at start-up remains (Windows hands a new process's
+  window the foreground; no Godot setting avoids it).
+
 ## 2026-11-30 — Depth of field round the farmer (HD-2D step 3)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: step 3 of the user's HD-2D look for the characters, "mist and depth".

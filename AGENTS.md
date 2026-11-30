@@ -113,8 +113,15 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
 - Smoke run (no errors expected): `... --headless --path . --quit-after 300` (title screen) and
   the same with `-- --demo` (the field), `-- --demo --map=town` (the village) and
   `-- --demo --mine=3` (a mine floor).
+- Never let a check's window cover the user's screen (they work on the same desktop; a window
+  popping up in the middle took their focus and seemed to hold the mouse, 2026-11-30). Movie
+  Maker runs (`--write-movie`: screenshots, the showcase) start minimized and unable to take
+  focus by themselves (project.godot `window/size/mode.movie`, `no_focus.movie`; they still
+  render every frame). Every other run with a window goes through `bash tools/hidden_run.sh
+  <godot args>`, which starts it minimized the same way (an override.cfg it writes and deletes
+  again; a leftover one would show in `git status`) and returns Godot's exit code.
 - Windowed run (headless runs and Movie Maker make no sound jobs, so they cannot catch a crash in
-  the sound threads): `Godot_v4.7.2-stable_win64_console.exe --path . --quit-after 150 -- --demo`
+  the sound threads): `bash tools/hidden_run.sh --path . --quit-after 150 -- --demo`
   must exit 0 (a crash shows as exit 139 / signal 11).
 - Screenshot: `Godot_v4.7.2-stable_win64_console.exe --path . --write-movie shots/frame.png
   --fixed-fps 30 --quit-after 20 -- --demo` writes `shots/frameNNNNNNNN.png` (git-ignored). `--demo`
@@ -206,9 +213,9 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   agents must not download them (README → Export has the steps for the user). Check the exe
   with `build/HarvestSon.exe --quit-after 300`.
 - Farmhouse model: `--path . --script res://tools/house_model.gd -- --shots=shots` (with a
-  window) writes `shots/house_<front|left|back|above>.png`; `--headless ... -- --glb=models/farmhouse.glb`
+  window, through tools/hidden_run.sh) writes `shots/house_<front|left|back|above>.png`; `--headless ... -- --glb=models/farmhouse.glb`
   rewrites the Blender copy (re-run it after changing the house; README → Farmhouse model).
-- Map overviews: `--path . --script res://tools/map_overview.gd -- --out=shots/maps` (with a window) writes
+- Map overviews: `--path . --script res://tools/map_overview.gd -- --out=shots/maps` (with a window, through tools/hidden_run.sh) writes
   every map whole in the flat view as `shots/maps/<id>.png` (`--maps=town,farm`, `--season=`, `--time=H:MM`);
   `--world` lays the outdoor maps of data/world.json side by side as they meet: `shots/maps/_world.png` (and `_world_half.png`).
 - App icon: `icon.png` (project) and `icon.ico` (exe) are drawn by `tools/make_icon.gd`; change

@@ -133,6 +133,25 @@ func _init() -> void:
 	g.free()
 	saved.free()
 	_looks()
+	_dev_windows()
+
+
+# A Movie Maker run (a screenshot, a trailer view) starts its window minimized and unable to take
+# focus (project.godot's `.movie` settings), so a check never covers the user's screen or holds
+# their mouse; the player's own window is untouched. tools/hidden_run.sh does it for the windowed
+# checks (an override.cfg it deletes again), never leaving one behind.
+func _dev_windows() -> void:
+	var cfg := ConfigFile.new()
+	check(cfg.load("res://project.godot") == OK, "project.godot reads")
+	check(int(cfg.get_value("display", "window/size/mode.movie", -1)) == DisplayServer.WINDOW_MODE_MINIMIZED
+		and bool(cfg.get_value("display", "window/size/no_focus.movie", false)),
+		"Movie Maker runs start minimized and unfocusable")
+	check(not cfg.has_section_key("display", "window/size/mode") and not cfg.has_section_key("display", "window/size/no_focus"),
+		"the player's window is left as it was")
+	check(not FileAccess.file_exists("res://override.cfg"), "no override.cfg left in the project")
+	var sh := FileAccess.get_file_as_string("res://tools/hidden_run.sh")
+	check(sh.contains("window/size/mode=1") and sh.contains("window/size/no_focus=true") and sh.contains("rm -f override.cfg"),
+		"tools/hidden_run.sh minimizes the window and deletes its override.cfg")
 
 
 # The look step's screen reads the Game autoload, which is in the tree from the first frame.
