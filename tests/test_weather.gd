@@ -399,6 +399,21 @@ func _day_light(game_script: GDScript, fx: Dictionary) -> void:
 	check(LA.lit_energy(lr, Color.WHITE) == 0.0 and is_equal_approx(LA.lit_energy(lr, night), float(lr.lit_energy)),
 		"lit lamps: none in daylight, lit_energy at night")
 	check(LA.lit_energy(lr, game_script.sky_at(390, light.sky)) < 0.3, "hardly any at dawn's 6:30 (the walls already lit by the day)")
+	# Forward+ (RendererLook; the user, 2026-11-30): the lights scaled outdoors, the colour adjustment
+	# outdoors, the corners' shading everywhere; nothing on another renderer.
+	var fp: Dictionary = light.forward_plus
+	check(RendererLook.of(light) == (fp if RendererLook.method() == "forward_plus" else {}), "the renderer's rules: Forward+'s only on it (%s)" % RendererLook.method())
+	check(float(fp.sun) > 2.0 and float(fp.lamps) > 1.0 and float(fp.veil) > 0.0 and float(fp.veil) <= 1.0 and fp.adjust.size() == 3
+		and fp.adjust.all(func(v): return absf(float(v) - 1.0) < 0.3), "Forward+: the sun's pi, the lamps, the veil, a light adjustment")
+	check(RendererLook.scale(fp, "sun") == float(fp.sun) and RendererLook.scale(fp, "sun", true) == 1.0 and RendererLook.scale({}, "sun") == 1.0,
+		"Forward+: the scales outdoors only")
+	var env := Environment.new()
+	RendererLook.apply_env(env, fp)
+	check(env.adjustment_enabled and env.ssao_enabled and is_equal_approx(env.adjustment_saturation, float(fp.adjust[2])), "Forward+ outdoors: the adjustment and the corners' shading")
+	RendererLook.apply_env(env, fp, true)
+	check(not env.adjustment_enabled and env.ssao_enabled, "Forward+ indoors: the corners' shading, no adjustment")
+	RendererLook.apply_env(env, {})
+	check(not env.adjustment_enabled and not env.ssao_enabled, "no rules: neither")
 
 
 func _night_light(game_script: GDScript, fx: Dictionary) -> void:

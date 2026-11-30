@@ -34,7 +34,7 @@ window/stretch/scale_mode="integer"
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-renderer/rendering_method="gl_compatibility"
+renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="gl_compatibility"
 
 [shader_globals]
@@ -42,4 +42,8 @@ renderer/rendering_method.mobile="gl_compatibility"
 day_light={
 "type": "color",
 "value": Color(1, 1, 1, 1)
+}
+veil={
+"type": "float",
+"value": 1.0
 }

@@ -10,6 +10,32 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — The 3D view on Forward+ with soft corner shading
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done (the user picked docs/ART_DIRECTION.md's limit item 4): project.godot's
+  rendering_method is forward_plus (Vulkan; the mobile one stays Compatibility). Raw, the
+  outdoor picture came out darker and paler (Compatibility lights in sRGB space; Forward+ in
+  linear space, its lambert term divided by pi), while the rooms and the mine came out as they
+  were. RendererLook (data/light.json "forward_plus") puts the look back outdoors only: the sun
+  x3.14, the night lamps x1.6 (at x3.14 they burned the walls orange), a colour adjustment
+  [1.06, 1.04, 1.15], the mist's and the hot spring's steam's alpha x0.6 (`veil`, a global shader
+  parameter: a pale veil blended in linear space read much stronger). SSAO (intensity 2, radius 1
+  cell, power 1.5, not in direct light) everywhere: the soft dark where walls meet the ground,
+  under the eaves, between the houses, round the tatami and in the rooms' corners. Headless runs
+  report forward_plus too and take the rules (nothing is drawn there).
+- Checked: the same 15 scenes rendered on Compatibility (before, the last commit) and on
+  Forward+ (after) and looked at side by side (farm 10:00 and 17:00, the temple and the village
+  street at 11:00, the temple pond, Kajika-yu in fall, Nishiki Hill, the farmhouse at 19:00, the
+  coop, a mine floor, the temple at 21:00, Lantern Night, snow, rain, the dawn mist), mean
+  brightness and saturation within a few steps outdoors (farm 100 / 99, temple 144 / 140); SSAO
+  off / on on the village street; the flat view, the title, the hot spring soak and the bridge
+  viewpoint on Forward+ (no errors); test_weather (RendererLook: the rules only on Forward+, the
+  scales outdoors only, the adjustment outdoors and SSAO everywhere); all tests, the smoke runs
+  and the windowed run below.
+- Left / next: no SSIL, SDFGI or volumetric fog yet (the mist and steam stay quads); a mine
+  floor and the flat view unchanged; ShaderWarm was made for Compatibility's pipelines, and
+  Forward+ may still compile a few on first sight.
+
 ## 2026-11-30 — A lit door no longer shines through the farmer
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done (the user's playtest: standing between the temple's lit door and the camera, the farmer

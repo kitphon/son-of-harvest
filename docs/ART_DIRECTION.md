@@ -107,9 +107,17 @@ Light and Farmhouse model hold the technical detail of what is built.
   (WORKLOG 2026-11-03 "Light pass" has the method).
 
 ## Limits to know
-- **Renderer: Compatibility (OpenGL).** No SSAO, SSIL, SDFGI or volumetric fog. Moving to
-  Forward+ would allow soft corner shading but costs speed and needs re-checking every view;
-  only on the user's word.
+- **Renderer: Forward+ (Vulkan)** since 2026-11-30 (the user's word; project.godot
+  rendering_method, the mobile one stays Compatibility). The look was tuned on Compatibility,
+  which lights in sRGB space; Forward+ lights in linear space, so data/light.json "forward_plus"
+  (`RendererLook`) brings it back outdoors: the sun and the lamps times about pi (its lambert
+  term), a light colour adjustment (brightness 1.06, contrast 1.04, saturation 1.15), the mist's
+  and steam's alpha at 0.6 (`veil`: a pale veil blended in linear space reads stronger); rooms
+  and mine floors came out as they were and take none of it. New with it: SSAO, the soft
+  shading where walls meet the ground, under the eaves, between houses and in the rooms'
+  corners (`ssao`, everywhere). Still none: SSIL, SDFGI, volumetric fog (the mist stays its
+  quads). `--rendering-method gl_compatibility` runs the old renderer for a comparison (the
+  rules then do nothing).
 - **Resolution.** The game draws at 480 x 270 and scales up, so fine detail under about 1/16
   of a unit disappears; make shapes read at that size.
 - **Day / night** is in the scene's own light in the 3D view since 2026-11-30 (data/light.json

@@ -13,6 +13,7 @@ const SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 global uniform vec4 day_light;   // DayLight: the daylight of the clock in the scene (white when off)
+global uniform float veil;   // RendererLook: a pale veil's share of its alpha (Forward+ blends in linear space)
 
 varying vec2 world_xz;
 
@@ -37,7 +38,7 @@ void fragment() {
 	vec2 q = world_xz * 0.9 + vec2(TIME * 0.035, TIME * 0.012);
 	float wisp = 0.6 * noise(q) + 0.4 * noise(q * 2.3 + 7.1);
 	ALBEDO = (COLOR.rgb) * day_light.rgb;
-	ALPHA = COLOR.a * fall * (0.35 + 0.9 * wisp);
+	ALPHA = COLOR.a * fall * (0.35 + 0.9 * wisp) * veil;
 }
 """
 

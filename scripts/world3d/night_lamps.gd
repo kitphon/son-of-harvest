@@ -44,6 +44,7 @@ func _process(_delta: float) -> void:
 		tint.color if tint != null else Color.WHITE, float(rules.get("boost", 6.0)))
 	if DayLight.lit(Game.light_data()):   # uncapped in the scene's own light: `lit_energy` of it, by the dark
 		through.energy *= lit_energy(rules, DayLight.color)
+	through.energy *= RendererLook.scale(RendererLook.of(Game.light_data()), "lamps")   # Forward+'s own units
 	for i in lights.size():
 		var l := lights[i]
 		l.visible = i < picked.size()
