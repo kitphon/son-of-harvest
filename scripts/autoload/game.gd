@@ -57,6 +57,7 @@ var pad_device := -1            # the joypad the last pad input came from (-1 = 
 var pad_style_setting := "auto" # settings: how pad buttons are named: auto (by the pad), xbox, playstation
 var joy_lookup := Callable()    # (device) -> [name, guid]; empty = ask Input (tests set it)
 var key_hints := true           # settings: the HUD says what the buttons do (ActionHints)
+var depth_blur := true          # settings: the 3D view's depth of field (DepthBlur)
 var ui_scale := 1.0             # settings: how big the HUD, menus and text box are (UiScale fits it to the screen)
 var max_fps := 0                # settings: the frame cap (0 = none), also Engine.max_fps
 var clock_running := true      # off on the title screen
@@ -982,6 +983,7 @@ func apply_settings(args := OS.get_cmdline_user_args()) -> void:
 	always_run = bool(settings.value("always_run"))
 	hud_visible = bool(settings.value("hud")) and not "--no-hud" in args   # `--no-hud`: a screenshot run without it
 	key_hints = bool(settings.value("hints"))
+	depth_blur = bool(settings.value("depth_blur"))
 	pad_style_setting = str(settings.value("pad_style"))
 	Controls.style_now = pad_style()
 	ui_scale = float(settings.option_value("ui_scale"))

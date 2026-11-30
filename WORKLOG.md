@@ -10,6 +10,24 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-11-30 — A settings switch for the depth blur
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the depth of field (DepthBlur) left a note for a settings switch. It is now a setting,
+  "Depth blur" (data/settings.json `depth_blur`, a bool, on by default, after Lightning):
+  - Game.depth_blur is read in apply_settings;
+  - Main3D treats it off as indoors (no blur);
+  - the Thai table has "เบลอตามระยะ".
+  Some players find a blurred background tiring, and it is a matter of taste.
+- Checked:
+  - test_menu: the settings' order with it, on by default, off from the settings. Prints
+    `test_menu: OK (0 failed)`.
+  - test_lang prints `test_lang: OK (0 failed)`.
+  - The settings page rendered through tools/hidden_run.sh in English ("Depth blur: On") and in
+    Thai ("เบลอตามระยะ: เปิด"), fitting the box.
+  All 46 test scripts print OK (0 failed). Smoke runs (title, --demo, --map=town, --mine=3, three
+  Kajika runs) print 0 ERROR lines. The windowed run exits 0.
+- Left / next: none.
+
 ## 2026-11-30 — The night lift on the figures' dark outline and hair
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: found in the rim work. The figures' night lift (FigureLift) lights a pixel only where

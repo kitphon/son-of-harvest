@@ -23,6 +23,7 @@ shoji), a low bamboo lattice fence with rope ties, the seed stand as a roadside 
 a board roof and an indigo noren, and a lidded cedar shipping bin with a straw rope.
 
 ## Next up
+[x] 2026-11-30 A settings switch for the depth blur ("Depth blur", data/settings.json depth_blur; the Thai table; test_menu); see WORKLOG.
 [x] 2026-11-30 Check windows on a hidden desktop (the user: test windows still came up over their screen): tools/hidden_desktop.ps1, hidden_run.sh and showcase.py run Godot on a desktop never shown; test_title; see WORKLOG.
 [x] 2026-11-30 The night lift on the figures' dark outline and hair (its own wider match, data/light.json lift.figure_match; test_weather); see WORKLOG.
 [x] 2026-11-30 Check windows kept off the user's screen (the user: a test window covered their screen and held the mouse): Movie Maker runs minimized and unfocusable (project.godot `.movie`), other windowed runs through tools/hidden_run.sh; test_title; see WORKLOG.

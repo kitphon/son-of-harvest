@@ -5,7 +5,7 @@ extends SceneTree
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/test_menu.gd
 
 const PATH := "user://test_settings.json"
-const ALL := ["language", "display", "window", "vsync", "fps", "ui_scale", "flashes", "text_speed", "always_run", "hud", "hints", "pad_style", "music", "sfx", "ambient"]
+const ALL := ["language", "display", "window", "vsync", "fps", "ui_scale", "flashes", "depth_blur", "text_speed", "always_run", "hud", "hints", "pad_style", "music", "sfx", "ambient"]
 
 var failures := 0
 var _frame := 0
@@ -89,6 +89,11 @@ func _pause_rule() -> void:
 	g.apply_settings([])
 	check(not g.flashes_enabled and g.lightning_style().is_empty(), "flashes off from the settings")
 	g.settings.values.flashes = true
+	check(g.depth_blur, "depth blur on by default")
+	g.settings.values.depth_blur = false
+	g.apply_settings(["--demo"])
+	check(not g.depth_blur, "depth blur off from the settings")
+	g.settings.values.depth_blur = true
 	g.apply_settings(["--demo", "--no-flashes"])
 	check(not g.flashes_enabled, "--no-flashes wins over the settings")
 	check(g.text_speed == 1.0 and not g.always_run and g.hud_visible, "text speed, always run, HUD: defaults")

@@ -42,7 +42,7 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   `res://tests/test_title.gd` must print `test_title: OK (0 failed)`. Weather (snow cover,
   lightning, the day / night light of data/light.json (the clock's daylight in the 3D scene, `mode` lit: DayLight, the moon, the lamps by the dark, the washes dropped), the sun by the clock, when windows light up, the sprites' share of the sun and their warm lift by night lights, lit on the side facing the light by normal maps worked out from the pictures: SpriteNormals, data/light.json sprites.normals; a rim of light when backlit by the low sun or a night light: SpriteLight.rim_at, NightLights FigureRim, data/light.json sprites.rim; `--demo --time=17:20 --weather=sunny` the evening rim): `res://tests/test_weather.gd` must print `test_weather: OK (0 failed)`.
   Dialogue (runner, data, text box layout, the refined portraits of data/portrait_art.json): `res://tests/test_dialogue.gd` must print
-  `test_dialogue: OK (0 failed)`. Pause menu / settings (language and the Thai tables, display, text speed, HUD, key hints, reset) / key and pad remapping: `res://tests/test_menu.gd` must print
+  `test_dialogue: OK (0 failed)`. Pause menu / settings (language and the Thai tables, display, text speed, HUD, key hints, depth blur, reset) / key and pad remapping: `res://tests/test_menu.gd` must print
   `test_menu: OK (0 failed)`. Fatigue (tired states, oversleeping, collapse, waking in the clinic and the doctor's fee):
   `res://tests/test_body.gd` must print `test_body: OK (0 failed)`. Events (runner, trigger
   tables, event data): `res://tests/test_events.gd` must print `test_events: OK (0 failed)`.

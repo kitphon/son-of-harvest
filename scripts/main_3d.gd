@@ -590,7 +590,7 @@ func _follow() -> void:
 	cam.position = target + (_cam.back as Vector3) * float(_cam.dist)
 	cam.fov = float(_cam.fov)
 	cam.look_at(target, Vector3.UP)
-	DepthBlur.apply(depth, DepthBlur.of(_depth_rules, DepthBlur.depth_of(cam, sprite.global_position + Vector3.UP * 0.6), _inside(), view_w))
+	DepthBlur.apply(depth, DepthBlur.of(_depth_rules, DepthBlur.depth_of(cam, sprite.global_position + Vector3.UP * 0.6), _inside() or not Game.depth_blur, view_w))   # the setting off: as indoors, none
 	weather.follow(target)
 
 
