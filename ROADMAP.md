@@ -23,6 +23,8 @@ shoji), a low bamboo lattice fence with rope ties, the seed stand as a roadside 
 a board roof and an indigo noren, and a lidded cedar shipping bin with a straw rope.
 
 ## Next up
+[ ] The ComfyUI workflow and the clean-up back to 24 x 32 (docs/ART_PIPELINE.md 3), once the user has installed ComfyUI.
+[x] 2026-12-01 Art pipeline, game side (the user): drawn PNGs in place of the code's key by key (ArtOverride, art/sprites/) and the figures' reference pictures for ComfyUI (tools/art_refs.gd); docs/ART_PIPELINE.md; test_art_files; see WORKLOG.
 [x] 2026-11-30 The figures' HD-2D light in the flat view (the user's pick): the night lift by the side facing the light and the rim toward a light behind (FlatLight.dress, FIGURE_SHADER; SpriteLight.sun_part shared); no depth blur there; test_view2d; see WORKLOG.
 [x] 2026-11-30 A settings switch for the depth blur ("Depth blur", data/settings.json depth_blur; the Thai table; test_menu); see WORKLOG.
 [x] 2026-11-30 Check windows on a hidden desktop (the user: test windows still came up over their screen): tools/hidden_desktop.ps1, hidden_run.sh and showcase.py run Godot on a desktop never shown; test_title; see WORKLOG.

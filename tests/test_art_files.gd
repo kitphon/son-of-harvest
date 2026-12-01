@@ -1,0 +1,89 @@
+extends SceneTree
+## Drawn art in place of the code's (ArtOverride, docs/ART_PIPELINE.md): a PNG named by a
+## picture's key takes its place at the same size, a file of another size or none keeps the
+## code's; and the reference pictures for making that art (tools/art_refs.gd): every figure key,
+## its prompt and files, the line art and the mask.
+
+var failures := 0
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	await process_frame
+	root.get_node("Game").new_game()
+	_override()
+	_refs()
+	print("test_art_files: %s (%d failed)" % ["OK" if failures == 0 else "FAILED", failures])
+	quit(1 if failures > 0 else 0)
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures += 1
+		print("FAIL: ", what)
+
+
+func _override() -> void:
+	check(ArtOverride.ROOT == "res://art/sprites/" and ArtOverride.path_of("player:front:walk:1") == "res://art/sprites/player/front/walk/1.png"
+		and ArtOverride.path_of("player:front:idle:0@towel") == "res://art/sprites/player/front/idle/0@towel.png",
+		"override: a key's file is its parts as folders (%s)" % ArtOverride.path_of("player:front:walk:1"))
+	var key := "villager:tome:front:idle:0"
+	var made := PlaceholderArt._make(key)
+	check(not ArtOverride.has_file(key) and PlaceholderArt._picture(key, key).get_data() == made.get_data(),
+		"override: no file, the code's picture")
+	ArtOverride.root = "user://dev/art_test/"
+	var dir := ProjectSettings.globalize_path(ArtOverride.path_of(key)).get_base_dir()
+	DirAccess.make_dir_recursive_absolute(dir)
+	var drawn := Image.create(made.get_width(), made.get_height(), false, Image.FORMAT_RGBA8)
+	drawn.fill(Color(0, 0, 0, 0))
+	drawn.fill_rect(Rect2i(6, 4, 12, 26), Color(0.2, 0.6, 0.3))
+	drawn.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	ArtOverride.clear()
+	var got := PlaceholderArt._picture(key, key)
+	check(ArtOverride.has_file(key) and got.get_size() == made.get_size() and _near(got.get_pixel(10, 10), Color(0.2, 0.6, 0.3))
+		and got.get_pixel(0, 0).a == 0.0, "override: a file of the picture's size takes its place")
+	var wrong := Image.create(made.get_width() * 2, made.get_height(), false, Image.FORMAT_RGBA8)
+	wrong.fill(Color.RED)
+	wrong.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	ArtOverride.clear()
+	check(PlaceholderArt._picture(key, key).get_data() == made.get_data(), "override: a file of another size is left out, the code's kept")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	ArtOverride.root = ArtOverride.ROOT
+	ArtOverride.clear()
+
+
+func _near(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.01 and absf(a.g - b.g) < 0.01 and absf(a.b - b.b) < 0.01 and absf(a.a - b.a) < 0.01
+
+
+func _refs() -> void:
+	var AR: GDScript = load("res://tools/art_refs.gd")
+	var keys: Array = AR.figure_keys()
+	var farmer: Array = keys.filter(func(k): return k.who == "player")
+	var want := 0
+	for pose in FigureArt.POSES:
+		if pose in AR.VILLAGER_ONLY:
+			continue
+		want += FigureArt.frames(pose) * (5 if pose in FarmerAnim.TURNED_POSES else 2)
+	check(farmer.size() == want and farmer.any(func(k): return k.key == "player:side:walk:3") and not farmer.any(func(k): return k.pose == "work"),
+		"refs: every farmer picture, the walking poses in all five views (%d)" % farmer.size())
+	var ids: Array = Villagers.all().keys()
+	var tome: Array = keys.filter(func(k): return k.who == "tome")
+	check(ids.size() > 5 and tome.size() == 2 * (FigureArt.frames("idle") + FigureArt.frames("walk"))
+		and AR.figure_keys(["tome"], true).size() > tome.size(), "refs: each villager's idle and walk front and back, their work poses on asking")
+	var sizes_ok := true
+	for k in keys:
+		var img := PlaceholderArt.image(k.key)
+		sizes_ok = sizes_ok and img.get_size() == PlaceholderArt.FIGURE_SIZE and str(k.prompt).contains(str(k.pose).replace("_", " "))
+	check(sizes_ok, "refs: every key draws a 24 x 32 figure and names its pose in the prompt")
+	var tiny := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	tiny.fill(Color(0, 0, 0, 0))
+	tiny.fill_rect(Rect2i(0, 0, 3, 3), Color(0.8, 0.7, 0.6))
+	var line: Image = AR.line_art(tiny)
+	var m: Image = AR.mask(tiny)
+	check(line.get_pixel(0, 0) == Color.BLACK and line.get_pixel(1, 1) == Color.WHITE and line.get_pixel(3, 3) == Color.WHITE
+		and m.get_pixel(1, 1) == Color.WHITE and m.get_pixel(3, 3) == Color.BLACK, "refs: the line art's outline and the mask")
+	check((AR.scaled(tiny, 16) as Image).get_size() == Vector2i(64, 64), "refs: scaled up by blocks")

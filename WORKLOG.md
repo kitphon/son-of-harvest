@@ -10,6 +10,40 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-01 — Art pipeline, game side: drawn PNGs in place of the code's, and references
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user asked how real character art could be made (ComfyUI is not installed yet) and
+  picked the two pieces that need nothing outside the game:
+  - ArtOverride (scripts/art/art_override.gd), wired into PlaceholderArt.tex / image through
+    `_picture`. A PNG at `art/sprites/` + the key with ":" as "/" + ".png" takes that picture's
+    place at the same size. A file of another size is left out with a warning; no file keeps
+    the code's picture. A file imported by Godot is loaded as a resource, one dropped in since
+    is read straight from the folder, so a dev run needs no import step. The farmer's look
+    signature and "@towel" stay in the file name (FarmerLooks.cache_key).
+  - tools/art_refs.gd (headless): every figure picture 16x as `_color` (img2img / IPAdapter),
+    `_line` (black outline and drawn part lines on white: ControlNet lineart) and `_mask`
+    (ControlNet silhouette), a sheet a figure (one row a pose, its views side by side) and
+    manifest.json (key, who, view, pose, frame, files, size, scale, the target path and a
+    prompt stub). The farmer's 193 pictures (each pose in the views it is drawn in) and each
+    villager's idle and walk front and back: 363 pictures of 18 figures, about 11 s.
+    `--villager-poses` adds the work poses, `--who=` some figures, `--scale=`.
+  - docs/ART_PIPELINE.md: the naming, the size rule, the references, and the ComfyUI plan
+    (workflow and clean-up) waiting for the user's install.
+- Checked:
+  - test_art_files (new): the path of a key; no file keeps the code's picture; a file of the
+    right size takes its place; a file of another size is left out; every farmer key, the
+    walking poses in all five views; each villager's idle and walk, the work poses on asking;
+    every key drawing a 24 x 32 figure with its pose in the prompt; the line art and the mask;
+    the scaling.
+  - A trial file (the farmer's front idle with the noragi recoloured green) at
+    art/sprites/player/front/idle/0.png showed in both views, read without an import, through
+    tools/hidden_run.sh. It was deleted afterwards; no art is committed.
+  All 47 test scripts print OK (0 failed). Smoke runs (title, --demo, --map=town, --mine=3, three
+  Kajika runs) print 0 ERROR lines. The windowed run exits 0.
+- Left / next:
+  - The ComfyUI workflow and the clean-up script back to 24 x 32 and the palette, once the user
+    has installed ComfyUI and its models.
+
 ## 2026-11-30 — The figures' HD-2D light in the flat view
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user picked the flat view next. Its farmer, villagers, animals and dog now take the

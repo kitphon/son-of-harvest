@@ -195,6 +195,12 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   --weather=sunny --map=river@shore --time=14:45` shows Hachiro and Kota fishing the river),
   `--season=<id>` to start on day 1 of a season (`--season=winter --mine=3`: a frozen floor; with `--demo` the field has that season's crops: `--season=fall` ripe daikon, `--season=summer` ripe rice). Create `shots/` first. Look at the last frame. Delete
   `shots/` afterwards.
+- Drawn art (docs/ART_PIPELINE.md): a PNG at `art/sprites/<key with ":" as "/">.png` takes the
+  place of that PlaceholderArt key's picture, at the same size (ArtOverride; a file of another
+  size is left out with a warning); `res://tests/test_art_files.gd` must print
+  `test_art_files: OK (0 failed)`. Reference pictures of every figure for making it (colour,
+  line art, mask, 16x, a sheet and manifest.json with prompt stubs and target paths):
+  `--headless --path . --script res://tools/art_refs.gd -- --out=build/art_refs`.
 - Audio (sound and music data, synthesis, keys used in code, ambient and music pickers, the villagers' whistled tunes): `res://tests/test_audio.gd`
   must print `test_audio: OK (0 failed)`. Headless runs and Movie Maker runs start no sound
   (`Sfx.silent`); add `-- --movie-audio` to a Movie Maker run to record the mix as
@@ -233,7 +239,8 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
 - The 3D view (`scripts/main_3d.gd`, `scripts/world3d/farm_world.gd`) hides the 2D Player
   (movement and collision in cell pixels, 16 px = 1 cell = 1 world unit) and follows it with a
   Sprite3D. Change the camera only on purpose (see README → Camera).
-- Placeholder art comes from `scripts/art/placeholder_art.gd`. Real art replaces it key by key.
+- Placeholder art comes from `scripts/art/placeholder_art.gd`. Real art replaces it key by key
+  (a PNG in `art/sprites/`, ArtOverride; docs/ART_PIPELINE.md).
 - Every new rule gets a check in `tests/` (extend test_farm.gd or add a test script).
 
 ## How the user wants the work done

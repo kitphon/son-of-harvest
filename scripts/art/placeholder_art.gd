@@ -1,7 +1,7 @@
 class_name PlaceholderArt
 extends RefCounted
 ## Small pixel textures made in code, so the game runs before there is real art.
-## Replace each key with a real sprite file later.
+## A drawn PNG takes a key's place when there is one (ArtOverride, art/sprites/; docs/ART_PIPELINE.md).
 
 static var _cache := {}
 static var _images := {}   # key -> its picture as an RGBA8 Image (image(); for laying tiles)
@@ -12,7 +12,7 @@ static var _images := {}   # key -> its picture as an RGBA8 Image (image(); for 
 static func tex(key: String) -> Texture2D:
 	var ck := FarmerLooks.cache_key(key)
 	if not _cache.has(ck):
-		_cache[ck] = ImageTexture.create_from_image(_make(key))
+		_cache[ck] = ImageTexture.create_from_image(_picture(key, ck))
 	return _cache[ck]
 
 
@@ -21,10 +21,18 @@ static func tex(key: String) -> Texture2D:
 static func image(key: String) -> Image:
 	var ck := FarmerLooks.cache_key(key)
 	if not _images.has(ck):
-		var img := _make(key)
+		var img := _picture(key, ck)
 		img.convert(Image.FORMAT_RGBA8)
 		_images[ck] = img
 	return _images[ck]
+
+
+## The picture of `key` (cache key `ck`): a drawn file in its place if there is one
+## (ArtOverride: art/sprites/..., the code's picture's size), else the code's.
+static func _picture(key: String, ck: String) -> Image:
+	var made := _make(key)
+	var drawn := ArtOverride.image(ck, made.get_size()) if ArtOverride.has_file(ck) else null
+	return drawn.duplicate() as Image if drawn != null else made
 
 
 static func _make(key: String) -> Image:
