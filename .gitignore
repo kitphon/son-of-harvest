@@ -12,3 +12,6 @@
 
 # Godot export templates downloaded next to the project (installed from here, not part of it)
 *.tpz
+
+# Python caches
+__pycache__/

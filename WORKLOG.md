@@ -10,6 +10,29 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-01 — ComfyUI clean-up: the figure fitted to the feet, the model's own grid, white kept
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Context: the user found the code's farmer plain and picked a chibi concept (C of four made on
+  Qwen-Image-Edit; build/concepts/, not committed). Its sprites made from it showed three faults
+  in tools/comfy_batch.py's clean-up, fixed here:
+  - A design of other proportions (a wide hat, a shorter body) was shrunk with the whole frame
+    and stood off the code's feet: now the figure is cut out and fitted to the code's figure's
+    height, feet on its lowest row (`fit`).
+  - The model draws pixel art on a grid of its own (about 16-18 px a block, not a whole number);
+    squeezing it to another height smeared it: now the grid is found from the colour edges
+    (`grid_of`, fractional) and read a block a pixel by the block's most common colour
+    (`sample_grid`), stood on the feet unscaled (`place`).
+  - The ground was every near-white pixel, so the white radish crest and the eyes' whites went
+    transparent: now only ground-coloured pixels joined to the border (`ground_mask`, grown from
+    the edge).
+  - `--no-fit` keeps the old way. tools/__pycache__ is git-ignored and its stray .pyc untracked.
+- Checked: the three seeds of the chibi front idle cleaned again; the radish crest white, the
+  feet on the code's row; the 48 x 64 trial and a 96 x 128 one shown in the game through
+  tools/hidden_run.sh (trial files not committed). No game code changed, so the game's tests were
+  not re-run.
+- Left / next: the user chose rendering at the screen's resolution (next commit), so the figures
+  can be drawn at 96 x 128.
+
 ## 2026-12-01 — Figures drawn at 48 x 64, the same size in the world
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - The user chose 48 x 64 for the figures' drawn art. Measured first: the 3D view shows a figure

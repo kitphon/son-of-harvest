@@ -89,6 +89,13 @@ With ComfyUI running (`--server`, default http://127.0.0.1:8188), for each pictu
    `art_size`, 48 x 64 (`--small`: 24 x 32), by blocks (each block's middle colour), the colours cut
    to `--colours` (32 at 48 x 64, 20 at 24 x 32), moved to lie over the code's picture scaled up
    (the feet on its rows), into `build/art_gen/sprites/`;
+   The clean-up (2026-12-01, after the chibi farmer trials): the ground is only the
+   ground-coloured pixels joined to the border (a white radish crest or the whites of the eyes
+   shut inside the outline stay the figure's); a picture drawn on a pixel grid of its own (found
+   from where its colour edges fall, fractional: ~16-18 px a block on 768 x 1024) is read a pixel a
+   block, each block's most common colour, and stood on the code's feet as it is (`grid_of`,
+   `sample_grid`, `place`); otherwise the figure is cut out and brought down by blocks to the
+   code's figure's height, feet on its lowest row (`fit`; `--no-fit` the old whole-frame way);
 5. `build/art_gen/review.png`: the code's picture beside the new one.
 `--install` copies the cleaned pictures into `art/sprites/` for the game; nothing goes there
 without it. `--clean-only` re-runs the clean-up on the raw pictures.

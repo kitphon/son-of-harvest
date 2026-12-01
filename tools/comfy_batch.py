@@ -128,11 +128,26 @@ def run(server, graph, out_path, wait=900):
 # --- clean-up ----------------------------------------------------------------------------------
 
 def ground_mask(rgb, tol=40.0):
-    """Which pixels are the figure: those further than `tol` (0..255 per channel, as a distance)
-    from the ground's colour, the middle colour of the picture's border."""
+    """Which pixels are the figure: all but the ground, the pixels within `tol` (0..255 per
+    channel, as a distance) of the ground's colour (the middle colour of the picture's border)
+    that join up with the border. A white part inside the outline (a white radish crest, the
+    whites of the eyes) is ground-coloured but shut in, so it stays the figure's."""
     border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
     ground = np.median(border, axis=0)
-    return np.linalg.norm(rgb.astype(float) - ground, axis=2) > tol
+    like = np.linalg.norm(rgb.astype(float) - ground, axis=2) <= tol
+    out = np.zeros_like(like)
+    out[0], out[-1], out[:, 0], out[:, -1] = like[0], like[-1], like[:, 0], like[:, -1]
+    while True:   # grow over ground-coloured pixels from the border, four ways
+        grown = out.copy()
+        grown[1:] |= out[:-1]
+        grown[:-1] |= out[1:]
+        grown[:, 1:] |= out[:, :-1]
+        grown[:, :-1] |= out[:, 1:]
+        grown &= like
+        if (grown == out).all():
+            break
+        out = grown
+    return ~out
 
 
 def to_blocks(rgb, mask, size):
@@ -190,12 +205,129 @@ def align(img, ref, reach=4):
     return out, shift
 
 
-def clean(raw_path, ref_img, colours=20):
+def fit(rgb, mask, ref_img):
+    """The figure in `rgb` (its pixels `mask`) cut out and brought down by blocks to the code's
+    figure's height (`ref_img`'s opaque rows: the top of the head to the feet), its feet on the
+    code's lowest row and its middle over the code's middle, so a design of other proportions (a
+    wide hat, a shorter body) still stands where the game measures the feet."""
+    h, w = ref_img.shape[:2]
+    ys, xs = np.nonzero(mask)
+    if len(ys) == 0:
+        return np.zeros((h, w, 4), np.uint8)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    ry, rx = np.nonzero(ref_img[..., 3] > 0)
+    top, bottom = ry.min(), ry.max() + 1
+    mid = (rx.min() + rx.max() + 1) / 2.0
+    th = bottom - top
+    tw = min(w, max(1, round((x1 - x0) * th / (y1 - y0))))
+    part = to_blocks(rgb[y0:y1, x0:x1], mask[y0:y1, x0:x1], (tw, th))
+    out = np.zeros((h, w, 4), np.uint8)
+    left = int(round(min(max(mid - tw / 2.0, 0), w - tw)))
+    out[top:bottom, left:left + tw] = part
+    return out
+
+
+def grid_of(rgb, lo=6.0, hi=40.0):
+    """The pixel grid a generated pixel-art picture was drawn on: (block size, x phase, y phase) in
+    the picture's pixels, fractional (a model's grid is rarely a whole number: ~18.4 px a block on a
+    768 x 1024 picture), from where its colour edges fall: the block size whose lines catch the
+    most edges for their number, the smallest of those within 15% of the best (a multiple of the
+    block catches as many). None when no grid shows."""
+    a = rgb.astype(int)
+    ex = (np.abs(np.diff(a, axis=1)).sum(2) > 40).sum(0).astype(float)   # edges between column x and x+1
+    ey = (np.abs(np.diff(a, axis=0)).sum(2) > 40).sum(1).astype(float)
+    if ex.sum() == 0 or ey.sum() == 0:
+        return None
+
+    def near(hist):
+        return hist + np.roll(hist, 1) + np.roll(hist, -1)   # an edge a pixel off the line counts
+
+    nx, ny = near(ex), near(ey)
+
+    def best_phase(n, mean, p):
+        best = (0.0, 0.0)
+        for o in np.arange(0.0, p, 0.5):
+            idx = np.round(np.arange(o, len(n) - 1, p)).astype(int)
+            s = n[idx].mean() / (mean * 3.0)
+            if s > best[0]:
+                best = (s, o)
+        return best
+    found = []
+    for p in np.arange(lo, hi, 0.1):
+        sx, ox = best_phase(nx, ex.mean(), p)
+        sy, oy = best_phase(ny, ey.mean(), p)
+        found.append((sx + sy, float(p), ox + 1.0, oy + 1.0))
+    top = max(f[0] for f in found)
+    if top < 3.0:
+        return None
+    for s, p, ox, oy in found:
+        if s >= top * 0.85:
+            # refine: the best size within 0.5 of the first good one
+            close = [f for f in found if abs(f[1] - p) <= 0.5]
+            return max(close)[1:]
+    return None
+
+
+def sample_grid(rgb, mask, grid):
+    """`rgb` read one pixel a block at each block's middle (no mixing: the picture's own pixels);
+    a block is the figure where its middle is."""
+    p, ox, oy = grid
+    xs = np.round(np.arange(ox % p + p / 2.0, rgb.shape[1] - 1, p)).astype(int)
+    ys = np.round(np.arange(oy % p + p / 2.0, rgb.shape[0] - 1, p)).astype(int)
+    out = np.zeros((len(ys), len(xs), 4), np.uint8)
+    r = max(1, int(p * 0.3))   # the block's inner part, clear of the blurred edges between blocks
+    for j, y in enumerate(ys):
+        for i, x in enumerate(xs):
+            m = mask[y - r:y + r + 1, x - r:x + r + 1]
+            if m.mean() < 0.5:
+                continue
+            px = rgb[y - r:y + r + 1, x - r:x + r + 1][m] // 8   # near colours together
+            keys, counts = np.unique(px, axis=0, return_counts=True)
+            top = keys[counts.argmax()]
+            pick = rgb[y - r:y + r + 1, x - r:x + r + 1][m][(px == top).all(1)]
+            out[j, i, :3] = np.median(pick, axis=0)   # the block's most common colour, a dark eye or line kept whole
+            out[j, i, 3] = 255
+    return out
+
+
+def place(small, ref_img):
+    """The figure of `small` (already at the game's pixel size) put on a frame the size of `ref_img`
+    as it is, no scaling: its feet on the code's figure's lowest row, its middle over the code's
+    middle. Too big for the frame: brought down by blocks to fit (`fit`)."""
+    h, w = ref_img.shape[:2]
+    ys, xs = np.nonzero(small[..., 3] > 0)
+    out = np.zeros((h, w, 4), np.uint8)
+    if len(ys) == 0:
+        return out
+    part = small[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    ph, pw = part.shape[:2]
+    ry, rx = np.nonzero(ref_img[..., 3] > 0)
+    bottom = ry.max() + 1
+    if ph > bottom or pw > w:
+        return None
+    mid = (rx.min() + rx.max() + 1) / 2.0
+    left = int(round(min(max(mid - pw / 2.0, 0), w - pw)))
+    region = out[bottom - ph:bottom, left:left + pw]
+    region[part[..., 3] > 0] = part[part[..., 3] > 0]
+    return out
+
+
+def clean(raw_path, ref_img, colours=20, fitted=True):
     """ComfyUI's picture at `raw_path` back to the game's picture (the size of `ref_img`, an RGBA
-    array of the code's picture)."""
+    array of the code's picture). A pixel-art picture on a grid of its own (`grid_of`) is read a
+    pixel a block, kept at that size and stood on the code's feet (`place`): the model's pixels as
+    drawn. Otherwise fitted to the code's figure's height and feet (`fit`), or with `fitted` False
+    the whole frame by blocks moved to lie over it best (`align`)."""
     rgb = np.asarray(Image.open(raw_path).convert("RGB"))
     mask = ground_mask(rgb)
     h, w = ref_img.shape[:2]
+    if fitted:
+        grid = grid_of(rgb)
+        if grid is not None:
+            put = place(sample_grid(rgb, mask, grid), ref_img)
+            if put is not None:
+                return palette(put, colours)
+        return palette(fit(rgb, mask, ref_img), colours)
     small = to_blocks(rgb, mask, (w, h))
     small = palette(small, colours)
     small, _ = align(small, ref_img, 4 * max(1, h // 32))
@@ -259,6 +391,7 @@ def main(argv):
     ap.add_argument("--ref-scale", type=int, default=0, help="the reference sent at this many times the code's picture (default: the engine's height, 32x for Qwen, 24x for SD)")
     ap.add_argument("--ref-smooth", action="store_true", help="scale the reference up smoothly, not by blocks, so the model redraws rather than copies its pixels")
     ap.add_argument("--clean-only", action="store_true")
+    ap.add_argument("--no-fit", action="store_true", help="clean the whole frame by blocks, moved over the code's picture, instead of fitting the figure to its height and feet")
     ap.add_argument("--install", action="store_true", help="copy the cleaned pictures to art/sprites/")
     args = ap.parse_args(argv)
     eng = ENGINES[args.engine]
@@ -308,7 +441,7 @@ def main(argv):
         if not os.path.exists(raw):
             print(f"{p['key']}: no raw picture, left out")
             continue
-        new = clean(raw, ref_img, colours)
+        new = clean(raw, ref_img, colours, not args.no_fit)
         dest = os.path.join(args.out, "sprites", p["override"].replace("art/sprites/", "", 1))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         Image.fromarray(new, "RGBA").save(dest)
