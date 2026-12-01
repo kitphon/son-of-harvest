@@ -50,14 +50,14 @@ func _override() -> void:
 	wrong.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
 	ArtOverride.clear()
 	check(PlaceholderArt._picture(key, key).get_data() == made.get_data(), "override: a file of another size is left out, the code's kept")
-	# A figure drawn at 48 x 64 (FIGURE_DENSITY): taken, shown at the same size in both views.
+	# A figure drawn at 48 x 64 (one of FIGURE_DENSITIES): taken, shown at the same size in both views.
 	var fine := Image.create(made.get_width() * 2, made.get_height() * 2, false, Image.FORMAT_RGBA8)
 	fine.fill(Color(0, 0, 0, 0))
 	fine.fill_rect(Rect2i(12, 8, 24, 54), Color(0.3, 0.3, 0.7))
 	fine.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
 	ArtOverride.clear()
 	var big := PlaceholderArt._picture(key, key)
-	check(PlaceholderArt.FIGURE_DENSITY == 2 and big.get_size() == PlaceholderArt.FIGURE_SIZE * 2 and _near(big.get_pixel(20, 30), Color(0.3, 0.3, 0.7)),
+	check(PlaceholderArt.FIGURE_DENSITY == 4 and PlaceholderArt.FIGURE_DENSITIES == [2, 4] and big.get_size() == PlaceholderArt.FIGURE_SIZE * 2 and _near(big.get_pixel(20, 30), Color(0.3, 0.3, 0.7)),
 		"override: a figure's file at 48 x 64 takes its place")
 	check(PlaceholderArt.code_image(key).get_data() == made.get_data(), "override: code_image keeps the code's picture (the references)")
 	var small_tex := ImageTexture.create_from_image(made)
@@ -79,6 +79,27 @@ func _override() -> void:
 	var r_big := Rect2(s2.offset * s2.scale, Vector2(big_tex.get_size()) * s2.scale)
 	check(r_small == r_big and r_small.position == at and s2.scale == Vector2(0.5, 0.5), "override: flat, a 48 x 64 figure at half scale over the same pixels")
 	s2.free()
+	# The art size, 96 x 128 (FIGURE_DENSITY 4), and the game drawn at the screen's resolution.
+	var hd := Image.create(made.get_width() * 4, made.get_height() * 4, false, Image.FORMAT_RGBA8)
+	hd.fill(Color(0, 0, 0, 0))
+	hd.fill_rect(Rect2i(24, 16, 48, 108), Color(0.7, 0.3, 0.3))
+	hd.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	ArtOverride.clear()
+	var hd_img := PlaceholderArt._picture(key, key)
+	var hd_tex := ImageTexture.create_from_image(hd_img)
+	var s4: Sprite3D = FW.make_figure(hd_tex)
+	check(hd_img.get_size() == PlaceholderArt.FIGURE_SIZE * 4 and _near(hd_img.get_pixel(40, 60), Color(0.7, 0.3, 0.3)) and PlaceholderArt.figure_density(hd_tex) == 4
+		and is_equal_approx(s4.texture.get_height() * s4.pixel_size, h_small) and is_equal_approx(s4.offset.y * s4.pixel_size, off_small),
+		"override: a figure's file at 96 x 128 takes its place, as tall in the world")
+	s4.free()
+	var odd := Image.create(made.get_width() * 3, made.get_height() * 3, false, Image.FORMAT_RGBA8)
+	odd.fill(Color.RED)
+	odd.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	ArtOverride.clear()
+	check(PlaceholderArt._picture(key, key).get_data() == made.get_data(), "override: a figure at three times the size is left out")
+	check(str(ProjectSettings.get_setting("display/window/stretch/mode")) == "canvas_items"
+		and int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 480,
+		"the 3D and the 2D drawn at the screen's resolution (canvas_items), the layout still 480 x 270")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
 	# Not a figure: twice the size is left out.
 	var item := "item:turnip"

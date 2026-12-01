@@ -98,7 +98,8 @@ effect the moment it changes and saved to `user://settings.json` (version 2; a v
   with `=`), to see a longer language on screen; test_lang checks the screens with it.
   How the English itself is written (spelling, names, messages): docs/STYLE_EN.md.
 - Display: Window, Full screen (exclusive) or Borderless (a window over the whole screen).
-- Window size: 2x / 3x / 4x the 480 x 270 picture, while the display is a window. Sizes bigger
+- Window size: 2x / 3x / 4x the 480 x 270 layout, while the display is a window (the 3D and the
+  pictures are drawn at the window's own pixels, so a bigger window is a sharper picture). Sizes bigger
   than the screen are left out of the row; a saved size that doesn't fit shows (and is) the
   biggest that does, and comes back on a bigger screen.
 - V-sync on / off; FPS limit Off / 30 / 60 / 120 / 144 (with v-sync on the screen's rate caps

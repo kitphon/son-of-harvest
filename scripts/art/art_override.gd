@@ -10,9 +10,10 @@ extends RefCounted
 ## The farmer's keys carry their look (FarmerLooks.cache_key: "@<signature>" for a look other
 ## than the default, "@towel" in the bathing towel), so a file is for that look only:
 ## art/sprites/player/front/walk/1.png is the default look's. It must be the size of the picture
-## it replaces, or for a figure (the farmer, a villager, the little one: 24 x 32) twice it, 48 x 64
-## (PlaceholderArt.FIGURE_DENSITY: drawn finer at the same size in the world; the feet, hands and
-## rod tips stay measured on the 24 x 32 grid); a file of another size is left out with a warning. The rest (normal maps for the HD-2D light,
+## it replaces, or for a figure (the farmer, a villager, the little one: 24 x 32) four times it,
+## 96 x 128, or twice, 48 x 64 (PlaceholderArt.FIGURE_DENSITIES: drawn finer at the same size in the
+## world; the feet, hands and rod tips stay measured on the 24 x 32 grid); a file of another size
+## is left out with a warning. The rest (normal maps for the HD-2D light,
 ## the rim, the night lift) works on it as on the code's.
 ##
 ## A file imported by Godot (res://, as an export holds it) is loaded as a resource; one dropped

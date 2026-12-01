@@ -17,9 +17,9 @@ ComfyUI running (default http://127.0.0.1:8188) with the models named in --unet 
      LoRA (`--lora-weight`), img2img redrawing `--denoise` of the reference;
   3. saves ComfyUI's picture to build/art_gen/raw/<name>.png;
   4. cleans it back to a game picture (`clean`): the plain ground made transparent, down to the
-     manifest's `art_size` (48 x 64, drawn finer at the same size in the world; `--small` the
+     manifest's `art_size` (96 x 128, drawn finer at the same size in the world; `--small` the
      code's 24 x 32) by blocks (each block's middle colour), the colours cut to a palette
-     (`--colours`: 32 at 48 x 64, 20 at 24 x 32), the figure moved to lie where the code's picture
+     (`--colours`: 20 at 24 x 32, 32 at 48 x 64, 64 at 96 x 128), the figure moved to lie where the code's picture
      lies scaled up (its feet on the same rows), into build/art_gen/sprites/<the override path>;
   5. writes build/art_gen/review.png: the code's picture beside the new one for each key, 6x.
 Nothing goes into the game until `--install` copies the cleaned pictures to art/sprites/ (the
@@ -323,7 +323,10 @@ def clean(raw_path, ref_img, colours=20, fitted=True):
     h, w = ref_img.shape[:2]
     if fitted:
         grid = grid_of(rgb)
-        if grid is not None:
+        ry = np.nonzero(ref_img[..., 3] > 0)[0]
+        if grid is not None and (mask.any(1).sum() / grid[0]) >= 0.8 * (ry.max() + 1 - ry.min()):
+            # the model's own pixels are as fine as the target's: read them as drawn; a coarser
+            # grid than the target (a 96 x 128 frame) is fitted from the full picture instead
             put = place(sample_grid(rgb, mask, grid), ref_img)
             if put is not None:
                 return palette(put, colours)
@@ -419,7 +422,7 @@ def main(argv):
         small = color.resize((p["size"][0], p["size"][1]), Image.NEAREST)
         target = p["size"] if args.small else p.get("art_size", p["size"])
         ref_img = np.asarray(small.resize((target[0], target[1]), Image.NEAREST))   # the code's picture at the size drawn
-        colours = args.colours or (20 if target[1] <= p["size"][1] else 32)
+        colours = args.colours or {1: 20, 2: 32}.get(target[1] // p["size"][1], 64)
         scale = args.ref_scale or max(1, eng["ref_height"] // p["size"][1])
         raw = os.path.join(raw_dir, name + ".png")
         if not args.clean_only:

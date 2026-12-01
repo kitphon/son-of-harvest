@@ -10,6 +10,40 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-01 — The game drawn at the screen's resolution; figures' art at 96 x 128
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user wanted the in-game farmer as detailed as the AI's picture of the chibi design.
+  Measured: at the same size on screen a 96 x 128 picture made from it shows the same detail
+  (eyes, smile, the radish crest), but at 480 x 270 the farmer was only about 55 px tall. The
+  user chose to render at the screen's resolution over bringing the camera closer.
+- Done:
+  - project.godot: window/stretch/mode viewport -> canvas_items. The 480 x 270 base stays the
+    layout (UI, HUD, flat view camera, the 2x / 3x / 4x window sizes, integer scale), scaled up
+    whole; the 3D and every texture are drawn at the window's pixels. Movie Maker frames are
+    now the window's size (1440 x 810).
+  - PlaceholderArt.FIGURE_DENSITY 4 (96 x 128) and FIGURE_DENSITIES [2, 4]: a figure's file may
+    be 48 x 64 or 96 x 128 (three times the size is left out); figure_density / set_figure carry
+    it to both views as before.
+  - tools/art_refs.gd art_size [96, 128]; tools/comfy_batch.py 64 colours at that size and the
+    full picture fitted when the model's own grid is coarser than the target.
+  - Docs: ART_DIRECTION (resolution, the decision row), ART_PIPELINE 1-3, AGENTS (art files,
+    screenshot size), README (window size).
+- Checked:
+  - Frames through tools/hidden_run.sh with canvas_items against the same at 480 x 270: day, the
+    evening rim, the night lift and the window pools (the farmer at 21:00 matches the 480 x 270
+    frame), the mine, the flat view at night, Lantern Night, the pause menu, the text box, rain.
+    The UI is the same layout 3x and crisp; the 3D edges and light are finer.
+  - The chibi farmer's front idle at 96 x 128 (made by comfy_batch from the AI picture) in both
+    views: the eyes, smile and white radish show. Trial file not committed.
+  - test_art_files: 96 x 128 taken and as tall in the world, three times left out, the stretch
+    mode and the 480 x 270 base.
+  - All 47 tests print OK (0 failed), none with a script error; the four smoke runs show 0
+    ERROR; the windowed run (tools/hidden_run.sh, --demo) exits 0.
+- Not measured: the frame rate at 1080p or 4K (the 3D now fills every screen pixel; on the
+  user's RTX 4060 Ti the hidden runs ran at their usual speed). A render-scale setting can come
+  if a slower machine needs it.
+- Left / next: the farmer's poses at 96 x 128 from design C, for the user to approve.
+
 ## 2026-12-01 — ComfyUI clean-up: the figure fitted to the feet, the model's own grid, white kept
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Context: the user found the code's farmer plain and picked a chibi concept (C of four made on

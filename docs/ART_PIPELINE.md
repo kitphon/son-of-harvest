@@ -19,14 +19,14 @@ place (`ArtOverride.path_of`):
 | `player:front:idle:0` in the bathing towel | `art/sprites/player/front/idle/0@towel.png` |
 
 Rules:
-- **The figures are drawn at 48 x 64** (the user, 2026-12-01; `PlaceholderArt.FIGURE_DENSITY`),
-  twice the code's 24 x 32 each way, and shown at the same size in the world: the 3D view halves
-  the sprite's pixel size (`FarmWorld.set_figure`), the flat view halves its scale
-  (`FlatLight.set_figure`). The 3D view shows a figure at about 1.9 screen pixels a 24 x 32
-  pixel, so 48 x 64 lands near one to one and its detail shows there; the flat view draws at
-  480 x 270 one to one, so there it shows at half (every other pixel). The game still measures the
-  feet, hands, held item and rod tip on the 24 x 32 grid (FigureArt), so draw on the code's pose
-  scaled up. A figure file at 24 x 32 works too.
+- **The figures are drawn at 96 x 128** (the user, 2026-12-01; `PlaceholderArt.FIGURE_DENSITY`
+  4), four times the code's 24 x 32 each way, and shown at the same size in the world: the 3D
+  view divides the sprite's pixel size (`FarmWorld.set_figure`), the flat view its scale
+  (`FlatLight.set_figure`). The game draws at the screen's resolution (stretch mode
+  `canvas_items`), where a 24 x 32 pixel is about 5 screen pixels at 1440 x 810 and 7 at
+  1920 x 1080, so 96 x 128 shows its detail in both views. 48 x 64 (FIGURE_DENSITIES) and 24 x 32
+  files work too. The game still measures the feet, hands, held item and rod tip on the 24 x 32
+  grid (FigureArt), so draw on the code's pose scaled up.
 - **Everything else the same size as the code's picture.** A file of another size is left out,
   with a warning in the log, and the code's picture is kept. Mixed sizes inside one walk cycle
   work but look uneven; draw a set at one size.
@@ -56,7 +56,7 @@ some figures only), scaled up 16 times (24 x 32 -> 384 x 512; `--scale=N`):
 - `<name>_mask.png`: the figure white on black: a mask, ControlNet's silhouette.
 - `sheet_<who>.png`: each figure's pictures in rows, one row a pose, its views side by side.
 - `manifest.json`: every key with its files, the code's size (`size`, 24 x 32), the size to draw
-  it at (`art_size`, 48 x 64), scale, where the finished PNG goes (`override`) and a prompt stub
+  it at (`art_size`, 96 x 128), scale, where the finished PNG goes (`override`) and a prompt stub
   (who, view, pose, frame). The references are always the code's pictures, a drawn file or not
   (`PlaceholderArt.code_image`).
 
@@ -86,8 +86,9 @@ With ComfyUI running (`--server`, default http://127.0.0.1:8188), for each pictu
    the second image (an approved picture of the character, for the same face and clothes);
 3. the output kept in `build/art_gen/raw/`;
 4. cleaned back to the game's picture: the ground made transparent, down to the manifest's
-   `art_size`, 48 x 64 (`--small`: 24 x 32), by blocks (each block's middle colour), the colours cut
-   to `--colours` (32 at 48 x 64, 20 at 24 x 32), moved to lie over the code's picture scaled up
+   `art_size`, 96 x 128 (`--small`: 24 x 32), by blocks (each block's middle colour), the colours cut
+   to `--colours` (64 at 96 x 128, 32 at 48 x 64, 20 at 24 x 32); a model's own pixel grid coarser
+   than the target is fitted from the full picture, not read a block a pixel, moved to lie over the code's picture scaled up
    (the feet on its rows), into `build/art_gen/sprites/`;
    The clean-up (2026-12-01, after the chibi farmer trials): the ground is only the
    ground-coloured pixels joined to the border (a white radish crest or the whites of the eyes

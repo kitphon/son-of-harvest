@@ -9,7 +9,7 @@ extends SceneTree
 ##   <name>_mask.png   the figure white on black (a mask, ControlNet's silhouette).
 ## <name> is the key with ":" made "_" (player_front_walk_1). manifest.json lists every key with
 ## its files, the code's picture's size (`size`, 24 x 32), the size to draw it at (`art_size`,
-## 48 x 64: PlaceholderArt.FIGURE_DENSITY; 24 x 32 works too), the scale, where the finished PNG
+## 96 x 128: PlaceholderArt.FIGURE_DENSITY; 48 x 64 and 24 x 32 work too), the scale, where the finished PNG
 ## goes for the game to use it (ArtOverride.path_of) and a prompt stub (who, view, pose, frame). sheet_<who>.png lays
 ## each figure's colour pictures out in rows, one row a pose (its views side by side), for a look over them all.
 ## `--who=player,tome` some figures only; `--villager-poses` the villagers' work poses too (their

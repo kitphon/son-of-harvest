@@ -28,13 +28,14 @@ static func image(key: String) -> Image:
 
 
 ## The picture of `key` (cache key `ck`): a drawn file in its place if there is one
-## (ArtOverride: art/sprites/..., the code's picture's size, or for a figure FIGURE_DENSITY times
-## it), else the code's.
+## (ArtOverride: art/sprites/..., the code's picture's size, or for a figure one of
+## FIGURE_DENSITIES times it), else the code's.
 static func _picture(key: String, ck: String) -> Image:
 	var made := _make(key)
 	var sizes: Array[Vector2i] = [made.get_size()]
 	if is_figure(key):
-		sizes.append(made.get_size() * FIGURE_DENSITY)
+		for d in FIGURE_DENSITIES:
+			sizes.append(made.get_size() * d)
 	var drawn := ArtOverride.image(ck, sizes) if ArtOverride.has_file(ck) else null
 	return drawn.duplicate() as Image if drawn != null else made
 
@@ -356,13 +357,16 @@ static func _draw(w: int, h: int, rects: Array) -> Image:
 ## The farmer and villager figures are drawn by FigureArt (24 x 32, front / back, four
 ## directions with the mirror); these keep the older calls working.
 const FIGURE_SIZE := Vector2i(FigureArt.W, FigureArt.H)
-## A figure's drawn picture may be this many times FIGURE_SIZE, 48 x 64 (the user, 2026-12-01, for
-## generated and hand-drawn art): the 3D view shows a figure at about 1.9 screen pixels a 24 x 32
-## pixel, so 48 x 64 lands near one to one and its detail shows. It is drawn at the same size in
-## the world (figure_density: the 3D sprite's pixel_size, the flat view's scale); the hands, feet,
-## held items and rod tips stay measured on the 24 x 32 grid (FigureArt), so a drawn picture keeps
-## the code's pose. The flat view draws at 480 x 270 one to one, so there it shows at half.
-const FIGURE_DENSITY := 2
+## A figure's drawn picture is this many times FIGURE_SIZE, 96 x 128 (the user, 2026-12-01, for
+## generated and hand-drawn art; 48 x 64 first, then the game rendered at the screen's
+## resolution: project.godot's stretch mode canvas_items, the layout still 480 x 270). A 24 x 32
+## pixel is about 5 screen pixels at 1440 x 810 and 7 at 1920 x 1080, so 96 x 128 shows its detail
+## at one to two screen pixels a texel in both views. Drawn at the same size in the world
+## (figure_density: the 3D sprite's pixel_size, the flat view's scale); the hands, feet, held items
+## and rod tips stay measured on the 24 x 32 grid (FigureArt), so a drawn picture keeps the code's
+## pose. FIGURE_DENSITIES: the sizes a drawn file may be (48 x 64 still works).
+const FIGURE_DENSITY := 4
+const FIGURE_DENSITIES: Array[int] = [2, 4]
 const FIGURE_KINDS: Array[String] = ["player:", "villager:", "child:figure:"]
 
 
@@ -375,7 +379,7 @@ static func is_figure(key: String) -> bool:
 
 
 ## How many texture pixels a figure picture `tex` has to a FIGURE_SIZE pixel: 1 for the code's
-## 24 x 32, FIGURE_DENSITY for a 48 x 64 drawn one.
+## 24 x 32, 2 for a 48 x 64 drawn one, 4 for a 96 x 128 one.
 static func figure_density(tex: Texture2D) -> int:
 	if tex == null:
 		return 1

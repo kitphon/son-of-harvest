@@ -125,7 +125,9 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   the sound threads): `bash tools/hidden_run.sh --path . --quit-after 150 -- --demo`
   must exit 0 (a crash shows as exit 139 / signal 11).
 - Screenshot: `bash tools/hidden_run.sh --path . --write-movie shots/frame.png
-  --fixed-fps 30 --quit-after 20 -- --demo` writes `shots/frameNNNNNNNN.png` (git-ignored). `--demo`
+  --fixed-fps 30 --quit-after 20 -- --demo` writes `shots/frameNNNNNNNN.png` (git-ignored; at the
+  window's size, 1440 x 810: the game draws at the screen's resolution, stretch mode
+  `canvas_items`, its layout 480 x 270 scaled 3x). `--demo`
   starts at 10:00 with planted plots (without `--demo` the frame shows the title screen);
   add `--weather=rain` (storm, snow, blizzard) to force the weather, `--no-flashes` to turn
   lightning off, `--wet=1.0` (0..1) to force the wet look of rain (darker, glossier ground, roofs and stone; still none indoors or with snow lying; `--demo --map=town --weather=rain --time=11:00` is the real thing, `--time=6:30` half wet), `--snow=N` (0..100) for that much snow lying (on the farm and the outdoor
@@ -197,8 +199,8 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   `shots/` afterwards.
 - Drawn art (docs/ART_PIPELINE.md): a PNG at `art/sprites/<key with ":" as "/">.png` takes the
   place of that PlaceholderArt key's picture, at the same size, or for a figure (`player:`,
-  `villager:`, `child:figure:`) at 48 x 64, twice it, shown at the same size in both views
-  (PlaceholderArt.FIGURE_DENSITY; FarmWorld.set_figure / FlatLight.set_figure; ArtOverride; a file of another
+  `villager:`, `child:figure:`) at 96 x 128, four times it (or 48 x 64), shown at the same size in
+  both views (PlaceholderArt.FIGURE_DENSITY / FIGURE_DENSITIES; FarmWorld.set_figure / FlatLight.set_figure; ArtOverride; a file of another
   size is left out with a warning); `res://tests/test_art_files.gd` must print
   `test_art_files: OK (0 failed)`. Reference pictures of every figure for making it (colour,
   line art, mask, 16x, a sheet and manifest.json with prompt stubs and target paths):
