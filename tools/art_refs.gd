@@ -8,8 +8,9 @@ extends SceneTree
 ##   <name>_line.png   black lines on white: the outline and the drawn part lines (ControlNet lineart);
 ##   <name>_mask.png   the figure white on black (a mask, ControlNet's silhouette).
 ## <name> is the key with ":" made "_" (player_front_walk_1). manifest.json lists every key with
-## its files, the picture's size, the scale, where the finished 24 x 32 PNG goes for the game to
-## use it (ArtOverride.path_of) and a prompt stub (who, view, pose, frame). sheet_<who>.png lays
+## its files, the code's picture's size (`size`, 24 x 32), the size to draw it at (`art_size`,
+## 48 x 64: PlaceholderArt.FIGURE_DENSITY; 24 x 32 works too), the scale, where the finished PNG
+## goes for the game to use it (ArtOverride.path_of) and a prompt stub (who, view, pose, frame). sheet_<who>.png lays
 ## each figure's colour pictures out in rows, one row a pose (its views side by side), for a look over them all.
 ## `--who=player,tome` some figures only; `--villager-poses` the villagers' work poses too (their
 ## idle and walk always); `--scale=N`.
@@ -52,7 +53,7 @@ func _run() -> void:
 	var manifest: Array[Dictionary] = []
 	var by_who := {}
 	for k in keys:
-		var img: Image = PlaceholderArt.image(k.key).duplicate()
+		var img: Image = PlaceholderArt.code_image(k.key)
 		var name := str(k.key).replace(":", "_")
 		_save(scaled(img, _scale), name + "_color.png")
 		_save(scaled(line_art(img), _scale), name + "_line.png")
@@ -60,6 +61,7 @@ func _run() -> void:
 		var e: Dictionary = k.duplicate()
 		e.merge({"files": {"color": name + "_color.png", "line": name + "_line.png", "mask": name + "_mask.png"},
 			"size": [img.get_width(), img.get_height()], "scale": _scale,
+			"art_size": [img.get_width() * PlaceholderArt.FIGURE_DENSITY, img.get_height() * PlaceholderArt.FIGURE_DENSITY],
 			"override": ArtOverride.path_of(FarmerLooks.cache_key(k.key)).trim_prefix("res://")})
 		manifest.append(e)
 		if not by_who.has(k.who):

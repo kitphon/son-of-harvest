@@ -241,7 +241,7 @@ func draw_stage(c: Control) -> void:
 ## A figure (farmer, villager) standing with its feet at `feet`.
 func _figure(c: Control, key: String, feet: Vector2) -> void:
 	var size := Vector2(PlaceholderArt.FIGURE_SIZE) * SCALE
-	_sprite(c, key, feet - Vector2(size.x / 2.0, size.y))
+	c.draw_texture_rect(PlaceholderArt.tex(key), Rect2(feet - Vector2(size.x / 2.0, size.y), size), false)   # a 48 x 64 drawn one at the same size
 
 
 func _sprite(c: Control, key: String, at: Vector2) -> void:

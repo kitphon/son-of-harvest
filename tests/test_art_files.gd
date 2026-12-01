@@ -1,7 +1,7 @@
 extends SceneTree
 ## Drawn art in place of the code's (ArtOverride, docs/ART_PIPELINE.md): a PNG named by a
 ## picture's key takes its place at the same size, a file of another size or none keeps the
-## code's; and the reference pictures for making that art (tools/art_refs.gd): every figure key,
+## code's (a figure may be 48 x 64, drawn finer at the same size in both views); and the reference pictures for making that art (tools/art_refs.gd): every figure key,
 ## its prompt and files, the line art and the mask.
 
 var failures := 0
@@ -50,7 +50,47 @@ func _override() -> void:
 	wrong.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
 	ArtOverride.clear()
 	check(PlaceholderArt._picture(key, key).get_data() == made.get_data(), "override: a file of another size is left out, the code's kept")
+	# A figure drawn at 48 x 64 (FIGURE_DENSITY): taken, shown at the same size in both views.
+	var fine := Image.create(made.get_width() * 2, made.get_height() * 2, false, Image.FORMAT_RGBA8)
+	fine.fill(Color(0, 0, 0, 0))
+	fine.fill_rect(Rect2i(12, 8, 24, 54), Color(0.3, 0.3, 0.7))
+	fine.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	ArtOverride.clear()
+	var big := PlaceholderArt._picture(key, key)
+	check(PlaceholderArt.FIGURE_DENSITY == 2 and big.get_size() == PlaceholderArt.FIGURE_SIZE * 2 and _near(big.get_pixel(20, 30), Color(0.3, 0.3, 0.7)),
+		"override: a figure's file at 48 x 64 takes its place")
+	check(PlaceholderArt.code_image(key).get_data() == made.get_data(), "override: code_image keeps the code's picture (the references)")
+	var small_tex := ImageTexture.create_from_image(made)
+	var big_tex := ImageTexture.create_from_image(big)
+	check(PlaceholderArt.figure_density(small_tex) == 1 and PlaceholderArt.figure_density(big_tex) == 2, "override: a figure picture's density from its height")
+	var FW: GDScript = load("res://scripts/world3d/farm_world.gd")   # loaded once Game is up (it names Game)
+	var s3: Sprite3D = FW.make_figure(small_tex)
+	var h_small := s3.texture.get_height() * s3.pixel_size
+	var off_small := s3.offset.y * s3.pixel_size
+	FW.set_figure(s3, big_tex)
+	check(is_equal_approx(s3.texture.get_height() * s3.pixel_size, h_small) and is_equal_approx(s3.offset.y * s3.pixel_size, off_small)
+		and is_equal_approx(s3.pixel_size, float(FW.FIGURE_PX) / 2.0), "override: 3D, a 48 x 64 figure as tall in the world, feet on the ground")
+	s3.free()
+	var s2 := Sprite2D.new()
+	var at := Vector2(-12, -30)
+	FlatLight.set_figure(s2, small_tex, at)
+	var r_small := Rect2(s2.offset * s2.scale, Vector2(small_tex.get_size()) * s2.scale)
+	FlatLight.set_figure(s2, big_tex, at)
+	var r_big := Rect2(s2.offset * s2.scale, Vector2(big_tex.get_size()) * s2.scale)
+	check(r_small == r_big and r_small.position == at and s2.scale == Vector2(0.5, 0.5), "override: flat, a 48 x 64 figure at half scale over the same pixels")
+	s2.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	# Not a figure: twice the size is left out.
+	var item := "item:turnip"
+	var item_made := PlaceholderArt._make(item)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(item)).get_base_dir())
+	var item_big := Image.create(item_made.get_width() * 2, item_made.get_height() * 2, false, Image.FORMAT_RGBA8)
+	item_big.fill(Color.RED)
+	item_big.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(item)))
+	ArtOverride.clear()
+	check(not PlaceholderArt.is_figure(item) and PlaceholderArt.is_figure(key) and PlaceholderArt.is_figure("child:figure:toddler")
+		and PlaceholderArt._picture(item, item).get_data() == item_made.get_data(), "override: only a figure may be twice the size")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(item)))
 	ArtOverride.root = ArtOverride.ROOT
 	ArtOverride.clear()
 
@@ -76,8 +116,8 @@ func _refs() -> void:
 		and AR.figure_keys(["tome"], true).size() > tome.size(), "refs: each villager's idle and walk front and back, their work poses on asking")
 	var sizes_ok := true
 	for k in keys:
-		var img := PlaceholderArt.image(k.key)
-		sizes_ok = sizes_ok and img.get_size() == PlaceholderArt.FIGURE_SIZE and str(k.prompt).contains(str(k.pose).replace("_", " "))
+		var img := PlaceholderArt.code_image(k.key)
+		sizes_ok = sizes_ok and img.get_size() == PlaceholderArt.FIGURE_SIZE and str(k.prompt).contains(str(k.pose).replace("_", " ")) and PlaceholderArt.is_figure(k.key)
 	check(sizes_ok, "refs: every key draws a 24 x 32 figure and names its pose in the prompt")
 	var tiny := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 	tiny.fill(Color(0, 0, 0, 0))

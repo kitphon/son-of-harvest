@@ -10,6 +10,41 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-01 — Figures drawn at 48 x 64, the same size in the world
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- The user chose 48 x 64 for the figures' drawn art. Measured first: the 3D view shows a figure
+  at about 1.9 screen pixels a 24 x 32 pixel (the farmer about 55 px tall on the 480 x 270 view),
+  so 48 x 64 lands near one to one and its detail shows; the flat view draws one to one, so a
+  48 x 64 picture shows there at half. So the game takes 48 x 64 drawn files and draws them at the
+  same size, and the code's own 24 x 32 pictures stay as they were (no look change without art).
+- Done:
+  - PlaceholderArt: FIGURE_DENSITY 2, is_figure (`player:`, `villager:`, `child:figure:`),
+    figure_density(tex) from the texture's height, code_image (the code's picture, never a file).
+    A figure's file may be 24 x 32 or 48 x 64; anything else, and twice the size for a
+    non-figure, is left out with a warning (ArtOverride.image takes a list of sizes).
+  - 3D: FarmWorld.set_figure (texture, pixel_size FIGURE_PX / density, offset), used by
+    make_figure, Main3D's farmer each frame and VillagerSprites. Everything that measures a
+    sprite as texture size x pixel_size (the night lift and rim quads, the shadow, extents, the
+    stretch) follows it.
+  - Flat: FlatLight.set_figure (scale 1 / density, offset x density) for the farmer (Player,
+    FIGURE_OFFSET) and the villagers / the little one (VillagerView, its light measured on the
+    24 x 32 height); the mochi screen draws figures at FIGURE_SIZE.
+  - The hands, feet, held items, lantern and rod tip stay measured on the 24 x 32 grid.
+  - tools/art_refs.gd: the references from code_image; the manifest's `art_size` [48, 64].
+    tools/comfy_batch.py cleans to `art_size` (`--small` 24 x 32), 32 colours at 48 x 64, the
+    reference's size from each engine's height (`ref_height`), the review at the target size.
+- Checked:
+  - test_art_files: a figure's 48 x 64 file taken; code_image ignores it; the density; 3D as tall
+    in the world with the feet on the ground; flat at half scale over the same pixels; an item
+    at twice its size left out.
+  - The smoothed Qwen redraw cleaned to 48 x 64 put in as the farmer's front idle: the 3D and
+    flat frames (through tools/hidden_run.sh) show it the same size and place as the code's,
+    finer in 3D. The trial file was taken out again; no art is committed.
+  - SD 1.5 run to 48 x 64 end to end (build/, 2 s).
+  - All 47 tests print OK (0 failed), none with a script error; the four smoke runs show 0
+    ERROR; the windowed run (tools/hidden_run.sh, --demo) exits 0.
+- Left / next: the art itself at 48 x 64, the farmer first, approved picture by picture.
+
 ## 2026-12-01 — ComfyUI batch: SD 1.5 with M_Pixel (`--engine sd15`)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user downloaded `v1-5-pruned-emaonly.safetensors` from

@@ -16,10 +16,11 @@ ComfyUI running (default http://127.0.0.1:8188) with the models named in --unet 
      `--engine sd15` tools/comfy/sd15_pixel_img2img.json, Stable Diffusion 1.5 with the M_Pixel
      LoRA (`--lora-weight`), img2img redrawing `--denoise` of the reference;
   3. saves ComfyUI's picture to build/art_gen/raw/<name>.png;
-  4. cleans it back to the game's picture (`clean`): the plain ground made transparent, down to the
-     picture's own size by blocks (each block's middle colour), the colours cut to a palette, the
-     figure moved to lie where the code's picture lies (its feet on the same rows), into
-     build/art_gen/sprites/<the manifest's override path>;
+  4. cleans it back to a game picture (`clean`): the plain ground made transparent, down to the
+     manifest's `art_size` (48 x 64, drawn finer at the same size in the world; `--small` the
+     code's 24 x 32) by blocks (each block's middle colour), the colours cut to a palette
+     (`--colours`: 32 at 48 x 64, 20 at 24 x 32), the figure moved to lie where the code's picture
+     lies scaled up (its feet on the same rows), into build/art_gen/sprites/<the override path>;
   5. writes build/art_gen/review.png: the code's picture beside the new one for each key, 6x.
 Nothing goes into the game until `--install` copies the cleaned pictures to art/sprites/ (the
 game's ArtOverride path), after a look at review.png.
@@ -50,11 +51,11 @@ PROMPT = ("Redraw this character as a clean, high quality pixel art game sprite.
 PROMPT_SD = "pixel, pixel art, game sprite, full body, one person, standing, simple white background, dark outline, flat shading, "
 NEGATIVE_SD = ("blurry, lowres, jpeg artifacts, gradient, photo, realistic, 3d, text, watermark, signature, "
                "extra limbs, extra arms, cropped, two people, shadow, background scenery")
-# Each engine's own models and the size the reference goes up to (Qwen works on ~1 MP; SD 1.5 on
-# 512-768 a side, 24 x 32 x 24 = 576 x 768).
+# Each engine's own models and the height the reference goes up to (Qwen works on ~1 MP; SD 1.5 on
+# 512-768 a side: 576 x 768).
 ENGINES = {
-    "qwen": {"prompt": PROMPT, "ref_scale": 32},
-    "sd15": {"prompt": PROMPT_SD, "ref_scale": 24, "ckpt": "v1-5-pruned-emaonly.safetensors",
+    "qwen": {"prompt": PROMPT, "ref_height": 1024},
+    "sd15": {"prompt": PROMPT_SD, "ref_height": 768, "ckpt": "v1-5-pruned-emaonly.safetensors",
              "lora": "pixel_f2.safetensors"},
 }
 
@@ -197,7 +198,7 @@ def clean(raw_path, ref_img, colours=20):
     h, w = ref_img.shape[:2]
     small = to_blocks(rgb, mask, (w, h))
     small = palette(small, colours)
-    small, _ = align(small, ref_img)
+    small, _ = align(small, ref_img, 4 * max(1, h // 32))
     return small
 
 
@@ -222,7 +223,8 @@ def review(rows, out_path, z=6):
     """The code's picture beside the new one, a row a key."""
     if not rows:
         return
-    w, h = rows[0][0].shape[1], rows[0][0].shape[0]
+    w, h = rows[0][1].shape[1], rows[0][1].shape[0]
+    z = max(2, z * 32 // h)
     sheet = Image.new("RGBA", ((w * 2 + 3) * z, (h + 2) * z * len(rows)), (220, 220, 220, 255))
     for i, (old, new) in enumerate(rows):
         for j, a in enumerate((old, new)):
@@ -245,7 +247,8 @@ def main(argv):
     ap.add_argument("--prompt", default="", help="the prompt before the manifest's stub (default: the engine's)")
     ap.add_argument("--negative", default=NEGATIVE_SD, help="sd15: the negative prompt")
     ap.add_argument("--seed", type=int, default=-1)
-    ap.add_argument("--colours", type=int, default=20)
+    ap.add_argument("--colours", type=int, default=0, help="the palette's size (default 32 at 48 x 64, 20 at 24 x 32)")
+    ap.add_argument("--small", action="store_true", help="clean to the code's 24 x 32, not the manifest's art_size (48 x 64)")
     ap.add_argument("--unet", default="qwen_image_edit_2509_fp8_e4m3fn.safetensors")
     ap.add_argument("--clip", default="qwen_2.5_vl_7b_fp8_scaled.safetensors")
     ap.add_argument("--vae", default="qwen_image_vae.safetensors")
@@ -253,14 +256,13 @@ def main(argv):
     ap.add_argument("--ckpt", default="", help="sd15: the checkpoint (default v1-5-pruned-emaonly)")
     ap.add_argument("--lora-weight", type=float, default=0.5, help="sd15: M_Pixel's strength")
     ap.add_argument("--denoise", type=float, default=0.55, help="sd15: how much of the reference is redrawn")
-    ap.add_argument("--ref-scale", type=int, default=0, help="the reference sent at this many times its size (default: the engine's)")
+    ap.add_argument("--ref-scale", type=int, default=0, help="the reference sent at this many times the code's picture (default: the engine's height, 32x for Qwen, 24x for SD)")
     ap.add_argument("--ref-smooth", action="store_true", help="scale the reference up smoothly, not by blocks, so the model redraws rather than copies its pixels")
     ap.add_argument("--clean-only", action="store_true")
     ap.add_argument("--install", action="store_true", help="copy the cleaned pictures to art/sprites/")
     args = ap.parse_args(argv)
     eng = ENGINES[args.engine]
     args.prompt = args.prompt or eng["prompt"]
-    args.ref_scale = args.ref_scale or eng["ref_scale"]
     if args.engine == "sd15":
         args.lora = args.lora or eng["lora"]
         args.ckpt = args.ckpt or eng["ckpt"]
@@ -282,10 +284,13 @@ def main(argv):
         name = p["key"].replace(":", "_")
         color = Image.open(os.path.join(args.refs, p["files"]["color"])).convert("RGBA")
         small = color.resize((p["size"][0], p["size"][1]), Image.NEAREST)
-        ref_img = np.asarray(small)
+        target = p["size"] if args.small else p.get("art_size", p["size"])
+        ref_img = np.asarray(small.resize((target[0], target[1]), Image.NEAREST))   # the code's picture at the size drawn
+        colours = args.colours or (20 if target[1] <= p["size"][1] else 32)
+        scale = args.ref_scale or max(1, eng["ref_height"] // p["size"][1])
         raw = os.path.join(raw_dir, name + ".png")
         if not args.clean_only:
-            big = small.resize((p["size"][0] * args.ref_scale, p["size"][1] * args.ref_scale),
+            big = small.resize((p["size"][0] * scale, p["size"][1] * scale),
                                Image.BICUBIC if args.ref_smooth else Image.NEAREST)
             flat = Image.new("RGB", big.size, (255, 255, 255))
             flat.paste(big, mask=big.split()[3])
@@ -303,7 +308,7 @@ def main(argv):
         if not os.path.exists(raw):
             print(f"{p['key']}: no raw picture, left out")
             continue
-        new = clean(raw, ref_img, args.colours)
+        new = clean(raw, ref_img, colours)
         dest = os.path.join(args.out, "sprites", p["override"].replace("art/sprites/", "", 1))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         Image.fromarray(new, "RGBA").save(dest)

@@ -28,11 +28,22 @@ static func image(key: String) -> Image:
 
 
 ## The picture of `key` (cache key `ck`): a drawn file in its place if there is one
-## (ArtOverride: art/sprites/..., the code's picture's size), else the code's.
+## (ArtOverride: art/sprites/..., the code's picture's size, or for a figure FIGURE_DENSITY times
+## it), else the code's.
 static func _picture(key: String, ck: String) -> Image:
 	var made := _make(key)
-	var drawn := ArtOverride.image(ck, made.get_size()) if ArtOverride.has_file(ck) else null
+	var sizes: Array[Vector2i] = [made.get_size()]
+	if is_figure(key):
+		sizes.append(made.get_size() * FIGURE_DENSITY)
+	var drawn := ArtOverride.image(ck, sizes) if ArtOverride.has_file(ck) else null
 	return drawn.duplicate() as Image if drawn != null else made
+
+
+## The code's own picture of `key`, never a drawn file (the references for drawing: tools/art_refs.gd).
+static func code_image(key: String) -> Image:
+	var img := _make(key)
+	img.convert(Image.FORMAT_RGBA8)
+	return img
 
 
 static func _make(key: String) -> Image:
@@ -345,6 +356,30 @@ static func _draw(w: int, h: int, rects: Array) -> Image:
 ## The farmer and villager figures are drawn by FigureArt (24 x 32, front / back, four
 ## directions with the mirror); these keep the older calls working.
 const FIGURE_SIZE := Vector2i(FigureArt.W, FigureArt.H)
+## A figure's drawn picture may be this many times FIGURE_SIZE, 48 x 64 (the user, 2026-12-01, for
+## generated and hand-drawn art): the 3D view shows a figure at about 1.9 screen pixels a 24 x 32
+## pixel, so 48 x 64 lands near one to one and its detail shows. It is drawn at the same size in
+## the world (figure_density: the 3D sprite's pixel_size, the flat view's scale); the hands, feet,
+## held items and rod tips stay measured on the 24 x 32 grid (FigureArt), so a drawn picture keeps
+## the code's pose. The flat view draws at 480 x 270 one to one, so there it shows at half.
+const FIGURE_DENSITY := 2
+const FIGURE_KINDS: Array[String] = ["player:", "villager:", "child:figure:"]
+
+
+## Whether `key` is a figure's picture (the farmer, a villager, the little one), FIGURE_SIZE big.
+static func is_figure(key: String) -> bool:
+	for k in FIGURE_KINDS:
+		if key.begins_with(k):
+			return true
+	return false
+
+
+## How many texture pixels a figure picture `tex` has to a FIGURE_SIZE pixel: 1 for the code's
+## 24 x 32, FIGURE_DENSITY for a 48 x 64 drawn one.
+static func figure_density(tex: Texture2D) -> int:
+	if tex == null:
+		return 1
+	return maxi(1, tex.get_height() / FIGURE_SIZE.y)
 const VILLAGER_STYLES: Array[String] = ["bun", "short", "headband", "long", "straw_hat"]
 const VILLAGER_OUTFITS: Array[String] = ["kimono", "happi", "shirt_shorts"]
 const VILLAGER_BUILDS: Array[String] = ["adult", "elder", "child"]

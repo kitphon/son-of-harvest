@@ -39,6 +39,7 @@ var held_behind: Sprite2D      # a little one in the arms seen from the back: be
 ## what the farmer carries takes it too, the marks over the head do not.
 var light := Color.WHITE
 const FIGURE_TOP := 2 - PlaceholderArt.FIGURE_SIZE.y   # the picture's top row, from the spot (feet 2 px below)
+const FIGURE_OFFSET := Vector2(-PlaceholderArt.FIGURE_SIZE.x / 2, FIGURE_TOP)   # the picture's top left, from the spot
 
 
 func _exit_tree() -> void:
@@ -61,9 +62,8 @@ func _ready() -> void:
 	figure.show_behind_parent = true   # the target box, lantern, carried item and fishing marks draw over it
 	figure.name = "Figure"
 	figure.centered = false
-	figure.offset = Vector2(-PlaceholderArt.FIGURE_SIZE.x / 2, FIGURE_TOP)
 	figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	figure.texture = PlaceholderArt.tex(anim.key(facing))
+	FlatLight.set_figure(figure, PlaceholderArt.tex(anim.key(facing)), FIGURE_OFFSET)
 	add_child(figure)
 
 
@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 	anim.step(delta, moving, running, Game.body_state() != "fine", Game.holding(), Game.fishing.state, Game.still_pose(), Game.scoop_pose(), Game.swing_pose(), Game.swing_frame(), Game.cradling())
 	if not anim.pose in FarmerAnim.TURNED_POSES or (FarmerAnim.diagonal(heading) and not (facing.x != 0 and facing.x == heading.x or facing.y != 0 and facing.y == heading.y)):
 		heading = facing   # a tool, a meal, a seat...: the four-way picture again; or turned some other way meanwhile
-	figure.texture = PlaceholderArt.tex(anim.key(facing, heading))
+	FlatLight.set_figure(figure, PlaceholderArt.tex(anim.key(facing, heading)), FIGURE_OFFSET)
 	figure.flip_h = FarmerAnim.flips(facing, heading, anim.pose)
 	figure.position = soak_offset()
 	var view := FarmerAnim.view_of(facing, heading, anim.pose)

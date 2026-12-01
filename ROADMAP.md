@@ -25,7 +25,8 @@ a board roof and an indigo noren, and a lidded cedar shipping bin with a straw r
 ## Next up
 [x] 2026-12-01 The ComfyUI batch (tools/comfy_batch.py, Qwen-Image-Edit-2509 from the references, cleaned back to 24 x 32); trial: at 24 x 32 it adds little; see WORKLOG.
 [x] 2026-12-01 The ComfyUI batch's SD 1.5 + M_Pixel engine (`--engine sd15`, ~6 s a picture; at 24 x 32 a variations tool); see WORKLOG.
-[ ] The figures' art size: keep 24 x 32 (AI as sketches) or move to 48 x 64 for generated art (the user's call; docs/ART_PIPELINE.md 3).
+[x] 2026-12-01 The figures' drawn art at 48 x 64 (the user's call): same size in the world, the code's pictures unchanged; see WORKLOG.
+[ ] Drawn figure art at 48 x 64: the farmer's look first (the user's to approve frame by frame; tools/comfy_batch.py makes candidates).
 [x] 2026-12-01 Art pipeline, game side (the user): drawn PNGs in place of the code's key by key (ArtOverride, art/sprites/) and the figures' reference pictures for ComfyUI (tools/art_refs.gd); docs/ART_PIPELINE.md; test_art_files; see WORKLOG.
 [x] 2026-11-30 The figures' HD-2D light in the flat view (the user's pick): the night lift by the side facing the light and the rim toward a light behind (FlatLight.dress, FIGURE_SHADER; SpriteLight.sun_part shared); no depth blur there; test_view2d; see WORKLOG.
 [x] 2026-11-30 A settings switch for the depth blur ("Depth blur", data/settings.json depth_blur; the Thai table; test_menu); see WORKLOG.

@@ -34,7 +34,6 @@ func refresh() -> void:
 		if s == null:
 			s = Sprite2D.new()
 			s.centered = false
-			s.offset = Vector2(-PlaceholderArt.FIGURE_SIZE.x / 2, 2 - PlaceholderArt.FIGURE_SIZE.y)   # feet 2 px below the spot
 			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			add_child(s)
 			_sprites[w.id] = s
@@ -46,13 +45,13 @@ func refresh() -> void:
 		elif key.ends_with(":post:1") and s.get_meta("key", "") != key:
 			Sfx.play("letter_post")   # a letter slipped in at a door on Ren's round
 		s.set_meta("key", key)
-		s.texture = PlaceholderArt.tex(key)
+		FlatLight.set_figure(s, PlaceholderArt.tex(key), Vector2(-PlaceholderArt.FIGURE_SIZE.x / 2, 2 - PlaceholderArt.FIGURE_SIZE.y))   # feet 2 px below the spot
 		s.flip_h = FarmerAnim.is_mirrored(w.facing)
 		s.set_meta("facing", Vector2(w.facing))   # for the breath (BreathView)
 		s.set_meta("breath_kind", BreathRules.kind_of(str(w.get("stage", ""))))
 		# The world's light (FlatLight) on the figure and what it carries; the note puff keeps its picture.
-		s.self_modulate = FlatLight.at(s.position, s.texture.get_height(), FlatLight.figure_px())
-		FlatLight.dress(s, s.texture, s.position, s.texture.get_height(), FlatLight.figure_px())   # its lit side and rim
+		s.self_modulate = FlatLight.at(s.position, PlaceholderArt.FIGURE_SIZE.y, FlatLight.figure_px())
+		FlatLight.dress(s, s.texture, s.position, PlaceholderArt.FIGURE_SIZE.y, FlatLight.figure_px())   # its lit side and rim
 		_show_held(s, w)
 		_show_note(s, w)
 	for id in _sprites:

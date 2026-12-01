@@ -10,8 +10,9 @@ extends RefCounted
 ## The farmer's keys carry their look (FarmerLooks.cache_key: "@<signature>" for a look other
 ## than the default, "@towel" in the bathing towel), so a file is for that look only:
 ## art/sprites/player/front/walk/1.png is the default look's. It must be the size of the picture
-## it replaces (the figures 24 x 32: their feet, hands and rod tips are measured on that grid);
-## a file of another size is left out with a warning. The rest (normal maps for the HD-2D light,
+## it replaces, or for a figure (the farmer, a villager, the little one: 24 x 32) twice it, 48 x 64
+## (PlaceholderArt.FIGURE_DENSITY: drawn finer at the same size in the world; the feet, hands and
+## rod tips stay measured on the 24 x 32 grid); a file of another size is left out with a warning. The rest (normal maps for the HD-2D light,
 ## the rim, the night lift) works on it as on the code's.
 ##
 ## A file imported by Godot (res://, as an export holds it) is loaded as a resource; one dropped
@@ -30,14 +31,17 @@ static func path_of(ck: String) -> String:
 	return root + ck.replace(":", "/") + ".png"
 
 
-## The drawn picture for cache key `ck` if a usable file is there (RGBA8, `size` big; a file of
-## another size gives null with a warning), else null. Looked up once a key.
-static func image(ck: String, size: Vector2i) -> Image:
+## The drawn picture for cache key `ck` if a usable file is there (RGBA8, one of `sizes` big;
+## a file of another size gives null with a warning), else null. Looked up once a key.
+static func image(ck: String, sizes: Array[Vector2i]) -> Image:
 	if _found.has(ck):
 		return _found[ck]
 	var img := _read(path_of(ck))
-	if img != null and img.get_size() != size:
-		push_warning("%s is %dx%d, the picture it replaces is %dx%d: left out" % [path_of(ck), img.get_width(), img.get_height(), size.x, size.y])
+	if img != null and not img.get_size() in sizes:
+		var said: Array[String] = []
+		for v in sizes:
+			said.append("%dx%d" % [v.x, v.y])
+		push_warning("%s is %dx%d, the picture it replaces takes %s: left out" % [path_of(ck), img.get_width(), img.get_height(), " or ".join(said)])
 		img = null
 	_found[ck] = img
 	return img

@@ -183,9 +183,17 @@ static func make_sprite(tex: Texture2D) -> Sprite3D:
 ## A figure's sprite (farmer, villager): make_sprite at FIGURE_PX, feet on the ground, upright.
 static func make_figure(tex: Texture2D) -> Sprite3D:
 	var s := make_sprite(tex)
-	s.pixel_size = FIGURE_PX
+	set_figure(s, tex)
 	upright(s)
 	return s
+
+
+## Shows figure picture `tex` on `s`: a 48 x 64 drawn one at half the pixel size, the same size in
+## the world as the code's 24 x 32 (PlaceholderArt.figure_density), feet on the ground.
+static func set_figure(s: Sprite3D, tex: Texture2D) -> void:
+	s.texture = tex
+	s.pixel_size = FIGURE_PX / PlaceholderArt.figure_density(tex)
+	s.offset = Vector2(0, tex.get_height() / 2.0)
 
 
 ## Figures that stand upright (upright): Main3D stretches them each frame (stand_all).

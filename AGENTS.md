@@ -196,7 +196,9 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   `--season=<id>` to start on day 1 of a season (`--season=winter --mine=3`: a frozen floor; with `--demo` the field has that season's crops: `--season=fall` ripe daikon, `--season=summer` ripe rice). Create `shots/` first. Look at the last frame. Delete
   `shots/` afterwards.
 - Drawn art (docs/ART_PIPELINE.md): a PNG at `art/sprites/<key with ":" as "/">.png` takes the
-  place of that PlaceholderArt key's picture, at the same size (ArtOverride; a file of another
+  place of that PlaceholderArt key's picture, at the same size, or for a figure (`player:`,
+  `villager:`, `child:figure:`) at 48 x 64, twice it, shown at the same size in both views
+  (PlaceholderArt.FIGURE_DENSITY; FarmWorld.set_figure / FlatLight.set_figure; ArtOverride; a file of another
   size is left out with a warning); `res://tests/test_art_files.gd` must print
   `test_art_files: OK (0 failed)`. Reference pictures of every figure for making it (colour,
   line art, mask, 16x, a sheet and manifest.json with prompt stubs and target paths):

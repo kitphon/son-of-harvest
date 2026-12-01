@@ -108,6 +108,16 @@ static var rules: Dictionary = {}    # data/light.json "sprites"
 static var _sl: GDScript             # SpriteLight, loaded when first used
 
 
+## Shows figure picture `tex` on the flat view's `s`, its top left at `offset` from the spot in
+## 24 x 32 pixels: a 48 x 64 drawn one at half scale, the same size on screen
+## (PlaceholderArt.figure_density).
+static func set_figure(s: Sprite2D, tex: Texture2D, offset: Vector2) -> void:
+	var d := PlaceholderArt.figure_density(tex)
+	s.texture = tex
+	s.scale = Vector2.ONE / d
+	s.offset = offset * d
+
+
 static func _sprite_light() -> GDScript:
 	if _sl == null:
 		_sl = load("res://scripts/world3d/sprite_light.gd")

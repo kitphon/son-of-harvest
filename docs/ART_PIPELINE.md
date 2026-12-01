@@ -19,9 +19,17 @@ place (`ArtOverride.path_of`):
 | `player:front:idle:0` in the bathing towel | `art/sprites/player/front/idle/0@towel.png` |
 
 Rules:
-- **The same size as the code's picture.** The figures are 24 x 32: the game measures their
-  feet, hands, the held item and the rod tip on that grid. A file of another size is left out,
-  with a warning in the log, and the code's picture is kept.
+- **The figures are drawn at 48 x 64** (the user, 2026-12-01; `PlaceholderArt.FIGURE_DENSITY`),
+  twice the code's 24 x 32 each way, and shown at the same size in the world: the 3D view halves
+  the sprite's pixel size (`FarmWorld.set_figure`), the flat view halves its scale
+  (`FlatLight.set_figure`). The 3D view shows a figure at about 1.9 screen pixels a 24 x 32
+  pixel, so 48 x 64 lands near one to one and its detail shows there; the flat view draws at
+  480 x 270 one to one, so there it shows at half (every other pixel). The game still measures the
+  feet, hands, held item and rod tip on the 24 x 32 grid (FigureArt), so draw on the code's pose
+  scaled up. A figure file at 24 x 32 works too.
+- **Everything else the same size as the code's picture.** A file of another size is left out,
+  with a warning in the log, and the code's picture is kept. Mixed sizes inside one walk cycle
+  work but look uneven; draw a set at one size.
 - **Transparent round the figure**, the feet at the same rows as the code's picture.
 - **A key with no file keeps the code's picture**, so art can come in a piece at a time and the
   game always runs.
@@ -47,8 +55,10 @@ some figures only), scaled up 16 times (24 x 32 -> 384 x 512; `--scale=N`):
 - `<name>_line.png`: black lines on white, the outline and the drawn part lines: ControlNet lineart.
 - `<name>_mask.png`: the figure white on black: a mask, ControlNet's silhouette.
 - `sheet_<who>.png`: each figure's pictures in rows, one row a pose, its views side by side.
-- `manifest.json`: every key with its files, size, scale, where the finished PNG goes
-  (`override`) and a prompt stub (who, view, pose, frame).
+- `manifest.json`: every key with its files, the code's size (`size`, 24 x 32), the size to draw
+  it at (`art_size`, 48 x 64), scale, where the finished PNG goes (`override`) and a prompt stub
+  (who, view, pose, frame). The references are always the code's pictures, a drawn file or not
+  (`PlaceholderArt.code_image`).
 
 `<name>` is the key with `:` made `_`. `build/` is git-ignored.
 
@@ -75,9 +85,10 @@ With ComfyUI running (`--server`, default http://127.0.0.1:8188), for each pictu
    shift 3, 4 steps, cfg 1, euler / simple), the prompt plus the manifest's stub, `--design` as
    the second image (an approved picture of the character, for the same face and clothes);
 3. the output kept in `build/art_gen/raw/`;
-4. cleaned back to the game's picture: the ground made transparent, down to 24 x 32 by blocks
-   (each block's middle colour), the colours cut to `--colours` (20), moved to lie over the code's
-   picture (the feet on its rows), into `build/art_gen/sprites/`;
+4. cleaned back to the game's picture: the ground made transparent, down to the manifest's
+   `art_size`, 48 x 64 (`--small`: 24 x 32), by blocks (each block's middle colour), the colours cut
+   to `--colours` (32 at 48 x 64, 20 at 24 x 32), moved to lie over the code's picture scaled up
+   (the feet on its rows), into `build/art_gen/sprites/`;
 5. `build/art_gen/review.png`: the code's picture beside the new one.
 `--install` copies the cleaned pictures into `art/sprites/` for the game; nothing goes there
 without it. `--clean-only` re-runs the clean-up on the raw pictures.
@@ -88,9 +99,9 @@ What the first trial showed (2026-12-01, the farmer's front idle, about 70-110 s
 - **Fed it smoothed (`--ref-smooth`) with a prompt for a detailed sprite, it redraws it**: a
   cleaner style on a grid of about 48 x 64, a tied rope belt, the basket clearer, the pose and the
   colours kept. Shrunk to 24 x 32 most of that is lost again.
-So at the game's 24 x 32 the generator adds little; it pays at a bigger figure (48 x 64, a change
-to FigureArt's measures and FarmWorld.FIGURE_PX) or as a design sketch to draw from. The user's
-call.
+So at the game's 24 x 32 the generator adds little; it pays at a bigger figure. The user chose
+48 x 64 the same day (section 1): the smoothed Qwen redraw cleaned to 48 x 64 keeps its rope belt,
+the open collar and the basket's weave in the 3D view.
 
 ### SD 1.5 with M_Pixel (`--engine sd15`)
 
