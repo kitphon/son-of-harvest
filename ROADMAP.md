@@ -23,7 +23,8 @@ shoji), a low bamboo lattice fence with rope ties, the seed stand as a roadside 
 a board roof and an indigo noren, and a lidded cedar shipping bin with a straw rope.
 
 ## Next up
-[ ] The ComfyUI workflow and the clean-up back to 24 x 32 (docs/ART_PIPELINE.md 3), once the user has installed ComfyUI.
+[x] 2026-12-01 The ComfyUI batch (tools/comfy_batch.py, Qwen-Image-Edit-2509 from the references, cleaned back to 24 x 32); trial: at 24 x 32 it adds little; see WORKLOG.
+[ ] The figures' art size: keep 24 x 32 (AI as sketches) or move to 48 x 64 for generated art (the user's call; docs/ART_PIPELINE.md 3).
 [x] 2026-12-01 Art pipeline, game side (the user): drawn PNGs in place of the code's key by key (ArtOverride, art/sprites/) and the figures' reference pictures for ComfyUI (tools/art_refs.gd); docs/ART_PIPELINE.md; test_art_files; see WORKLOG.
 [x] 2026-11-30 The figures' HD-2D light in the flat view (the user's pick): the night lift by the side facing the light and the rim toward a light behind (FlatLight.dress, FIGURE_SHADER; SpriteLight.sun_part shared); no depth blur there; test_view2d; see WORKLOG.
 [x] 2026-11-30 A settings switch for the depth blur ("Depth blur", data/settings.json depth_blur; the Thai table; test_menu); see WORKLOG.

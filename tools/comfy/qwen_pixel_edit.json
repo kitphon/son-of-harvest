@@ -1,0 +1,17 @@
+{
+	"_note": "ComfyUI API workflow for tools/comfy_batch.py (docs/ART_PIPELINE.md 3): Qwen-Image-Edit-2509 with the 4-step Lightning LoRA redraws a game figure's reference picture (image1; image2, optional, an approved picture of the character for the same face and clothes) as pixel art in the same pose. The settings are the ones the user's own Qwen edit workflow runs on their ComfyUI 0.44 (CFGNorm 1, AuraFlow shift 3, 4 steps, cfg 1, euler / simple). The script fills the {{...}} fields and drops the image2 input when there is no design picture.",
+	"unet": {"class_type": "UNETLoader", "inputs": {"unet_name": "{{unet}}", "weight_dtype": "default"}},
+	"lora": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["unet", 0], "lora_name": "{{lora}}", "strength_model": 1.0}},
+	"shift": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["lora", 0], "shift": 3.0}},
+	"norm": {"class_type": "CFGNorm", "inputs": {"model": ["shift", 0], "strength": 1.0}},
+	"clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": "{{clip}}", "type": "qwen_image", "device": "default"}},
+	"vae": {"class_type": "VAELoader", "inputs": {"vae_name": "{{vae}}"}},
+	"ref": {"class_type": "LoadImage", "inputs": {"image": "{{ref_image}}"}},
+	"design": {"class_type": "LoadImage", "inputs": {"image": "{{design_image}}"}},
+	"pos": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["clip", 0], "prompt": "{{prompt}}", "vae": ["vae", 0], "image1": ["ref", 0], "image2": ["design", 0]}},
+	"neg": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["clip", 0], "prompt": "", "vae": ["vae", 0], "image1": ["ref", 0], "image2": ["design", 0]}},
+	"latent": {"class_type": "VAEEncode", "inputs": {"pixels": ["ref", 0], "vae": ["vae", 0]}},
+	"sample": {"class_type": "KSampler", "inputs": {"model": ["norm", 0], "positive": ["pos", 0], "negative": ["neg", 0], "latent_image": ["latent", 0], "seed": "{{seed}}", "steps": 4, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+	"decode": {"class_type": "VAEDecode", "inputs": {"samples": ["sample", 0], "vae": ["vae", 0]}},
+	"save": {"class_type": "SaveImage", "inputs": {"images": ["decode", 0], "filename_prefix": "{{prefix}}"}}
+}

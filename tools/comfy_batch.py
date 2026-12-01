@@ -1,0 +1,290 @@
+"""Make game art from the figures' reference pictures with a running ComfyUI (docs/ART_PIPELINE.md 3).
+
+    python -I tools/comfy_batch.py --keys player:front:idle:0
+    python -I tools/comfy_batch.py --who player --pose walk --view front
+    python -I tools/comfy_batch.py --clean-only            (re-run the clean-up on what is in raw/)
+
+Needs: tools/art_refs.gd run first (build/art_refs/manifest.json and the _color pictures), and
+ComfyUI running (default http://127.0.0.1:8188) with the models named in --unet / --clip / --vae /
+--lora. For each picture it:
+  1. lays the reference (24 x 32 scaled up) on white and uploads it (POST /upload/image);
+  2. runs tools/comfy/qwen_pixel_edit.json (Qwen-Image-Edit-2509, 4-step Lightning LoRA) with the
+     prompt below plus the manifest's stub, `--design` as the second image if given (an approved
+     picture of the character, for the same face and clothes in every frame);
+  3. saves ComfyUI's picture to build/art_gen/raw/<name>.png;
+  4. cleans it back to the game's picture (`clean`): the plain ground made transparent, down to the
+     picture's own size by blocks (each block's middle colour), the colours cut to a palette, the
+     figure moved to lie where the code's picture lies (its feet on the same rows), into
+     build/art_gen/sprites/<the manifest's override path>;
+  5. writes build/art_gen/review.png: the code's picture beside the new one for each key, 6x.
+Nothing goes into the game until `--install` copies the cleaned pictures to art/sprites/ (the
+game's ArtOverride path), after a look at review.png.
+Standard library plus Pillow and numpy, as the project's other Python checks.
+"""
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+import urllib.parse
+import urllib.request
+import uuid
+
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORKFLOW = os.path.join(ROOT, "tools", "comfy", "qwen_pixel_edit.json")
+PROMPT = ("Redraw this character as a clean, high quality pixel art game sprite. Keep exactly the same pose, "
+          "body proportions, facing direction, clothes and colours, the whole figure inside the frame. Crisp "
+          "pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain white "
+          "background, no text, no shadow on the ground. ")
+
+
+# --- ComfyUI ---------------------------------------------------------------------------------
+
+def _post(server, path, data, headers):
+    req = urllib.request.Request(server + path, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def upload(server, path, name):
+    """Uploads the picture at `path` to ComfyUI's input folder as `name` (multipart form)."""
+    boundary = uuid.uuid4().hex
+    with open(path, "rb") as f:
+        body = f.read()
+    parts = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{name}\"\r\n"
+             f"Content-Type: image/png\r\n\r\n").encode() + body + \
+            (f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"overwrite\"\r\n\r\ntrue"
+             f"\r\n--{boundary}--\r\n").encode()
+    r = _post(server, "/upload/image", parts, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    return r["name"] if not r.get("subfolder") else r["subfolder"] + "/" + r["name"]
+
+
+def workflow(fields, design):
+    """The API workflow with its {{...}} fields filled; without a design picture its node and the
+    image2 inputs are dropped."""
+    w = json.load(open(WORKFLOW, encoding="utf-8"))
+    w.pop("_note", None)
+    if not design:
+        w.pop("design")
+        for n in ("pos", "neg"):
+            w[n]["inputs"].pop("image2")
+
+    def fill(v):
+        if isinstance(v, str) and v.startswith("{{") and v.endswith("}}"):
+            return fields[v[2:-2]]
+        if isinstance(v, dict):
+            return {k: fill(x) for k, x in v.items()}
+        return v
+    return {k: fill(n) for k, n in w.items()}
+
+
+def run(server, graph, out_path, wait=900):
+    """Queues `graph`, waits for it and saves its first output picture to `out_path`."""
+    client = uuid.uuid4().hex
+    r = _post(server, "/prompt", json.dumps({"prompt": graph, "client_id": client}).encode(),
+              {"Content-Type": "application/json"})
+    pid = r["prompt_id"]
+    start = time.time()
+    while time.time() - start < wait:
+        time.sleep(2)
+        with urllib.request.urlopen(f"{server}/history/{pid}", timeout=30) as h:
+            hist = json.loads(h.read())
+        if pid not in hist:
+            continue
+        entry = hist[pid]
+        if entry.get("status", {}).get("status_str") == "error":
+            raise RuntimeError("ComfyUI error: " + json.dumps(entry.get("status"))[:600])
+        for node in entry.get("outputs", {}).values():
+            for img in node.get("images", []):
+                q = urllib.parse.urlencode({"filename": img["filename"], "subfolder": img["subfolder"], "type": img["type"]})
+                with urllib.request.urlopen(f"{server}/view?{q}", timeout=60) as v, open(out_path, "wb") as f:
+                    f.write(v.read())
+                return time.time() - start
+    raise TimeoutError(f"no picture after {wait} s")
+
+
+# --- clean-up ----------------------------------------------------------------------------------
+
+def ground_mask(rgb, tol=40.0):
+    """Which pixels are the figure: those further than `tol` (0..255 per channel, as a distance)
+    from the ground's colour, the middle colour of the picture's border."""
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    ground = np.median(border, axis=0)
+    return np.linalg.norm(rgb.astype(float) - ground, axis=2) > tol
+
+
+def to_blocks(rgb, mask, size):
+    """Down to `size` (w, h) by blocks: a block is the figure where most of it is, its colour the
+    middle (median) colour of its figure pixels."""
+    w, h = size
+    H, W = mask.shape
+    out = np.zeros((h, w, 4), np.uint8)
+    for y in range(h):
+        for x in range(w):
+            y0, y1 = y * H // h, (y + 1) * H // h
+            x0, x1 = x * W // w, (x + 1) * W // w
+            m = mask[y0:y1, x0:x1]
+            if m.mean() >= 0.5:
+                out[y, x, :3] = np.median(rgb[y0:y1, x0:x1][m], axis=0)
+                out[y, x, 3] = 255
+    return out
+
+
+def palette(img, most=20, seed=1):
+    """The opaque colours cut to at most `most` (k-means in RGB, a few rounds)."""
+    px = img[img[..., 3] > 0][:, :3].astype(float)
+    if len(px) == 0:
+        return img
+    uniq = np.unique(px, axis=0)
+    if len(uniq) <= most:
+        return img
+    rng = np.random.default_rng(seed)
+    centres = uniq[rng.choice(len(uniq), most, replace=False)]
+    for _ in range(12):
+        d = ((px[:, None, :] - centres[None]) ** 2).sum(2)
+        lab = d.argmin(1)
+        for k in range(most):
+            if (lab == k).any():
+                centres[k] = px[lab == k].mean(0)
+    out = img.copy()
+    sel = out[..., 3] > 0
+    d = ((out[sel][:, :3].astype(float)[:, None, :] - centres[None]) ** 2).sum(2)
+    out[sel, :3] = np.round(centres[d.argmin(1)]).astype(np.uint8)
+    return out
+
+
+def align(img, ref, reach=4):
+    """`img` moved (whole pixels, at most `reach` each way) to lie over `ref`'s figure best (the
+    most shared opaque pixels), so its feet stand where the code's picture's do."""
+    a = img[..., 3] > 0
+    b = ref[..., 3] > 0
+    best, shift = -1, (0, 0)
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            s = (np.roll(np.roll(a, dy, 0), dx, 1) & b).sum()
+            if s > best:
+                best, shift = s, (dy, dx)
+    out = np.roll(np.roll(img, shift[0], 0), shift[1], 1)
+    return out, shift
+
+
+def clean(raw_path, ref_img, colours=20):
+    """ComfyUI's picture at `raw_path` back to the game's picture (the size of `ref_img`, an RGBA
+    array of the code's picture)."""
+    rgb = np.asarray(Image.open(raw_path).convert("RGB"))
+    mask = ground_mask(rgb)
+    h, w = ref_img.shape[:2]
+    small = to_blocks(rgb, mask, (w, h))
+    small = palette(small, colours)
+    small, _ = align(small, ref_img)
+    return small
+
+
+# --- the batch ---------------------------------------------------------------------------------
+
+def pick(manifest, args):
+    out = []
+    for p in manifest["pictures"]:
+        if args.keys and p["key"] not in args.keys:
+            continue
+        if args.who and p["who"] not in args.who:
+            continue
+        if args.pose and p["pose"] not in args.pose:
+            continue
+        if args.view and p["view"] not in args.view:
+            continue
+        out.append(p)
+    return out
+
+
+def review(rows, out_path, z=6):
+    """The code's picture beside the new one, a row a key."""
+    if not rows:
+        return
+    w, h = rows[0][0].shape[1], rows[0][0].shape[0]
+    sheet = Image.new("RGBA", ((w * 2 + 3) * z, (h + 2) * z * len(rows)), (220, 220, 220, 255))
+    for i, (old, new) in enumerate(rows):
+        for j, a in enumerate((old, new)):
+            im = Image.fromarray(a, "RGBA").resize((w * z, h * z), Image.NEAREST)
+            sheet.alpha_composite(im, (j * (w + 1) * z + z // 2, (i * (h + 2) + 1) * z))
+    sheet.save(out_path)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--refs", default=os.path.join(ROOT, "build", "art_refs"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "art_gen"))
+    ap.add_argument("--server", default="http://127.0.0.1:8188")
+    ap.add_argument("--keys", nargs="*", default=[])
+    ap.add_argument("--who", nargs="*", default=[])
+    ap.add_argument("--pose", nargs="*", default=[])
+    ap.add_argument("--view", nargs="*", default=[])
+    ap.add_argument("--design", default="", help="an approved picture of the character (image2)")
+    ap.add_argument("--prompt", default=PROMPT)
+    ap.add_argument("--seed", type=int, default=-1)
+    ap.add_argument("--colours", type=int, default=20)
+    ap.add_argument("--unet", default="qwen_image_edit_2509_fp8_e4m3fn.safetensors")
+    ap.add_argument("--clip", default="qwen_2.5_vl_7b_fp8_scaled.safetensors")
+    ap.add_argument("--vae", default="qwen_image_vae.safetensors")
+    ap.add_argument("--lora", default="Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors")
+    ap.add_argument("--ref-scale", type=int, default=32, help="the reference sent at this many times its size")
+    ap.add_argument("--ref-smooth", action="store_true", help="scale the reference up smoothly, not by blocks, so the model redraws rather than copies its pixels")
+    ap.add_argument("--clean-only", action="store_true")
+    ap.add_argument("--install", action="store_true", help="copy the cleaned pictures to art/sprites/")
+    args = ap.parse_args(argv)
+
+    manifest = json.load(open(os.path.join(args.refs, "manifest.json"), encoding="utf-8"))
+    chosen = pick(manifest, args)
+    if not chosen:
+        print("comfy_batch: no picture matches")
+        return 1
+    raw_dir = os.path.join(args.out, "raw")
+    os.makedirs(raw_dir, exist_ok=True)
+    design_name = ""
+    if args.design and not args.clean_only:
+        design_name = upload(args.server, args.design, "hs_design_" + os.path.basename(args.design))
+    rows = []
+    for p in chosen:
+        name = p["key"].replace(":", "_")
+        color = Image.open(os.path.join(args.refs, p["files"]["color"])).convert("RGBA")
+        small = color.resize((p["size"][0], p["size"][1]), Image.NEAREST)
+        ref_img = np.asarray(small)
+        raw = os.path.join(raw_dir, name + ".png")
+        if not args.clean_only:
+            big = small.resize((p["size"][0] * args.ref_scale, p["size"][1] * args.ref_scale),
+                               Image.BICUBIC if args.ref_smooth else Image.NEAREST)
+            flat = Image.new("RGB", big.size, (255, 255, 255))
+            flat.paste(big, mask=big.split()[3])
+            tmp = os.path.join(raw_dir, name + "_in.png")
+            flat.save(tmp)
+            up = upload(args.server, tmp, "hs_" + name + ".png")
+            seed = args.seed if args.seed >= 0 else random.randrange(1 << 31)
+            graph = workflow({"unet": args.unet, "lora": args.lora, "clip": args.clip, "vae": args.vae,
+                              "ref_image": up, "design_image": design_name, "prompt": args.prompt + p["prompt"],
+                              "seed": seed, "prefix": "harvest_son/" + name}, bool(design_name))
+            took = run(args.server, graph, raw)
+            print(f"{p['key']}: {took:.0f} s, seed {seed}")
+        if not os.path.exists(raw):
+            print(f"{p['key']}: no raw picture, left out")
+            continue
+        new = clean(raw, ref_img, args.colours)
+        dest = os.path.join(args.out, "sprites", p["override"].replace("art/sprites/", "", 1))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        Image.fromarray(new, "RGBA").save(dest)
+        rows.append((ref_img, new))
+        if args.install:
+            game = os.path.join(ROOT, p["override"])
+            os.makedirs(os.path.dirname(game), exist_ok=True)
+            Image.fromarray(new, "RGBA").save(game)
+    review(rows, os.path.join(args.out, "review.png"))
+    print(f"comfy_batch: {len(rows)} pictures in {args.out}" + (" and art/sprites/" if args.install else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -200,7 +200,9 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   size is left out with a warning); `res://tests/test_art_files.gd` must print
   `test_art_files: OK (0 failed)`. Reference pictures of every figure for making it (colour,
   line art, mask, 16x, a sheet and manifest.json with prompt stubs and target paths):
-  `--headless --path . --script res://tools/art_refs.gd -- --out=build/art_refs`.
+  `--headless --path . --script res://tools/art_refs.gd -- --out=build/art_refs`. With the user's
+  ComfyUI running, `python -I tools/comfy_batch.py --keys <key> --ref-smooth` makes a picture from a
+  reference (Qwen-Image-Edit-2509; build/art_gen/, `--install` into art/sprites/).
 - Audio (sound and music data, synthesis, keys used in code, ambient and music pickers, the villagers' whistled tunes): `res://tests/test_audio.gd`
   must print `test_audio: OK (0 failed)`. Headless runs and Movie Maker runs start no sound
   (`Sfx.silent`); add `-- --movie-audio` to a Movie Maker run to record the mix as

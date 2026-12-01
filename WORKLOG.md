@@ -10,6 +10,34 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-01 — ComfyUI batch: Qwen-Image-Edit from the references, cleaned back to 24 x 32
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user installed ComfyUI (portable, D:\gen-ai\ComfyUI_windows_portable, 0.44; an
+  RTX 4060 Ti 8 GB). It already had Qwen-Image-Edit-2509 fp8, its text encoder and VAE and the
+  4-step Lightning LoRA (Apache 2.0), so no download was needed. The node settings were read from
+  the user's own Qwen edit workflow; nothing in their ComfyUI was changed.
+  - tools/comfy/qwen_pixel_edit.json: the API workflow (UNETLoader, LoraLoaderModelOnly,
+    ModelSamplingAuraFlow 3, CFGNorm 1, CLIPLoader qwen_image, VAELoader,
+    TextEncodeQwenImageEditPlus with image1 = the reference and image2 = an optional design
+    picture, VAEEncode, KSampler 4 steps cfg 1 euler / simple, VAEDecode, SaveImage).
+  - tools/comfy_batch.py (stdlib + Pillow + numpy): picks pictures from
+    build/art_refs/manifest.json, uploads the reference, runs the workflow through ComfyUI's
+    API, keeps the raw output and cleans it to the game's picture (the ground made
+    transparent, blocks to 24 x 32, a 20-colour palette, moved over the code's picture so the
+    feet stand on its rows), with a review sheet. `--install` alone writes into art/sprites/.
+- Checked on the user's running ComfyUI, the farmer's front idle:
+  - Fed by blocks (seed 7): 68 s. The model copied the picture back almost as it was; cleaned,
+    it is about the code's.
+  - Fed smoothed with a prompt for a detailed sprite (`--ref-smooth`, seed 11): 113 s. A real
+    redraw on a grid of about 48 x 64, keeping the pose and colours, with a tied rope belt and a
+    clearer basket; shrunk to 24 x 32 it loses most of that.
+  - Conclusion written into docs/ART_PIPELINE.md 3: at 24 x 32 the generator adds little; it
+    pays at a bigger figure or as a design sketch. That is the user's call.
+  - The script ran end to end both times. No game code changed and no art is committed, so the
+    game's tests were not re-run for this commit.
+- Left / next: the user's decision: keep 24 x 32 (AI as sketches), move the figures to 48 x 64,
+  or try the SD 1.5 + M_Pixel + ControlNet route.
+
 ## 2026-12-01 — Art pipeline, game side: drawn PNGs in place of the code's, and references
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user asked how real character art could be made (ComfyUI is not installed yet) and

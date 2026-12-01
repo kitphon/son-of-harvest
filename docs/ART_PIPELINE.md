@@ -56,17 +56,46 @@ Views: `front` three-quarter front facing lower left, `back` three-quarter back 
 left, `face` straight at the viewer, `away` straight away, `side` in profile facing left.
 Pictures facing right are the left ones mirrored by the game; there are no files for them.
 
-## 3. ComfyUI (next, once it is installed)
+## 3. ComfyUI (tools/comfy_batch.py)
 
-Planned, not built yet:
-- A workflow: a checkpoint and a pixel-art LoRA, ControlNet fed the `_line` or `_mask`
-  picture so the pose, proportions and feet match the game's, IPAdapter fed one approved
-  picture of the character so every frame wears the same face and clothes, prompts from
-  `manifest.json`, the output named by the key.
-- A clean-up step back to the game's size: down to 24 x 32 on the pixel grid, the colours
-  snapped to a palette, the ground made transparent, a dark outline, the feet on the code's
-  rows. Then into `art/sprites/` by `manifest.json`'s `override`.
+The user's ComfyUI is the portable one at `D:\gen-ai\ComfyUI_windows_portable` (0.44, an
+RTX 4060 Ti with 8 GB). It already had Qwen-Image-Edit-2509 (fp8), its text encoder and VAE and
+the 4-step Lightning LoRA, so the first workflow uses those (Qwen-Image-Edit is Apache 2.0):
 
-The models and ComfyUI itself are the user's to install; agents do not download them. Check each
-model's licence for a commercial game. Steam asks a game to say if it uses AI-made content.
-The clean-room rule holds: no other game's pictures or names in a prompt or a reference.
+```
+python -I tools/comfy_batch.py --keys player:front:idle:0 --ref-smooth
+python -I tools/comfy_batch.py --who player --pose walk --view front --ref-smooth
+```
+
+With ComfyUI running (`--server`, default http://127.0.0.1:8188), for each picture of
+`build/art_refs/manifest.json` picked by `--keys` / `--who` / `--pose` / `--view`:
+1. the reference laid on white, scaled up (`--ref-scale`, 32; `--ref-smooth` smoothly instead of
+   by blocks) and uploaded;
+2. `tools/comfy/qwen_pixel_edit.json` run (the user's own Qwen edit settings: CFGNorm 1, AuraFlow
+   shift 3, 4 steps, cfg 1, euler / simple), the prompt plus the manifest's stub, `--design` as
+   the second image (an approved picture of the character, for the same face and clothes);
+3. the output kept in `build/art_gen/raw/`;
+4. cleaned back to the game's picture: the ground made transparent, down to 24 x 32 by blocks
+   (each block's middle colour), the colours cut to `--colours` (20), moved to lie over the code's
+   picture (the feet on its rows), into `build/art_gen/sprites/`;
+5. `build/art_gen/review.png`: the code's picture beside the new one.
+`--install` copies the cleaned pictures into `art/sprites/` for the game; nothing goes there
+without it. `--clean-only` re-runs the clean-up on the raw pictures.
+
+What the first trial showed (2026-12-01, the farmer's front idle, about 70-110 s a picture):
+- **Fed the 24 x 32 picture by blocks, the model copies it back** (the eyes and the belt a little
+  different); cleaned to 24 x 32 it is the code's picture, a little worse.
+- **Fed it smoothed (`--ref-smooth`) with a prompt for a detailed sprite, it redraws it**: a
+  cleaner style on a grid of about 48 x 64, a tied rope belt, the basket clearer, the pose and the
+  colours kept. Shrunk to 24 x 32 most of that is lost again.
+So at the game's 24 x 32 the generator adds little; it pays at a bigger figure (48 x 64, a change
+to FigureArt's measures and FarmWorld.FIGURE_PX) or as a design sketch to draw from. The user's
+call.
+
+Other routes (not set up): SD 1.5 with the M_Pixel LoRA and ControlNet lineart fed `_line`
+(the LoRA's Civitai permissions allow selling images; the user has not downloaded it).
+
+The models are the user's to install; agents do not download them. Check each model's licence
+for a commercial game (Civitai's permission list: "Image" means generated images may be sold).
+Steam asks a game to say if it uses AI-made content. The clean-room rule holds: no other game's
+pictures or names in a prompt or a reference.
