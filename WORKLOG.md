@@ -10,6 +10,32 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-01 — ComfyUI batch: SD 1.5 with M_Pixel (`--engine sd15`)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user downloaded `v1-5-pruned-emaonly.safetensors` from
+  Comfy-Org/stable-diffusion-v1-5-archive into their ComfyUI's models/checkpoints. Its SHA-256
+  (6ce0161689b3853acaa03779ec93eafe75a02f4ced659bee03f50797806fa2fa) is the one the Hugging Face
+  file page gives. M_Pixel (`pixel_f2.safetensors`, Civitai 44960, selling images allowed) was in
+  models/loras already. Their `model.ckpt` of unknown origin is not used.
+  - tools/comfy/sd15_pixel_img2img.json: CheckpointLoaderSimple, LoraLoader (M_Pixel, model and
+    clip at `lora_weight`), CLIPSetLastLayer -2, the prompts, VAEEncode of the reference,
+    KSampler 28 steps cfg 7 dpmpp_2m karras at `denoise`, VAEDecode, SaveImage.
+  - tools/comfy_batch.py: `--engine qwen|sd15` (each its own workflow, prompt and reference
+    scale: Qwen 32x, SD 24x = 576 x 768), `--ckpt`, `--lora-weight` (0.5), `--denoise` (0.55),
+    `--negative`; Qwen's defaults unchanged.
+- Checked on the user's ComfyUI, the farmer's front idle, about 6 s a picture:
+  - Smoothed reference: 0.45 a soft copy; 0.6 a free redraw with a pale halo, a hat and a
+    moustache of its own.
+  - By blocks with a prompt describing the farmer and a negative against those (seeds 3 and 21,
+    denoise 0.5 and 0.6): it stays on the 24 x 32 grid; 0.5 is the code's picture shaded a
+    little differently, 0.6 drifts in colour (redder hair, darker jacket) seed by seed.
+  - Conclusion in docs/ART_PIPELINE.md 3: at 24 x 32 a quick variations tool, not finished
+    frames; frames drawn one by one would drift apart. The comparison sheet was shown to the user
+    (build/, not committed).
+  - Only the tool and its workflow changed (no game code), so the game's tests were not re-run.
+- Left / next: the user's call on the figures' size (24 x 32 or 48 x 64); ControlNet lineart
+  needs a ControlNet model the user would install.
+
 ## 2026-12-01 — ComfyUI batch: Qwen-Image-Edit from the references, cleaned back to 24 x 32
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user installed ComfyUI (portable, D:\gen-ai\ComfyUI_windows_portable, 0.44; an

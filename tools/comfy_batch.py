@@ -2,15 +2,19 @@
 
     python -I tools/comfy_batch.py --keys player:front:idle:0
     python -I tools/comfy_batch.py --who player --pose walk --view front
+    python -I tools/comfy_batch.py --engine sd15 --keys player:front:idle:0 --denoise 0.5   (fed by blocks)
     python -I tools/comfy_batch.py --clean-only            (re-run the clean-up on what is in raw/)
 
 Needs: tools/art_refs.gd run first (build/art_refs/manifest.json and the _color pictures), and
 ComfyUI running (default http://127.0.0.1:8188) with the models named in --unet / --clip / --vae /
 --lora. For each picture it:
   1. lays the reference (24 x 32 scaled up) on white and uploads it (POST /upload/image);
-  2. runs tools/comfy/qwen_pixel_edit.json (Qwen-Image-Edit-2509, 4-step Lightning LoRA) with the
-     prompt below plus the manifest's stub, `--design` as the second image if given (an approved
-     picture of the character, for the same face and clothes in every frame);
+  2. runs the engine's workflow with the prompt plus the manifest's stub:
+     `--engine qwen` (the default) tools/comfy/qwen_pixel_edit.json, Qwen-Image-Edit-2509 with the
+     4-step Lightning LoRA, `--design` as the second image if given (an approved picture of the
+     character, for the same face and clothes in every frame);
+     `--engine sd15` tools/comfy/sd15_pixel_img2img.json, Stable Diffusion 1.5 with the M_Pixel
+     LoRA (`--lora-weight`), img2img redrawing `--denoise` of the reference;
   3. saves ComfyUI's picture to build/art_gen/raw/<name>.png;
   4. cleans it back to the game's picture (`clean`): the plain ground made transparent, down to the
      picture's own size by blocks (each block's middle colour), the colours cut to a palette, the
@@ -36,11 +40,23 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WORKFLOW = os.path.join(ROOT, "tools", "comfy", "qwen_pixel_edit.json")
+WORKFLOWS = {"qwen": os.path.join(ROOT, "tools", "comfy", "qwen_pixel_edit.json"),
+             "sd15": os.path.join(ROOT, "tools", "comfy", "sd15_pixel_img2img.json")}
 PROMPT = ("Redraw this character as a clean, high quality pixel art game sprite. Keep exactly the same pose, "
           "body proportions, facing direction, clothes and colours, the whole figure inside the frame. Crisp "
           "pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain white "
           "background, no text, no shadow on the ground. ")
+# SD 1.5 reads tags; "pixel" is M_Pixel's trigger word.
+PROMPT_SD = "pixel, pixel art, game sprite, full body, one person, standing, simple white background, dark outline, flat shading, "
+NEGATIVE_SD = ("blurry, lowres, jpeg artifacts, gradient, photo, realistic, 3d, text, watermark, signature, "
+               "extra limbs, extra arms, cropped, two people, shadow, background scenery")
+# Each engine's own models and the size the reference goes up to (Qwen works on ~1 MP; SD 1.5 on
+# 512-768 a side, 24 x 32 x 24 = 576 x 768).
+ENGINES = {
+    "qwen": {"prompt": PROMPT, "ref_scale": 32},
+    "sd15": {"prompt": PROMPT_SD, "ref_scale": 24, "ckpt": "v1-5-pruned-emaonly.safetensors",
+             "lora": "pixel_f2.safetensors"},
+}
 
 
 # --- ComfyUI ---------------------------------------------------------------------------------
@@ -64,12 +80,12 @@ def upload(server, path, name):
     return r["name"] if not r.get("subfolder") else r["subfolder"] + "/" + r["name"]
 
 
-def workflow(fields, design):
-    """The API workflow with its {{...}} fields filled; without a design picture its node and the
-    image2 inputs are dropped."""
-    w = json.load(open(WORKFLOW, encoding="utf-8"))
+def workflow(fields, design, engine="qwen"):
+    """The engine's API workflow with its {{...}} fields filled; without a design picture (Qwen)
+    its node and the image2 inputs are dropped."""
+    w = json.load(open(WORKFLOWS[engine], encoding="utf-8"))
     w.pop("_note", None)
-    if not design:
+    if engine == "qwen" and not design:
         w.pop("design")
         for n in ("pos", "neg"):
             w[n]["inputs"].pop("image2")
@@ -225,18 +241,31 @@ def main(argv):
     ap.add_argument("--pose", nargs="*", default=[])
     ap.add_argument("--view", nargs="*", default=[])
     ap.add_argument("--design", default="", help="an approved picture of the character (image2)")
-    ap.add_argument("--prompt", default=PROMPT)
+    ap.add_argument("--engine", choices=sorted(ENGINES), default="qwen")
+    ap.add_argument("--prompt", default="", help="the prompt before the manifest's stub (default: the engine's)")
+    ap.add_argument("--negative", default=NEGATIVE_SD, help="sd15: the negative prompt")
     ap.add_argument("--seed", type=int, default=-1)
     ap.add_argument("--colours", type=int, default=20)
     ap.add_argument("--unet", default="qwen_image_edit_2509_fp8_e4m3fn.safetensors")
     ap.add_argument("--clip", default="qwen_2.5_vl_7b_fp8_scaled.safetensors")
     ap.add_argument("--vae", default="qwen_image_vae.safetensors")
-    ap.add_argument("--lora", default="Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors")
-    ap.add_argument("--ref-scale", type=int, default=32, help="the reference sent at this many times its size")
+    ap.add_argument("--lora", default="", help="default: qwen the Lightning LoRA, sd15 pixel_f2 (M_Pixel)")
+    ap.add_argument("--ckpt", default="", help="sd15: the checkpoint (default v1-5-pruned-emaonly)")
+    ap.add_argument("--lora-weight", type=float, default=0.5, help="sd15: M_Pixel's strength")
+    ap.add_argument("--denoise", type=float, default=0.55, help="sd15: how much of the reference is redrawn")
+    ap.add_argument("--ref-scale", type=int, default=0, help="the reference sent at this many times its size (default: the engine's)")
     ap.add_argument("--ref-smooth", action="store_true", help="scale the reference up smoothly, not by blocks, so the model redraws rather than copies its pixels")
     ap.add_argument("--clean-only", action="store_true")
     ap.add_argument("--install", action="store_true", help="copy the cleaned pictures to art/sprites/")
     args = ap.parse_args(argv)
+    eng = ENGINES[args.engine]
+    args.prompt = args.prompt or eng["prompt"]
+    args.ref_scale = args.ref_scale or eng["ref_scale"]
+    if args.engine == "sd15":
+        args.lora = args.lora or eng["lora"]
+        args.ckpt = args.ckpt or eng["ckpt"]
+    else:
+        args.lora = args.lora or "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors"
 
     manifest = json.load(open(os.path.join(args.refs, "manifest.json"), encoding="utf-8"))
     chosen = pick(manifest, args)
@@ -246,7 +275,7 @@ def main(argv):
     raw_dir = os.path.join(args.out, "raw")
     os.makedirs(raw_dir, exist_ok=True)
     design_name = ""
-    if args.design and not args.clean_only:
+    if args.design and not args.clean_only and args.engine == "qwen":
         design_name = upload(args.server, args.design, "hs_design_" + os.path.basename(args.design))
     rows = []
     for p in chosen:
@@ -265,8 +294,10 @@ def main(argv):
             up = upload(args.server, tmp, "hs_" + name + ".png")
             seed = args.seed if args.seed >= 0 else random.randrange(1 << 31)
             graph = workflow({"unet": args.unet, "lora": args.lora, "clip": args.clip, "vae": args.vae,
+                              "ckpt": args.ckpt, "lora_weight": args.lora_weight, "denoise": args.denoise,
+                              "negative": args.negative,
                               "ref_image": up, "design_image": design_name, "prompt": args.prompt + p["prompt"],
-                              "seed": seed, "prefix": "harvest_son/" + name}, bool(design_name))
+                              "seed": seed, "prefix": "harvest_son/" + name}, bool(design_name), args.engine)
             took = run(args.server, graph, raw)
             print(f"{p['key']}: {took:.0f} s, seed {seed}")
         if not os.path.exists(raw):

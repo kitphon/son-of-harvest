@@ -1,0 +1,13 @@
+{
+	"_note": "ComfyUI API workflow for tools/comfy_batch.py --engine sd15 (docs/ART_PIPELINE.md 3): Stable Diffusion 1.5 (v1-5-pruned-emaonly, CreativeML OpenRAIL-M) with the M_Pixel LoRA (Civitai 44960, its permissions allow selling generated images) redraws a game figure's reference picture by img2img: the reference encoded as the start and `denoise` of it redrawn, so the pose and colours stay. CLIP skip 2 (CLIPSetLastLayer -2) and the trigger word 'pixel' as the LoRA's page asks. The script fills the {{...}} fields.",
+	"ckpt": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "{{ckpt}}"}},
+	"lora": {"class_type": "LoraLoader", "inputs": {"model": ["ckpt", 0], "clip": ["ckpt", 1], "lora_name": "{{lora}}", "strength_model": "{{lora_weight}}", "strength_clip": "{{lora_weight}}"}},
+	"skip": {"class_type": "CLIPSetLastLayer", "inputs": {"clip": ["lora", 1], "stop_at_clip_layer": -2}},
+	"pos": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["skip", 0], "text": "{{prompt}}"}},
+	"neg": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["skip", 0], "text": "{{negative}}"}},
+	"ref": {"class_type": "LoadImage", "inputs": {"image": "{{ref_image}}"}},
+	"latent": {"class_type": "VAEEncode", "inputs": {"pixels": ["ref", 0], "vae": ["ckpt", 2]}},
+	"sample": {"class_type": "KSampler", "inputs": {"model": ["lora", 0], "positive": ["pos", 0], "negative": ["neg", 0], "latent_image": ["latent", 0], "seed": "{{seed}}", "steps": 28, "cfg": 7.0, "sampler_name": "dpmpp_2m", "scheduler": "karras", "denoise": "{{denoise}}"}},
+	"decode": {"class_type": "VAEDecode", "inputs": {"samples": ["sample", 0], "vae": ["ckpt", 2]}},
+	"save": {"class_type": "SaveImage", "inputs": {"images": ["decode", 0], "filename_prefix": "{{prefix}}"}}
+}

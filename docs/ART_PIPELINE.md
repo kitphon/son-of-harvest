@@ -92,8 +92,32 @@ So at the game's 24 x 32 the generator adds little; it pays at a bigger figure (
 to FigureArt's measures and FarmWorld.FIGURE_PX) or as a design sketch to draw from. The user's
 call.
 
-Other routes (not set up): SD 1.5 with the M_Pixel LoRA and ControlNet lineart fed `_line`
-(the LoRA's Civitai permissions allow selling images; the user has not downloaded it).
+### SD 1.5 with M_Pixel (`--engine sd15`)
+
+```
+python -I tools/comfy_batch.py --engine sd15 --keys player:front:idle:0 --seed 3 --denoise 0.5 --prompt "pixel, pixel art, game sprite, full body, one young man, brown spiky hair, red headband, blue jacket over white shirt, rope belt, dark trousers, small backpack, standing, simple white background, dark outline, flat shading, "
+```
+
+`tools/comfy/sd15_pixel_img2img.json`: Stable Diffusion 1.5 (`v1-5-pruned-emaonly.safetensors`
+from Comfy-Org/stable-diffusion-v1-5-archive, CreativeML OpenRAIL-M; its SHA-256 6ce01616...fa2fa
+checked against the Hugging Face page) with the M_Pixel LoRA (`pixel_f2.safetensors`, Civitai
+44960: selling generated images allowed, no credit needed) at `--lora-weight` 0.5, CLIP skip 2, the
+trigger word `pixel`; img2img from the reference at 24x (576 x 768), `--denoise` of it redrawn
+(0.55), 28 steps dpmpp_2m karras, cfg 7. `--negative` keeps out what it likes to add (a hat, a
+moustache, a white sticker outline).
+
+What the trial showed (2026-12-01, the farmer's front idle, about 6 s a picture against Qwen's 70-110):
+- **Feed it by blocks, not smoothed.** Smoothed, it draws a soft picture (0.45) or redraws freely
+  with a pale halo round the figure and a hat and moustache of its own (0.6). By blocks it stays on
+  the game's 24 x 32 grid and redraws inside it, so the clean-up loses almost nothing.
+- **A prompt that describes the character holds it**: the headband, the jacket and the belt stay;
+  at 0.5 it is the code's picture shaded a little differently, at 0.6 the colours drift (the hair
+  redder, the jacket a darker blue), different for each seed.
+- So at 24 x 32 it is a quick variations tool: ideas for shading and colour in seconds, not finished
+  frames. Each frame of a walk drawn separately would drift apart; a set of frames needs one design
+  held fixed (the same seed and prompt, a low denoise) or redrawing by hand from the best one.
+- Not tried yet: ControlNet lineart fed `_line` (no ControlNet model is installed), and M_Pixel on
+  the anime base it was trained on (AOM3A1B; check that model's licence first).
 
 The models are the user's to install; agents do not download them. Check each model's licence
 for a commercial game (Civitai's permission list: "Image" means generated images may be sold).
