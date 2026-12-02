@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-02 — Genzo's back views redrawn in the pixel style
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user saw on the facing sheets that Genzo's back views (walking left and up) were soft
+  3D renders, not pixel art like the rest.
+- Done: his back idle and walk made again from the composite design picture (his pixel front
+  sprite beside the back concept, `genzo_backpix.png`), three seeds tried (47, 53, 59); seed 47
+  kept. Its walk 0 showed his face, so his walk 2 stands in for it (as Tome's walk 0 stands in for
+  her walk 2); its walk 3 carried the basket on the other shoulder and is flipped to match.
+  PROVENANCE.json notes each (seed, design, `copied_from`, `mirrored`).
+- Cause: the back concept from the concept sheet is a soft 3D render, and the model kept its style.
+  The other villagers' back concepts are the same kind of render but came out pixel art.
+- Checked: the facing sheet's Genzo rows (build/facing/, not committed): pixel backs, turned to the
+  upper left walking left and to the upper right walking up. test_art_files prints OK (0 failed);
+  smoke runs (title, --demo, --map=town, --mine=3) exit 0 with no errors; the windowed run exits 0.
+- Left / next: as the entry below.
+
 ## 2026-12-02 — Chibi art for the farmer and the villagers, standing and walking
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user chose the chibi farmer (concept C) and approved the 17 villagers' chibi sheets,

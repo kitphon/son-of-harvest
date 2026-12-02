@@ -138,7 +138,8 @@ back figures), Qwen-Image-Edit-2509, about 60-90 s a picture.
   (`--mirror`). A second look, on sheets of every way each figure faces in the game (the view and
   flip of FarmerAnim.view_of / flips), found five more: Fumi's and Kiku's fronts faced the lower
   right, Genzo's and Ichiro's backs the upper right, and Masa's back idle and walk 0 the other way
-  from her walk 1-3; those were flipped too. Some fronts face the lower right too: look at every
+  from her walk 1-3; those were flipped too. Genzo's plain backs kept the soft 3D shading of his back concept (a
+  render, not pixel art); they were made again from the composite design (seed 47). Some fronts face the lower right too: look at every
   view, not only the backs. Two frames came out wrong after three seeds and stand in from a frame of their
   own (Tome's back walk 2 is her walk 0, Masa's back idle her walk 0; PROVENANCE.json notes
   `copied_from`). The farmer's backs face the upper left as made.
