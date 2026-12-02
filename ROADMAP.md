@@ -27,7 +27,8 @@ a board roof and an indigo noren, and a lidded cedar shipping bin with a straw r
 [x] 2026-12-01 The ComfyUI batch's SD 1.5 + M_Pixel engine (`--engine sd15`, ~6 s a picture; at 24 x 32 a variations tool); see WORKLOG.
 [x] 2026-12-01 The figures' drawn art at 48 x 64 (the user's call): same size in the world, the code's pictures unchanged; see WORKLOG.
 [x] 2026-12-01 The game drawn at the screen's resolution (stretch mode canvas_items, the 480 x 270 layout kept), figures' drawn art at 96 x 128; see WORKLOG.
-[ ] Drawn figure art at 96 x 128 from the chosen chibi design (concept C): the farmer's poses first, approved by the user, then the villagers in the same style.
+[x] 2026-12-02 Chibi figure art at 96 x 128, standing and walking: the farmer (design C) in all five views and the 17 villagers front and back, from approved designs; see WORKLOG.
+[ ] The other poses in the chibi style (tools, carrying, cradle, eating, fishing, bathing, soaking, the villagers' work poses): each pose a design picture of its own first, since the model keeps the standing figure of the design; until then the code draws them.
 [x] 2026-12-01 Art pipeline, game side (the user): drawn PNGs in place of the code's key by key (ArtOverride, art/sprites/) and the figures' reference pictures for ComfyUI (tools/art_refs.gd); docs/ART_PIPELINE.md; test_art_files; see WORKLOG.
 [x] 2026-11-30 The figures' HD-2D light in the flat view (the user's pick): the night lift by the side facing the light and the rim toward a light behind (FlatLight.dress, FIGURE_SHADER; SpriteLight.sun_part shared); no depth blur there; test_view2d; see WORKLOG.
 [x] 2026-11-30 A settings switch for the depth blur ("Depth blur", data/settings.json depth_blur; the Thai table; test_menu); see WORKLOG.

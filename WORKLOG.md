@@ -10,6 +10,56 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-02 — Chibi art for the farmer and the villagers, standing and walking
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user chose the chibi farmer (concept C) and approved the 17 villagers' chibi sheets,
+  picked "fix walks first" after the first review, then reported white ground stuck between a
+  figure's legs and back views facing the wrong way.
+- Done:
+  - art/sprites/: the farmer's idle and walk in all five views (25 pictures) and every villager's
+    idle and walk front and back (170), 96 x 128, made with tools/comfy_batch.py on
+    Qwen-Image-Edit-2509 (Apache 2.0) from the code's pose and that figure's design picture, on a
+    magenta ground (fronts seed 29, backs and the farmer seed 31; a few backs 37-43).
+    art/sprites/PROVENANCE.json notes each picture's engine, models, seed, prompt, design picture,
+    date and ground, and whether it was flipped or stands in for another frame.
+  - tools/comfy_batch.py: `--ground magenta` (the reference on magenta, the prompt asks for it, the
+    ground keyed out wherever it lies: `key_mask`, the gaps between the legs clear; a shadow's
+    deep or pale magenta grown out from it, purple and pink cloth kept); `drew_ground` /
+    `ring_colour` for a ground the model drew otherwise (a pinker magenta keyed on its own colour,
+    anything else flood-filled from the border); `feet_clear` (a magenta shadow under the feet);
+    `despeckle` (stray specks apart from the figure); the border taken 8 px in (a thin frame the
+    model drew); `--mirror`; `--wait` (3 h, the user's own jobs may be first in ComfyUI's queue);
+    `--install` writes PROVENANCE.json.
+  - Backs: two candidates a villager (the plain prompt, and a composite design picture of the
+    finished front sprite beside the back concept); the plain one for 13, the composite for Kaede,
+    Ren, Hachiro and Masa. Fumi, Kota, Masa, Mio, Nana, Ren, Shige, Shino and Yae turned to the
+    upper right and are installed flipped (judged by eye: a skin measure counted hands). After
+    the user asked for a table of which way each picture faces, sheets of every figure in every
+    way it faces in the game (the game's own view and flip; build/facing/, not committed) found
+    five more turned wrong, flipped at the user's word: Fumi's and Kiku's fronts (lower right),
+    Genzo's and Ichiro's backs (upper right), Masa's back idle and walk 0 (against her walk 1-3). Tome's
+    back walk 2 and Masa's back idle never came out as a back in three seeds; each is a copy of
+    that villager's back walk 0.
+  - Tests that measure the code's figures (test_ashiyu, test_baths, test_farm, test_save,
+    test_title, test_view2d, test_villagers) point ArtOverride.root at res://tests/no_art/ first;
+    test_art_files works in its own folder from its first check.
+  - Docs: ART_PIPELINE (the magenta ground, what the chibi set showed), AGENTS, ROADMAP.
+- Checked:
+  - Review sheets of every candidate (build/, not committed): fronts hold the design with no
+    white between the legs; backs turned by hand; the checkerboard "transparent" grounds the
+    model drew now and then made again (growing the ground through pale pixels to clean them
+    also ate Genzo's headband and Ren's face, so it was taken out).
+  - Frames through tools/hidden_run.sh: the farmer's back at the temple and standing in the
+    village (3D), the flat view, Nana and the farmer in Minamino (3D: no white between her legs),
+    the farmer's back in Kaminoda.
+  - Before the five flips every test script printed OK (0 failed) (47 scripts); after them
+    (picture files only) test_art_files prints OK (0 failed) again. Smoke runs (title, --demo,
+    --map=town, --mine=3) exit 0 with no errors; the windowed run exits 0.
+- Left / next: the other poses in the chibi style (work, fishing, carrying, bathing), each from a
+  design picture of its own; a figure changes to the code's look when it works. Genzo's backs are
+  softer and rounder than the others (the model shaded them in 3D). The villagers' portraits in
+  the text box are still the old style.
+
 ## 2026-12-01 — The game drawn at the screen's resolution; figures' art at 96 x 128
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user wanted the in-game farmer as detailed as the AI's picture of the chibi design.

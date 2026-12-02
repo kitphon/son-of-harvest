@@ -32,9 +32,11 @@ func _override() -> void:
 		"override: a key's file is its parts as folders (%s)" % ArtOverride.path_of("player:front:walk:1"))
 	var key := "villager:tome:front:idle:0"
 	var made := PlaceholderArt._make(key)
+	ArtOverride.root = "user://dev/art_test/"   # a folder of the test's own: the game's art/sprites has files
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(key)))
+	ArtOverride.clear()
 	check(not ArtOverride.has_file(key) and PlaceholderArt._picture(key, key).get_data() == made.get_data(),
 		"override: no file, the code's picture")
-	ArtOverride.root = "user://dev/art_test/"
 	var dir := ProjectSettings.globalize_path(ArtOverride.path_of(key)).get_base_dir()
 	DirAccess.make_dir_recursive_absolute(dir)
 	var drawn := Image.create(made.get_width(), made.get_height(), false, Image.FORMAT_RGBA8)

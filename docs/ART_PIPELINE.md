@@ -92,14 +92,63 @@ With ComfyUI running (`--server`, default http://127.0.0.1:8188), for each pictu
    (the feet on its rows), into `build/art_gen/sprites/`;
    The clean-up (2026-12-01, after the chibi farmer trials): the ground is only the
    ground-coloured pixels joined to the border (a white radish crest or the whites of the eyes
-   shut inside the outline stay the figure's); a picture drawn on a pixel grid of its own (found
+   shut inside the outline stay the figure's), the border taken 8 px in and the outer 8 px always
+   ground (2026-12-02: about one picture in ten came with a thin dark frame drawn round it, and the
+   white inside it was kept as a box); a picture drawn on a pixel grid of its own (found
    from where its colour edges fall, fractional: ~16-18 px a block on 768 x 1024) is read a pixel a
    block, each block's most common colour, and stood on the code's feet as it is (`grid_of`,
    `sample_grid`, `place`); otherwise the figure is cut out and brought down by blocks to the
    code's figure's height, feet on its lowest row (`fit`; `--no-fit` the old whole-frame way);
+   with `--ground magenta` the pose picture's backdrop is magenta, the prompt asks for it, and
+   the ground is keyed out wherever it lies, between the legs too (`key_mask`, below); last,
+   specks apart from the figure are cleared (`despeckle`);
 5. `build/art_gen/review.png`: the code's picture beside the new one.
 `--install` copies the cleaned pictures into `art/sprites/` for the game; nothing goes there
-without it. `--clean-only` re-runs the clean-up on the raw pictures.
+without it, and it notes how each was made (engine, models, seed, prompt, design picture, date)
+in `art/sprites/PROVENANCE.json` for checking the licences picture by picture. `--clean-only`
+re-runs the clean-up on the raw pictures. `--mirror` flips the cleaned pictures left to right (the
+villagers' back views turned to the upper right, below). `--wait` is how long to wait for a picture (3 h: the user's own
+ComfyUI jobs may be ahead in the queue).
+
+### The chibi set (2026-12-02)
+The farmer's idle and walk in all five views (25) and the 17 villagers' idle and walk front and
+back (170), from design C and the villagers' approved chibi sheets (each cut into front, side and
+back figures), Qwen-Image-Edit-2509, about 60-90 s a picture.
+- **A magenta ground (`--ground magenta`).** On white the cut-out kept the white between the legs
+  and under the arms (shut in by the figure, it can't be told from a white sleeve). The design
+  picture is drawn on magenta and the prompt asks for it; every pixel near magenta is ground
+  wherever it lies (`key_mask`), and deep or pale magenta grown out from it (a shadow at the feet).
+  A purple or pink kimono has far more green than any magenta, so it stays.
+- **The model doesn't always draw the ground asked for.** About one picture in three came on
+  white, cream or a pale pink. `drew_ground` reads a ring 8 px in: a pinker magenta (green under
+  130) is keyed on its own colour (tolerance 50), anything else is flood-filled from the border
+  as on white. A pale pink ground is too near Tome's pale purple to key.
+- **Specks and shadows.** `despeckle` clears groups apart from the figure smaller than 12 px or 3%
+  of the biggest; `feet_clear` drops magenta-tinted pixels in the figure's lowest rows (a shadow the
+  model drew anyway). A checkerboard ground (the model's picture of "transparent") is not cleaned:
+  growing the ground through pale pixels also ate Genzo's headband and Ren's face. Those pictures
+  were made again with another seed.
+- **Back views: the model turns them.** Asked for a back toward the upper left (the unflipped
+  back, FarmerAnim.is_mirrored), it drew most as a three-quarter back toward one side, a cheek
+  showing. Two tries a villager: the plain prompt (seed 31) and a composite design picture, the
+  finished front sprite beside the back concept (`*_backpix.png`, seed 31). The plain one won
+  for 13; the composite one for Kaede, Ren, Hachiro and Masa (it drew faces for the rest). A skin
+  measure for "which way" counts hands and necks, so the turn was judged by eye: Fumi, Kota, Masa,
+  Mio, Nana, Ren, Shige, Shino and Yae turned to the upper right and are installed flipped
+  (`--mirror`). A second look, on sheets of every way each figure faces in the game (the view and
+  flip of FarmerAnim.view_of / flips), found five more: Fumi's and Kiku's fronts faced the lower
+  right, Genzo's and Ichiro's backs the upper right, and Masa's back idle and walk 0 the other way
+  from her walk 1-3; those were flipped too. Some fronts face the lower right too: look at every
+  view, not only the backs. Two frames came out wrong after three seeds and stand in from a frame of their
+  own (Tome's back walk 2 is her walk 0, Masa's back idle her walk 0; PROVENANCE.json notes
+  `copied_from`). The farmer's backs face the upper left as made.
+- **Fronts: good** once keyed on magenta: the face, clothes and the thing carried hold from frame
+  to frame, the legs move, no white between them.
+- **Poses other than standing and walking do not come through** (an earlier white-ground try): the
+  bathing pose came out a whole standing figure, the cradle poses with no baby, a swing's raised
+  and lowered frames nearly the same. The design picture outweighs the pose picture. Those keep
+  the code's pictures until a pose gets a design picture of its own, so a figure changes look when
+  it works, fishes or carries (the user's choice, "fix walks first").
 
 What the first trial showed (2026-12-01, the farmer's front idle, about 70-110 s a picture):
 - **Fed the 24 x 32 picture by blocks, the model copies it back** (the eyes and the belt a little

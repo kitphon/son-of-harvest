@@ -4,6 +4,7 @@
     python -I tools/comfy_batch.py --who player --pose walk --view front
     python -I tools/comfy_batch.py --engine sd15 --keys player:front:idle:0 --denoise 0.5   (fed by blocks)
     python -I tools/comfy_batch.py --clean-only            (re-run the clean-up on what is in raw/)
+    python -I tools/comfy_batch.py --clean-only --install --view back --mirror   (flipped, into the game)
 
 Needs: tools/art_refs.gd run first (build/art_refs/manifest.json and the _color pictures), and
 ComfyUI running (default http://127.0.0.1:8188) with the models named in --unet / --clip / --vae /
@@ -21,6 +22,8 @@ ComfyUI running (default http://127.0.0.1:8188) with the models named in --unet 
      code's 24 x 32) by blocks (each block's middle colour), the colours cut to a palette
      (`--colours`: 20 at 24 x 32, 32 at 48 x 64, 64 at 96 x 128), the figure moved to lie where the code's picture
      lies scaled up (its feet on the same rows), into build/art_gen/sprites/<the override path>;
+     `--ground magenta` lays the reference on magenta and keys it out everywhere, between the legs
+     too (`key_mask`; a ground the model drew otherwise is read from the border: `drew_ground`);
   5. writes build/art_gen/review.png: the code's picture beside the new one for each key, 6x.
 Nothing goes into the game until `--install` copies the cleaned pictures to art/sprites/ (the
 game's ArtOverride path), after a look at review.png.
@@ -127,16 +130,81 @@ def run(server, graph, out_path, wait=900):
 
 # --- clean-up ----------------------------------------------------------------------------------
 
-def ground_mask(rgb, tol=40.0):
+GROUNDS = {"white": (255, 255, 255), "magenta": (255, 0, 255)}
+
+
+def key_mask(rgb, colour, tol=100.0):
+    """Which pixels are the figure on a keyed ground (`--ground magenta`): every pixel further than
+    `tol` from the ground's colour, wherever it lies, so a gap between the legs or under an arm is
+    ground too, while every white part stays the figure's. No figure is drawn in magenta (Sayo's
+    and Nana's pinks and Tome's purple are 150+ away)."""
+    ground = np.linalg.norm(rgb.astype(float) - np.array(colour, float), axis=2) <= tol
+    # a darker or paler magenta (a shadow at the feet the model drew anyway, the soft edge) is ground
+    # where it joins the ground: grown out from it over magenta-hued pixels only, so a purple inside
+    # the outline stays
+    c = rgb.astype(int)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    # deep magenta only (green far below both): a purple or pink kimono has much more green
+    hued = (g * 3 < np.minimum(r, b)) & (np.minimum(r, b) > 60) & (np.abs(r - b) < 50)
+    # and the pale magenta of a soft shadow under the feet (both red and blue near full)
+    hued |= (r > 200) & (b > 200) & (g < np.minimum(r, b) - 60)
+    while True:
+        grown = ground.copy()
+        grown[1:] |= ground[:-1]
+        grown[:-1] |= ground[1:]
+        grown[:, 1:] |= ground[:, :-1]
+        grown[:, :-1] |= ground[:, 1:]
+        grown &= hued | ground
+        if (grown == ground).all():
+            break
+        ground = grown
+    return feet_clear(rgb, ~ground)
+
+
+def feet_clear(rgb, figure):
+    """Drops a magenta-tinted shadow the model drew under the feet on a keyed ground: any
+    magenta-ish pixel in the figure's lowest rows (only sandals and feet there, no purple or pink
+    cloth)."""
+    c = rgb.astype(int)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    ys = np.nonzero(figure.any(1))[0]
+    if len(ys):
+        low = ys.max() - max(2, (ys.max() - ys.min()) // 14)
+        tint = (r - g > 40) & (b - g > 40) & (np.abs(r - b) < 60)
+        figure = figure.copy()
+        figure[low:] &= ~tint[low:]
+    return figure
+
+
+def ring_colour(rgb, margin=8):
+    """The middle colour of a ring `margin` pixels in from the edge: the ground the model drew."""
+    ring = np.concatenate([rgb[margin, margin:-margin], rgb[-margin - 1, margin:-margin],
+                           rgb[margin:-margin, margin], rgb[margin:-margin, -margin - 1]])
+    return np.median(ring, axis=0)
+
+
+def drew_ground(rgb, colour, tol=100.0, margin=8):
+    """Whether the model drew the keyed ground asked for: most of a ring `margin` pixels in from the
+    edge is within `tol` of `colour`. Sometimes it draws white, cream or a pale pink instead."""
+    ring = np.concatenate([rgb[margin, margin:-margin], rgb[-margin - 1, margin:-margin],
+                           rgb[margin:-margin, margin], rgb[margin:-margin, -margin - 1]]).astype(float)
+    return bool((np.linalg.norm(ring - np.array(colour, float), axis=1) <= tol).mean() > 0.5)
+
+
+def ground_mask(rgb, tol=40.0, margin=8):
     """Which pixels are the figure: all but the ground, the pixels within `tol` (0..255 per
-    channel, as a distance) of the ground's colour (the middle colour of the picture's border)
-    that join up with the border. A white part inside the outline (a white radish crest, the
-    whites of the eyes) is ground-coloured but shut in, so it stays the figure's."""
-    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    channel, as a distance) of the ground's colour (the middle colour of a ring `margin` pixels
+    in from the edge) that join up with that ring. A white part inside the outline (a white radish
+    crest, the whites of the eyes) is ground-coloured but shut in, so it stays the figure's. The
+    outer `margin` pixels are always ground: the model sometimes draws a thin dark frame round
+    the picture, and the ground inside it was kept as a white box."""
+    m = margin
+    border = np.concatenate([rgb[m], rgb[-1 - m], rgb[:, m], rgb[:, -1 - m]])
     ground = np.median(border, axis=0)
     like = np.linalg.norm(rgb.astype(float) - ground, axis=2) <= tol
+    like[:m], like[-m:], like[:, :m], like[:, -m:] = True, True, True, True
     out = np.zeros_like(like)
-    out[0], out[-1], out[:, 0], out[:, -1] = like[0], like[-1], like[:, 0], like[:, -1]
+    out[:m], out[-m:], out[:, :m], out[:, -m:] = True, True, True, True
     while True:   # grow over ground-coloured pixels from the border, four ways
         grown = out.copy()
         grown[1:] |= out[:-1]
@@ -312,14 +380,55 @@ def place(small, ref_img):
     return out
 
 
-def clean(raw_path, ref_img, colours=20, fitted=True):
+def despeckle(img, least=12, share=0.03):
+    """Clears the specks: groups of opaque pixels (eight ways joined) that stand apart from the
+    figure and are smaller than `least` pixels or `share` of the biggest group (a dotted pattern or
+    stray strokes the model drew on the ground now and then)."""
+    alpha = img[..., 3] > 0
+    seen = np.zeros_like(alpha)
+    h, w = alpha.shape
+    out = img.copy()
+    groups = []
+    for y0, x0 in zip(*np.nonzero(alpha)):
+        if seen[y0, x0]:
+            continue
+        group, todo = [], [(y0, x0)]
+        seen[y0, x0] = True
+        while todo:
+            y, x = todo.pop()
+            group.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < h and 0 <= nx < w and alpha[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        todo.append((ny, nx))
+        groups.append(group)
+    biggest = max((len(g) for g in groups), default=0)
+    for group in groups:
+        if len(group) < max(least, share * biggest):
+            for y, x in group:
+                out[y, x] = 0
+    return out
+
+
+def clean(raw_path, ref_img, colours=20, fitted=True, ground="white"):
     """ComfyUI's picture at `raw_path` back to the game's picture (the size of `ref_img`, an RGBA
     array of the code's picture). A pixel-art picture on a grid of its own (`grid_of`) is read a
     pixel a block, kept at that size and stood on the code's feet (`place`): the model's pixels as
     drawn. Otherwise fitted to the code's figure's height and feet (`fit`), or with `fitted` False
     the whole frame by blocks moved to lie over it best (`align`)."""
     rgb = np.asarray(Image.open(raw_path).convert("RGB"))
-    mask = ground_mask(rgb)
+    mask = ground_mask(rgb) if ground == "white" else key_mask(rgb, GROUNDS[ground])
+    if ground != "white" and not drew_ground(rgb, GROUNDS[ground]):
+        own = ring_colour(rgb)
+        r, g, b = (int(v) for v in own)
+        if r - g > 60 and b - g > 60 and g < 130:
+            mask = key_mask(rgb, own, 50.0)   # a pinker magenta than asked: keyed on its own colour
+        else:
+            # another ground (white, cream, a pale pink near a pale purple kimono): its own colour,
+            # from the border in
+            mask = feet_clear(rgb, ground_mask(rgb))
     h, w = ref_img.shape[:2]
     if fitted:
         grid = grid_of(rgb)
@@ -329,8 +438,8 @@ def clean(raw_path, ref_img, colours=20, fitted=True):
             # grid than the target (a 96 x 128 frame) is fitted from the full picture instead
             put = place(sample_grid(rgb, mask, grid), ref_img)
             if put is not None:
-                return palette(put, colours)
-        return palette(fit(rgb, mask, ref_img), colours)
+                return despeckle(palette(put, colours))
+        return despeckle(palette(fit(rgb, mask, ref_img), colours))
     small = to_blocks(rgb, mask, (w, h))
     small = palette(small, colours)
     small, _ = align(small, ref_img, 4 * max(1, h // 32))
@@ -352,6 +461,24 @@ def pick(manifest, args):
             continue
         out.append(p)
     return out
+
+
+PROVENANCE = os.path.join(ROOT, "art", "sprites", "PROVENANCE.json")
+
+
+def record(installed):
+    """Notes how each installed picture was made (engine, models, seed, prompt, design picture,
+    date) in art/sprites/PROVENANCE.json, merged with what is there: the licences of a commercial
+    game's AI-made art can be checked picture by picture (docs/ART_PIPELINE.md 3)."""
+    known = {}
+    if os.path.exists(PROVENANCE):
+        known = json.load(open(PROVENANCE, encoding="utf-8"))
+    known.setdefault("_note", "How each AI-made picture under art/sprites/ was made (tools/comfy_batch.py --install). "
+                     "Qwen-Image-Edit-2509 and its Lightning LoRA: Apache 2.0. SD 1.5: CreativeML OpenRAIL-M; "
+                     "M_Pixel (Civitai 44960): selling images allowed.")
+    known.setdefault("pictures", {}).update(installed)
+    with open(PROVENANCE, "w", encoding="utf-8") as f:
+        json.dump(known, f, indent=1, sort_keys=True)
 
 
 def review(rows, out_path, z=6):
@@ -394,8 +521,13 @@ def main(argv):
     ap.add_argument("--ref-scale", type=int, default=0, help="the reference sent at this many times the code's picture (default: the engine's height, 32x for Qwen, 24x for SD)")
     ap.add_argument("--ref-smooth", action="store_true", help="scale the reference up smoothly, not by blocks, so the model redraws rather than copies its pixels")
     ap.add_argument("--clean-only", action="store_true")
+    ap.add_argument("--ground", choices=sorted(GROUNDS), default="white", help="the reference's backdrop (say the same in the "
+                    "prompt): magenta keys out every ground pixel, the gaps between the legs too, and keeps every white part")
+    ap.add_argument("--wait", type=int, default=3 * 3600, help="seconds to wait for a picture (ComfyUI may be busy with other work first)")
     ap.add_argument("--no-fit", action="store_true", help="clean the whole frame by blocks, moved over the code's picture, instead of fitting the figure to its height and feet")
     ap.add_argument("--install", action="store_true", help="copy the cleaned pictures to art/sprites/")
+    ap.add_argument("--mirror", action="store_true", help="flip the cleaned pictures left to right (the model drew a back view "
+                    "turned the wrong way: a villager's back faces the upper left, FarmerAnim.is_mirrored)")
     args = ap.parse_args(argv)
     eng = ENGINES[args.engine]
     args.prompt = args.prompt or eng["prompt"]
@@ -416,6 +548,7 @@ def main(argv):
     if args.design and not args.clean_only and args.engine == "qwen":
         design_name = upload(args.server, args.design, "hs_design_" + os.path.basename(args.design))
     rows = []
+    installed = {}
     for p in chosen:
         name = p["key"].replace(":", "_")
         color = Image.open(os.path.join(args.refs, p["files"]["color"])).convert("RGBA")
@@ -428,7 +561,7 @@ def main(argv):
         if not args.clean_only:
             big = small.resize((p["size"][0] * scale, p["size"][1] * scale),
                                Image.BICUBIC if args.ref_smooth else Image.NEAREST)
-            flat = Image.new("RGB", big.size, (255, 255, 255))
+            flat = Image.new("RGB", big.size, GROUNDS[args.ground])
             flat.paste(big, mask=big.split()[3])
             tmp = os.path.join(raw_dir, name + "_in.png")
             flat.save(tmp)
@@ -439,12 +572,23 @@ def main(argv):
                               "negative": args.negative,
                               "ref_image": up, "design_image": design_name, "prompt": args.prompt + p["prompt"],
                               "seed": seed, "prefix": "harvest_son/" + name}, bool(design_name), args.engine)
-            took = run(args.server, graph, raw)
+            took = run(args.server, graph, raw, args.wait)
             print(f"{p['key']}: {took:.0f} s, seed {seed}")
+            made = {"engine": args.engine, "seed": seed, "prompt": args.prompt + p["prompt"],
+                    "design": os.path.basename(args.design) if design_name else "",
+                    "date": time.strftime("%Y-%m-%d"), "ground": args.ground}
+            made.update({"unet": args.unet, "clip": args.clip, "vae": args.vae, "lora": args.lora} if args.engine == "qwen"
+                        else {"ckpt": args.ckpt, "lora": args.lora, "lora_weight": args.lora_weight, "denoise": args.denoise})
+            with open(os.path.splitext(raw)[0] + ".json", "w", encoding="utf-8") as f:
+                json.dump(made, f, indent=1)
         if not os.path.exists(raw):
             print(f"{p['key']}: no raw picture, left out")
             continue
-        new = clean(raw, ref_img, colours, not args.no_fit)
+        made_path = os.path.splitext(raw)[0] + ".json"
+        ground = json.load(open(made_path, encoding="utf-8")).get("ground", "white") if os.path.exists(made_path) else args.ground
+        new = clean(raw, ref_img, colours, not args.no_fit, ground)
+        if args.mirror:
+            new = np.ascontiguousarray(new[:, ::-1])
         dest = os.path.join(args.out, "sprites", p["override"].replace("art/sprites/", "", 1))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         Image.fromarray(new, "RGBA").save(dest)
@@ -453,7 +597,15 @@ def main(argv):
             game = os.path.join(ROOT, p["override"])
             os.makedirs(os.path.dirname(game), exist_ok=True)
             Image.fromarray(new, "RGBA").save(game)
+            made_path = os.path.splitext(raw)[0] + ".json"
+            if os.path.exists(made_path):
+                info = json.load(open(made_path, encoding="utf-8"))
+                if args.mirror:
+                    info["mirrored"] = True
+                installed[p["override"].replace("art/sprites/", "", 1)] = info
     review(rows, os.path.join(args.out, "review.png"))
+    if installed:
+        record(installed)
     print(f"comfy_batch: {len(rows)} pictures in {args.out}" + (" and art/sprites/" if args.install else ""))
     return 0
 

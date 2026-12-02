@@ -33,6 +33,7 @@ const GORGE_KINDS := ["onsen", "bath_hut", "bamboo_screen", "oke", "bath_pavilio
 
 
 func _initialize() -> void:
+	ArtOverride.root = "res://tests/no_art/"   # the code's own pictures: these checks measure what the code draws, and art/sprites/ replaces some of it (test_art_files checks the files)
 	_run()
 
 
