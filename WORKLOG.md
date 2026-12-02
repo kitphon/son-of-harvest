@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Hachiro's back walk holds his mallet and pencil alike
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user saw on the facing sheet that Hachiro's mallet changed sides between his back
+  frames.
+- Done: his back walk 2 had the big carpenter's pencil (his design's, on his back) and the mallet
+  on the other sides from the idle and walk 1 and 3; it is flipped. His walk 0 carried a
+  long-handled mallet over the shoulder instead; the flipped walk 2 stands in for it. Now every
+  back frame has the pencil at the left shoulder and the mallet in the right hand. Noted in
+  PROVENANCE.json (`mirrored`, `copied_from`).
+- Checked: the zoomed back frames and the facing sheet (build/, not committed). test_art_files
+  prints OK (0 failed); smoke runs (title, --demo, --map=town, --mine=3) exit 0 with no errors;
+  the windowed run exits 0.
+- Left / next: the yellow pencil on his back can read as the mallet's handle; a smaller pencil
+  would be a change to his design.
+
 ## 2026-12-02 — Genzo's back views redrawn in the pixel style
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user saw on the facing sheets that Genzo's back views (walking left and up) were soft
