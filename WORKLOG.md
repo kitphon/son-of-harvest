@@ -10,6 +10,29 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Hachiro facing right and up-left: the mallet's side fixed
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found two of Hachiro's ways still wrong. Facing right (`front_r`), only his head
+  turned; his body and legs still went to the lower left. Facing up-left (`back`), the mallet's head
+  showed, though his right hand is on his far side there.
+- Done:
+  - `front_r`: started from the installed front mirrored, so the body faces the lower right, and asked
+    the model to change only the mallet: in his right hand at the picture's left, the handle's top
+    behind his left shoulder (`build/art_refs_hachiro_edit`, Qwen edit, seed 101; seed 97's walk 2 had
+    the handle's top on the wrong shoulder). No yellow left (checked: 0 pixels).
+  - `back`: the model's edits there were uneven (seed 97: the mallet gone or still on the near side),
+    so it is put together from `back_r`'s own pixels by a script, no model. `back_r`'s handle already
+    runs from the lower right up to the upper left. Only the head is mirrored about its own middle,
+    so the cheek shows on the left. The mallet's head past his hand is taken away (hidden behind him),
+    and the bare edge gets the outline. PROVENANCE.json notes `hand_edit_from` and what was done.
+- Checked: on the facing sheet's Hachiro rows, all four ways show the mallet in his right hand: down
+  and right with the head at the picture's left, up with it at the right, up-left hidden. The Qwen
+  run's second seed stopped on a ComfyUI CUDA error after 7 of 10 pictures; the 5 used (front_r) were
+  done. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`. Smoke runs (title, --demo,
+  --demo --map=town) printed no errors and exited 0. The windowed run exits 0.
+- Left / next: the other villagers who carry something in one hand (Kaede's broom, Mio's pole,
+  Masa's bucket, Kiku's persimmon) still change hands when flipped.
+
 ## 2026-12-03 — Right-facing pictures of their own; Hachiro's mallet always in his right hand
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user wanted Hachiro's front views with the long-handled mallet too, and the mallet kept
