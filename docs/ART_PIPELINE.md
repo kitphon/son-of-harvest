@@ -152,7 +152,10 @@ back figures), Qwen-Image-Edit-2509, about 60-90 s a picture.
   right through every facing did not come out (the model turned the face back, pixel edits tore the
   kimono), so at the user's word he carries nothing: a Qwen edit took the mallet off pictures mirrored
   whole (build/art_refs_hachiro_strip), and he has front and back only again. Lesson: a figure that
-  turns has a better chance without a one-hand prop in its design.
+  turns has a better chance without a one-hand prop in its design. The other villagers' carried
+  things went the same way (2026-12-03): a removal edit of each installed picture padded to 120 x 160
+  (the model draws a little larger; the crop back keeps the feet). Name the clothes to keep in the
+  prompt: left alone the model took aprons, a braid and a sash bow for held things too.
 - **Fronts: good** once keyed on magenta: the face, clothes and the thing carried hold from frame
   to frame, the legs move, no white between them.
 - **Poses other than standing and walking do not come through** (an earlier white-ground try): the

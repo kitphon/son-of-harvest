@@ -10,6 +10,29 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — The villagers' hands emptied
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked, after Hachiro lost his mallet, to cut the held things out of the other
+  villagers' hands too. Flipped for the right and up ways, a thing in one hand jumped to the other.
+- Done: 110 pictures (front and back, idle and walk 0-3) of eleven villagers redrawn with empty hands:
+  Fumi's tea tray and dango, Genzo's rice sheaf, Haru's rice bundle, Ichiro's bowl, Kaede's broom,
+  Kiku's persimmon, Masa's bucket, Mio's bamboo pole, Nana's frog jar, Shige's vegetable basket, Yae's
+  box. Each was a Qwen-Image-Edit-2509 removal edit of the installed picture (seed 5), padded to
+  120 x 160 and cropped back so the feet stay whole. The first try also took clothing for a held thing
+  (Fumi's and Ichiro's aprons, Haru's braid and bow, and Ichiro's bowl was left in his front idle), so
+  those were redone with seed 7 and a note naming the clothes to keep. Kota's and Ren's satchels are
+  worn on the body and stay. Three new pictures had a pale ground shadow (Nana's back walk 2 and 3,
+  Shige's back idle); it was cleared the same way. PROVENANCE.json notes `empty_hands`,
+  `empty_hands_seed`, `empty_hands_prompt`.
+- Checked: before / after sheets for each villager checked by eye: the thing gone, the hands empty, the
+  facing and clothes kept, the feet inside the frame. Kiku's and Nana's backs now read as a straight
+  back view instead of a half-profile. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`,
+  `test_talk: OK (0 failed)`, `test_view2d: OK (0 failed)`; the smoke run `--demo --map=town` printed
+  no errors; the windowed run exits 0; a frame at `--map=minamino@shige --time=9:00` shows Nana
+  empty-handed.
+- Left / next: the work poses drawn by code (e.g. Shige hoeing) still hold their tools; that is the job,
+  not a carried prop.
+
 ## 2026-12-03 — The pale ground shadows under the villagers' feet removed
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user said yes to removing the pale shadow some villagers' pictures had under their feet.
