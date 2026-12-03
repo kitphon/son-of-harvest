@@ -10,6 +10,26 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Hachiro's back views after his back design: the long-handled mallet
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user showed his back design (a long-handled mallet in one hand, the handle across his
+  back to the other shoulder): the earlier fix had read the handle as a pencil and flipped frames
+  into a wrong look. Then: the mallet one colour, no yellow handle.
+- Done: his back idle and walk made again with a prompt on the hold (the head at his right hip,
+  the handle up across his back to his left shoulder, no pencil, the same in every picture; the
+  scratch script's EXTRA text). From the plain back design (seeds 61, 67, 71) the hold came right
+  but in the design's soft 3D style; from the composite design (his pixel front sprite beside it;
+  seeds 61, 73, 79) seed 79 is pixel art with the same hold in all five frames. It turns to the
+  upper right, so it is installed flipped (walking up it looks like the design, walking left its
+  mirror). The yellow pixels of the handle in walk 0 and 2 were mapped to the handle's own browns
+  (walk 2 to the lighter half, its yellow was only the highlights). PROVENANCE.json notes the seed,
+  design, `mirrored` and `recoloured`; the stand-ins of the entry below are gone.
+- Checked: zoomed frames and the facing sheet (build/, not committed). test_art_files prints OK
+  (0 failed); smoke runs (title, --demo, --map=town, --mine=3) exit 0 with no errors; the windowed
+  run exits 0.
+- Left / next: his front views still hold the short mallet with the pencil on his back (his front
+  design picture), unlike the back.
+
 ## 2026-12-03 — Hachiro's back walk holds his mallet and pencil alike
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user saw on the facing sheet that Hachiro's mallet changed sides between his back
