@@ -10,6 +10,15 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Rule: the eyes never distorted, the same in every picture
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found Fumi's front walk 1 eyes off and asked for a standing rule.
+- Done: AGENTS.md → How the user wants the work done: a character's eyes never distorted and the same
+  in every picture (size, shape, highlight, spacing, height, looking the way the figure faces); every
+  frame's eyes zoomed in on before showing the user.
+- Checked: text only.
+- Left / next: Fumi's front walk 1 eyes and walk 2 turn being redrawn.
+
 ## 2026-12-03 — Fumi's pictures made consistent
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user's new rule (every picture of a character alike) and their go-ahead to fix Fumi.
