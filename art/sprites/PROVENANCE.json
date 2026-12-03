@@ -316,7 +316,10 @@
    "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter back view, facing upper left, idle, frame 1 of 1, full body, plain background",
    "seed": 31,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "vae": "qwen_image_vae.safetensors",
+   "turned_upper_left": "2026-12-03: a Qwen edit turned her to the upper left like her back walk 1 (picture 2), the user's facing rule",
+   "turned_seed": 63,
+   "turned_prompt": "Picture 1 is a finished pixel art game sprite of a woman seen from behind, standing still. Picture 2 is the same woman walking, seen from behind and turned three-quarters to the viewer's UPPER LEFT. Turn the woman of picture 1 the same way as picture 2: walking away toward the upper left of the picture, the back of her head with the edge of her left cheek and ear showing at the left of the head, no eyes seen, the bun with its red band toward the right, her back and the yellow sash bow and the cream apron's ties turned the same way. She still STANDS STILL, both feet together side by side as in "
   },
   "villager/fumi/back/walk/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -332,7 +335,8 @@
    "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter back view, facing upper left, walk, frame 1 of 4, full body, plain background",
    "seed": 31,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "vae": "qwen_image_vae.safetensors",
+   "ground_shadow_removed": true
   },
   "villager/fumi/back/walk/1.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -376,7 +380,7 @@
    "empty_hands_seed": 7,
    "engine": "qwen",
    "ground": "magenta",
-   "ground_shadow_removed": "2026-12-03: the pale shadow under the feet taken off (light, soft pixels in the bottom rows reached from the empty ground, nothing solid under them)",
+   "ground_shadow_removed": true,
    "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
    "mirrored": true,
    "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter back view, facing upper left, walk, frame 4 of 4, full body, plain background",
@@ -399,9 +403,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
-   "head_redrawn_seed": 42,
-   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream "
+   "head_redrawn": "2026-12-03: the head drawn anew, turned to the lower left, from her three-quarter design (build/concepts/villagers/views/fumi_side.png) on her headless body",
+   "head_redrawn_seed": 51,
+   "head_redrawn_prompt": "Picture 1 is the body without its head, turned three-quarters to the viewer's lower LEFT. Picture 2 is the character design, seen in the same three-quarter view, facing the left of the picture. Draw her whole figure in picture 1's pose, size and place, the feet where they stand, and add her head on the neck, about as big as the body below it (a cute chibi head), drawn as in picture 2: TURNED TO THE VIEWER'S LOWER LEFT, never straight at the viewer. Her face looks toward the left of the picture: both eyes and the smile sit in the left part of the face, the far eye a little narrower, the nose to"
   },
   "villager/fumi/front/walk/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -418,10 +422,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
-   "head_redrawn_seed": 42,
-   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream ",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
+   "head_redrawn": "2026-12-03: the head drawn anew, turned to the lower left, from her three-quarter design (build/concepts/villagers/views/fumi_side.png) on her headless body",
+   "head_redrawn_seed": 51,
+   "head_redrawn_prompt": "Picture 1 is the body without its head, turned three-quarters to the viewer's lower LEFT. Picture 2 is the character design, seen in the same three-quarter view, facing the left of the picture. Draw her whole figure in picture 1's pose, size and place, the feet where they stand, and add her head on the neck, about as big as the body below it (a cute chibi head), drawn as in picture 2: TURNED TO THE VIEWER'S LOWER LEFT, never straight at the viewer. Her face looks toward the left of the picture: both eyes and the smile sit in the left part of the face, the far eye a little narrower, the nose to"
   },
   "villager/fumi/front/walk/1.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -438,9 +441,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
-   "head_redrawn_seed": 42,
-   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream "
+   "head_redrawn": "2026-12-03: the head drawn anew, turned to the lower left, from her three-quarter design (build/concepts/villagers/views/fumi_side.png) on her headless body",
+   "head_redrawn_seed": 51,
+   "head_redrawn_prompt": "Picture 1 is the body without its head, turned three-quarters to the viewer's lower LEFT. Picture 2 is the character design, seen in the same three-quarter view, facing the left of the picture. Draw her whole figure in picture 1's pose, size and place, the feet where they stand, and add her head on the neck, about as big as the body below it (a cute chibi head), drawn as in picture 2: TURNED TO THE VIEWER'S LOWER LEFT, never straight at the viewer. Her face looks toward the left of the picture: both eyes and the smile sit in the left part of the face, the far eye a little narrower, the nose to"
   },
   "villager/fumi/front/walk/2.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -457,10 +460,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
-   "head_redrawn_seed": 42,
-   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream ",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
+   "head_redrawn": "2026-12-03: the head drawn anew, turned to the lower left, from her three-quarter design (build/concepts/villagers/views/fumi_side.png) on her headless body",
+   "head_redrawn_seed": 51,
+   "head_redrawn_prompt": "Picture 1 is the body without its head, turned three-quarters to the viewer's lower LEFT. Picture 2 is the character design, seen in the same three-quarter view, facing the left of the picture. Draw her whole figure in picture 1's pose, size and place, the feet where they stand, and add her head on the neck, about as big as the body below it (a cute chibi head), drawn as in picture 2: TURNED TO THE VIEWER'S LOWER LEFT, never straight at the viewer. Her face looks toward the left of the picture: both eyes and the smile sit in the left part of the face, the far eye a little narrower, the nose to"
   },
   "villager/fumi/front/walk/3.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -477,9 +479,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
-   "head_redrawn_seed": 42,
-   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream "
+   "head_redrawn": "2026-12-03: the head drawn anew, turned to the lower left, from her three-quarter design (build/concepts/villagers/views/fumi_side.png) on her headless body",
+   "head_redrawn_seed": 51,
+   "head_redrawn_prompt": "Picture 1 is the body without its head, turned three-quarters to the viewer's lower LEFT. Picture 2 is the character design, seen in the same three-quarter view, facing the left of the picture. Draw her whole figure in picture 1's pose, size and place, the feet where they stand, and add her head on the neck, about as big as the body below it (a cute chibi head), drawn as in picture 2: TURNED TO THE VIEWER'S LOWER LEFT, never straight at the viewer. Her face looks toward the left of the picture: both eyes and the smile sit in the left part of the face, the far eye a little narrower, the nose to"
   },
   "villager/genzo/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",

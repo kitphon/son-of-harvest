@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi turned the right ways: front to the lower left, back idle to the upper left
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user saw her new front head looking straight at the viewer; "down" must face the lower left.
+  Checking all four ways under the new rule also found her back idle straight on (left must face the
+  upper left) and a ground streak under back walk 0 and 3.
+- Done: the five front pictures drawn again on her headless body, this time from her three-quarter
+  design (build/concepts/villagers/views/fumi_side.png) and told to turn to the lower left (eyes and
+  smile in the left of the face, one ear and the bun with its red flower on the right); seed 51 of
+  51-53. The back idle turned to the upper left by a Qwen edit with her back walk 1 as picture 2 (seed
+  63 of 61-63; 61 and 62 grew a second bun), then scaled by blocks to the walk frames' height (it stood
+  116 px tall against their 127). The streaks under back walk 0 and 3 cleared by a fill from the empty
+  ground below row 120 / 122 that stops at the outline (the socks kept). PROVENANCE.json notes each.
+- Checked: the facing sheet of her four ways as the game shows them, by eye: down lower left, right
+  lower right, left upper left, up upper right in every frame. `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`; the windowed run exits 0.
+- Left / next: none for this.
+
 ## 2026-12-03 — Rule: check the facings before showing character art
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found Fumi's new head looking straight at the viewer in the down row and asked for a
@@ -18,7 +35,7 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
   the four ways as the game shows them (down lower left, right lower right, left upper left, up upper
   right) and fix any that fail first.
 - Checked: text only.
-- Left / next: Fumi's front redrawn turned to the lower left (in progress, not installed yet).
+- Left / next: Fumi's front redrawn turned to the lower left (the entry above).
 
 ## 2026-12-03 — Fumi's front head drawn anew
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
