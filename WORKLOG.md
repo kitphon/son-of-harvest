@@ -10,6 +10,24 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front face drawn by hand: whole eyes and brows, one set in every frame
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found chipped pixels round the eyes (down walk 0 and 2, right walk 2) and broken brows
+  on every face.
+- Done: the AI's eyes were ragged and its brow a one-pixel mark, so the face is drawn by hand: each
+  front frame's eyes found (dark blobs of eye size), wiped with their rims and highlights to the skin
+  beside them, and one drawn eye (8 x 10, a white highlight upper left and a dot lower right) put at
+  each eye's middle; two drawn brows (a short line with the outer end dropping) four rows over the
+  eyes, with the bangs pushed back a row so they stand clear; the old brow marks cleared; one small
+  pink nose and one small smile (the old mouth wiped between the eyes) at the same place under the
+  eyes in every frame. Only the face changes; the eyes stay where each frame had them, so the turn to
+  the lower left is kept. The right way is these flipped.
+- Checked: the five faces at an exact 10x side by side (an earlier preview squashed rows and hid the
+  brows): the same eyes, brows, nose and mouth, no chipped pixels; the facing sheet: down lower left,
+  right lower right, left upper left, up upper right. `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`; the windowed run exits 0.
+- Left / next: the other villagers against the rules.
+
 ## 2026-12-03 — Fumi's front walk 1 eyes and walk 2 turn fixed
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found her down / right walk 1 eyes off and walk 2 not turned far enough.
