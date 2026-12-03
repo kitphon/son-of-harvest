@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front eyes: her first idle's own eyes in every frame
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found the redrawn "first style" eyes off. Side by side at game size they read as
+  hollow rings: too much white, a narrower dark.
+- Done: the eye pattern is now her first idle's two eyes as they were (commit 0c981d7): the left one
+  a dark oval with its white stripe down the left, the right one 10 wide with its white stripe down the
+  right past a line of skin; only the grey edge pixels made dark and the left eye's open foot closed.
+  Put on all five fronts at each frame's eye places, from the pictures before the drawn face; the
+  drawn brows, nose and smile kept.
+- Checked: her first eyes, the new and the flipped (right) side by side at 2x and the five faces at
+  10x: the same eyes in every frame, as her first idle's, no chipped pixels; the facing sheet: down
+  lower left, right lower right, left upper left, up upper right. `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`; the windowed run exits 0.
+- Left / next: the other villagers against the rules.
+
 ## 2026-12-03 — Fumi's front eyes back to her first style
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user did not like the round drawn eyes and liked the ones before.
