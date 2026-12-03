@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front: one face in every frame
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user said Fumi's face looked messy. Zoomed in, each walk frame had its own mouth and nose
+  (a smile, red lips, a pink line, nostrils, a wavy mouth), so the face flickered as she walked.
+- Done: the idle picture's head (rows 0-57) put on each front walk frame at the shift where the heads
+  line up best (0 or 1 px left), so all five fronts share one smiling face. PROVENANCE.json notes
+  `face_from_idle`.
+- Checked: before / after sheet and a zoom of the neck seam by eye: one face, the chin and collar
+  joined. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`; the windowed run exits 0.
+- Left / next: the other villagers' walk faces vary a little too (Ichiro's mouth); the same fix fits
+  them if wanted.
+
 ## 2026-12-03 — Fumi's front without the bow past her shoulder
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: after her hands were emptied, her front pictures showed the yellow sash bow sticking out past

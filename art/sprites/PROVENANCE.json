@@ -416,7 +416,8 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
+   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
   },
   "villager/fumi/front/walk/1.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -433,7 +434,8 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
+   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
   },
   "villager/fumi/front/walk/2.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -450,7 +452,8 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
+   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
   },
   "villager/fumi/front/walk/3.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -467,7 +470,8 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
+   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
   },
   "villager/genzo/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
