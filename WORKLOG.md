@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Hachiro without his mallet
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: after three tries at keeping the mallet in his right hand, the user found the pictures a mess and
+  asked for the mallet to come out of his hand.
+- Done: front and back carry nothing now, from the Qwen edit that took the mallet off the pictures
+  mirrored whole (seed 5, build/hachiro_strip_5). The front is the stripped front_r mirrored back; the
+  back is the stripped back as drawn. His own `front_r` / `back_r` pictures are deleted, so right and
+  up are the front and back flipped, as for every villager. The code for own right pictures stays
+  (test_art_files `_handed` makes its own files). PROVENANCE.json notes `no_mallet`; AGENTS.md and
+  ART_PIPELINE.md updated.
+- Checked: on the facing sheet's Hachiro rows, all four ways face the right way and none holds anything.
+  `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`; the smoke runs (title, --demo,
+  --demo --map=town) printed no errors; the windowed run exits 0.
+- Left / next: his work poses (hammering) are still the code's pictures, with their own mallet.
+
 ## 2026-12-03 — Hachiro facing right and up-left: whole body turned, the mallet drawn in his right hand
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found the same two ways still wrong. Facing right, the model had drawn his face to the

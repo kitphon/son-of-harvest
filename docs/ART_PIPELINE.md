@@ -148,10 +148,11 @@ back figures), Qwen-Image-Edit-2509, about 60-90 s a picture.
   villager may have `front_r` / `back_r` pictures too (art/sprites/villager/<id>/front_r/<pose>/<n>.png,
   turned that way); facing right or up the game shows them unflipped (Villagers.sprite_key,
   flips_of; with none, the left picture flipped as before, and the code's `_r` picture is its left
-  one mirrored). Hachiro has all four, his long-handled mallet always in his right hand: the refs for
-  the right ways are the left ones mirrored (build/art_refs_hachiro, the prompt stubs turned), the
-  prompt says on which side of the picture the mallet's head shows for each facing, and the
-  handle's yellow pixels were mapped to its own browns.
+  one mirrored). Hachiro had all four for his long-handled mallet, but keeping one hand-held thing
+  right through every facing did not come out (the model turned the face back, pixel edits tore the
+  kimono), so at the user's word he carries nothing: a Qwen edit took the mallet off pictures mirrored
+  whole (build/art_refs_hachiro_strip), and he has front and back only again. Lesson: a figure that
+  turns has a better chance without a one-hand prop in its design.
 - **Fronts: good** once keyed on magenta: the face, clothes and the thing carried hold from frame
   to frame, the legs move, no white between them.
 - **Poses other than standing and walking do not come through** (an earlier white-ground try): the

@@ -28,7 +28,7 @@ a board roof and an indigo noren, and a lidded cedar shipping bin with a straw r
 [x] 2026-12-01 The figures' drawn art at 48 x 64 (the user's call): same size in the world, the code's pictures unchanged; see WORKLOG.
 [x] 2026-12-01 The game drawn at the screen's resolution (stretch mode canvas_items, the 480 x 270 layout kept), figures' drawn art at 96 x 128; see WORKLOG.
 [x] 2026-12-02 Chibi figure art at 96 x 128, standing and walking: the farmer (design C) in all five views and the 17 villagers front and back, from approved designs; see WORKLOG.
-[x] 2026-12-03 Hachiro's mallet always in his right hand: his own right-facing pictures (`front_r` / `back_r`), shown unflipped, and the head hidden facing up-left; see WORKLOG.
+[x] 2026-12-03 Own right-facing pictures (`front_r` / `back_r`) in the code; Hachiro tried with them for his mallet, then drawn without it at the user's word; see WORKLOG.
 [ ] The other villagers who carry something in one hand (Kaede's broom, Mio's pole, Masa's bucket, Kiku's persimmon): own right-facing pictures, so they keep their hand.
 [ ] The other poses in the chibi style (tools, carrying, cradle, eating, fishing, bathing, soaking, the villagers' work poses): each pose a design picture of its own first, since the model keeps the standing figure of the design; until then the code draws them.
 [x] 2026-12-01 Art pipeline, game side (the user): drawn PNGs in place of the code's key by key (ArtOverride, art/sprites/) and the figures' reference pictures for ComfyUI (tools/art_refs.gd); docs/ART_PIPELINE.md; test_art_files; see WORKLOG.

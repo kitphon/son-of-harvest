@@ -208,7 +208,7 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   ComfyUI running, `python -I tools/comfy_batch.py --keys <key> --ref-smooth` makes a picture from a
   reference (Qwen-Image-Edit-2509; `--engine sd15` SD 1.5 with the M_Pixel LoRA; build/art_gen/,
   `--install` into art/sprites/, noted in art/sprites/PROVENANCE.json; `--mirror` flips a back view the model turned the
-  wrong way; `--ground magenta` draws on a keyed magenta ground, so the gaps between the legs come out clear; a villager's own pictures for facing right and up, `front_r` / `back_r` (art/sprites/villager/<id>/front_r/...), are shown unflipped in place of the left one flipped, so a thing held in one hand stays in it: Villagers.sprite_key / flips_of, test_art_files; Hachiro's mallet). Tests that measure what the code draws point ArtOverride.root at `res://tests/no_art/` first.
+  wrong way; `--ground magenta` draws on a keyed magenta ground, so the gaps between the legs come out clear; a villager's own pictures for facing right and up, `front_r` / `back_r` (art/sprites/villager/<id>/front_r/...), are shown unflipped in place of the left one flipped, so a thing held in one hand stays in it: Villagers.sprite_key / flips_of, test_art_files; no villager has them now: Hachiro's were dropped with his mallet). Tests that measure what the code draws point ArtOverride.root at `res://tests/no_art/` first.
 - Audio (sound and music data, synthesis, keys used in code, ambient and music pickers, the villagers' whistled tunes): `res://tests/test_audio.gd`
   must print `test_audio: OK (0 failed)`. Headless runs and Movie Maker runs start no sound
   (`Sfx.silent`); add `-- --movie-audio` to a Movie Maker run to record the mix as
