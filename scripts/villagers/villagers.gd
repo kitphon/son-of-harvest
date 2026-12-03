@@ -553,7 +553,35 @@ static func sprite_key(w: Dictionary) -> String:
 	elif p == "pole":
 		frame = FerryRun.pole_frame(w.ferried)
 	var key := "villager:%s:%s:%s:%d" % [w.id, "back" if back else "front", p, frame]
-	return key + ":towel" if in_towel(w) else key
+	if in_towel(w):
+		key += ":towel"
+	if FarmerAnim.is_mirrored(w.facing):
+		# facing right or up: a drawn picture of its own turned that way, if there is one (something
+		# held in one hand stays in that hand), else the left one flipped (flips_of)
+		var own := key.replace(":back:", ":back_r:") if back else key.replace(":front:", ":front_r:")
+		if _has_own(own):
+			return own
+	return key
+
+
+static var _own := {}   # sprite key -> whether a drawn file is there (ArtOverride.has_file, looked up once)
+
+
+static func _has_own(key: String) -> bool:
+	if not _own.has(key):
+		_own[key] = ArtOverride.has_file(key)
+	return _own[key]
+
+
+## Whether the picture of `key` (sprite_key) is shown flipped for `facing`: right and up flip the
+## left picture, unless the key is a right one of its own (`front_r` / `back_r`).
+static func flips_of(key: String, facing: Vector2i) -> bool:
+	return FarmerAnim.is_mirrored(facing) and not (":front_r:" in key or ":back_r:" in key)
+
+
+## Forgets which right pictures are there (a test pointing ArtOverride.root elsewhere).
+static func clear_own() -> void:
+	_own.clear()
 
 
 ## Is villager `w` wrapped in a bathing towel (on a map where everyone is: the sento's bath, MapData

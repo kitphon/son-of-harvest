@@ -10,6 +10,30 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Right-facing pictures of their own; Hachiro's mallet always in his right hand
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user wanted Hachiro's front views with the long-handled mallet too, and the mallet kept
+  in the hand that holds it: walking the other way he should not swap it to the other hand, its
+  handle hidden by his body instead.
+- Done:
+  - Villagers.sprite_key: facing right or up, a drawn `front_r` / `back_r` picture of the villager's
+    own (ArtOverride.has_file, looked up once a key) is used in place of the left picture;
+    Villagers.flips_of: those are shown unflipped, both views (VillagerSprites, VillagerView).
+    PlaceholderArt draws a `_r` key as its left picture mirrored, so nothing changes without the files.
+  - Hachiro's four ways (front, front_r, back, back_r; idle and walk): the mallet in his right hand,
+    the head on the picture's left from the front and on its right from behind, the handle across
+    his back to the left shoulder; one brown, no pencil. From the composite design with prompts per
+    facing (two seeds; 83 kept for front, front_r and back; back_r is seed 79's back as drawn,
+    unflipped). The right refs are the left ones mirrored. Yellow handle pixels mapped to its browns.
+    PROVENANCE.json notes each.
+  - test_art_files `_handed`: no right picture, the left flipped; a right picture of its own,
+    shown unflipped; down still the left; the code's `_r` picture its left one mirrored.
+- Checked: the facing sheet's Hachiro rows (build/facing/, own right pictures shown as drawn).
+  Every test script prints OK (0 failed) (47 scripts); smoke runs (title, --demo, --map=town,
+  --mine=3) exit 0 with no errors; the windowed run exits 0.
+- Left / next: the other villagers who carry something in one hand (Kaede's broom, Mio's pole,
+  Masa's bucket, Kiku's persimmon) still change hands when flipped.
+
 ## 2026-12-03 — Hachiro's back views after his back design: the long-handled mallet
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user showed his back design (a long-handled mallet in one hand, the handle across his

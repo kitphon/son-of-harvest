@@ -48,7 +48,7 @@ func refresh() -> void:
 		s.set_meta("facing", Vector2(w.facing))   # for the breath (BreathLayer)
 		s.set_meta("breath_kind", BreathRules.kind_of(str(w.get("stage", ""))))
 		FarmWorld.set_figure(s, PlaceholderArt.tex(key))
-		s.flip_h = FarmerAnim.is_mirrored(w.facing)
+		s.flip_h = Villagers.flips_of(key, w.facing)   # a right picture of its own is not flipped
 		_show_held(s, w)
 		_show_note(s, w)
 	for id in _sprites:

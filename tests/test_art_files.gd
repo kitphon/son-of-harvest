@@ -15,6 +15,7 @@ func _run() -> void:
 	await process_frame
 	root.get_node("Game").new_game()
 	_override()
+	_handed()
 	_refs()
 	print("test_art_files: %s (%d failed)" % ["OK" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
@@ -150,3 +151,39 @@ func _refs() -> void:
 	check(line.get_pixel(0, 0) == Color.BLACK and line.get_pixel(1, 1) == Color.WHITE and line.get_pixel(3, 3) == Color.WHITE
 		and m.get_pixel(1, 1) == Color.WHITE and m.get_pixel(3, 3) == Color.BLACK, "refs: the line art's outline and the mask")
 	check((AR.scaled(tiny, 16) as Image).get_size() == Vector2i(64, 64), "refs: scaled up by blocks")
+
+
+## A villager's right pictures of their own (front_r / back_r, Villagers.sprite_key / flips_of):
+## facing right or up, a drawn picture turned that way is shown unflipped, so a thing held in one
+## hand stays in that hand; with none, the left picture flipped as before; the code's `_r` picture
+## is its left one mirrored.
+func _handed() -> void:
+	ArtOverride.root = "user://dev/art_test/"
+	var left := "villager:hachiro:front:walk:1"
+	var right := "villager:hachiro:front_r:walk:1"
+	var walker := {"id": "hachiro", "facing": Vector2i.RIGHT, "moving": true, "walked": Villagers.stride() * 1.0}
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(right)))
+	ArtOverride.clear()
+	Villagers.clear_own()
+	var key := Villagers.sprite_key(walker)
+	check(key == left and Villagers.flips_of(key, Vector2i.RIGHT), "handed: no right picture, the left one flipped (%s)" % key)
+	var mirrored := PlaceholderArt._make(left)
+	mirrored.flip_x()
+	check(PlaceholderArt._make(right).get_data() == mirrored.get_data(), "handed: the code's right picture is its left one mirrored")
+	var dir := ProjectSettings.globalize_path(ArtOverride.path_of(right)).get_base_dir()
+	DirAccess.make_dir_recursive_absolute(dir)
+	var own := Image.create(96, 128, false, Image.FORMAT_RGBA8)
+	own.fill(Color(0, 0, 0, 0))
+	own.fill_rect(Rect2i(24, 16, 48, 108), Color(0.6, 0.4, 0.2))
+	own.save_png(ProjectSettings.globalize_path(ArtOverride.path_of(right)))
+	ArtOverride.clear()
+	Villagers.clear_own()
+	key = Villagers.sprite_key(walker)
+	check(key == right and not Villagers.flips_of(key, Vector2i.RIGHT), "handed: a right picture of its own, shown unflipped (%s)" % key)
+	var down := walker.merged({"facing": Vector2i.DOWN}, true)
+	check(Villagers.sprite_key(down) == left and not Villagers.flips_of(left, Vector2i.DOWN), "handed: facing down still the left picture")
+	var up := walker.merged({"facing": Vector2i.UP}, true)
+	check(Villagers.sprite_key(up) == "villager:hachiro:back:walk:1" and Villagers.flips_of("villager:hachiro:back:walk:1", Vector2i.UP), "handed: up with no back_r, the back flipped")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(ArtOverride.path_of(right)))
+	ArtOverride.clear()
+	Villagers.clear_own()

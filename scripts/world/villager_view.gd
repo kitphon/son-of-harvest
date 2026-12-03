@@ -46,7 +46,7 @@ func refresh() -> void:
 			Sfx.play("letter_post")   # a letter slipped in at a door on Ren's round
 		s.set_meta("key", key)
 		FlatLight.set_figure(s, PlaceholderArt.tex(key), Vector2(-PlaceholderArt.FIGURE_SIZE.x / 2, 2 - PlaceholderArt.FIGURE_SIZE.y))   # feet 2 px below the spot
-		s.flip_h = FarmerAnim.is_mirrored(w.facing)
+		s.flip_h = Villagers.flips_of(key, w.facing)   # a right picture of its own is not flipped
 		s.set_meta("facing", Vector2(w.facing))   # for the breath (BreathView)
 		s.set_meta("breath_kind", BreathRules.kind_of(str(w.get("stage", ""))))
 		# The world's light (FlatLight) on the figure and what it carries; the note puff keeps its picture.
