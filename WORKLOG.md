@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front eyes in the shape the user picked (Sayo's pair)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user sent Sayo's face and asked for eyes of that shape.
+- Done: Fumi's two eyes are now Sayo's front pair: the far eye narrow on the picture's left (Sayo
+  idle x 21-27, rows 37-48), the near eye round with its white crescent on the right (x 37-49), put at
+  each of Fumi's five front frames' own eye places; the drawn brows, nose and smile kept.
+- Checked: Sayo's and Fumi's five faces side by side at 10x: the same pair of eye shapes in every
+  frame, no chipped pixels; at 2x down and flipped (right); the facing sheet: down lower left, right
+  lower right, left upper left, up upper right. `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`; the windowed run exits 0.
+- Left / next: the other villagers against the rules.
+
 ## 2026-12-03 — Fumi's front eyes redrawn at the cast's best quality
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found the eye quality very poor (her first idle's eyes copied to every frame: blocky,
