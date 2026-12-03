@@ -256,6 +256,11 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   (docs/DESIGN.md is Thai and stays Thai).
 - Decisions are delegated: pick the approach, report at the end of a milestone.
 - Balance numbers are ours to choose. Keep them in data files and note the reasoning in WORKLOG.
+- Before showing the user any character picture, check every facing as the game shows it (the
+  flips applied; a facing sheet of the four ways): down faces lower left (the front picture), right
+  faces lower right (the front flipped), left faces upper left (the back picture), up faces upper
+  right (the back flipped). A face looking straight at the viewer is wrong for down. Fix any that
+  fail before sending (the user's rule, 2026-12-03).
 
 ## After every change
 1. WORKLOG.md: add an entry at the top (format in that file).

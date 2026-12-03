@@ -10,6 +10,16 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Rule: check the facings before showing character art
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found Fumi's new head looking straight at the viewer in the down row and asked for a
+  standing rule.
+- Done: AGENTS.md → How the user wants the work done: before showing any character picture, check
+  the four ways as the game shows them (down lower left, right lower right, left upper left, up upper
+  right) and fix any that fail first.
+- Checked: text only.
+- Left / next: Fumi's front redrawn turned to the lower left (in progress, not installed yet).
+
 ## 2026-12-03 — Fumi's front head drawn anew
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user still found Fumi's face messy after one face was put in every frame: a helmet of hair
