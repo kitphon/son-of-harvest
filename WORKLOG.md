@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's pictures made consistent
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user's new rule (every picture of a character alike) and their go-ahead to fix Fumi.
+- Done: her design's front and back show only a thin red band round the bun, so the red flower was
+  taken off the five fronts (a Qwen removal edit, seed 71); the back idle lost its extra lump of hair,
+  one bun as in the walk frames (seed 71, back walk 1 as picture 2); front walk 3's apron bib over the
+  sash made as in her idle (seed 82, the idle as picture 2); the four back walk frames matched to the
+  back idle (the bow's bright yellow, the dark outline, one bun; seed 92). A pixel recolour of the bows
+  was tried first and read noisy, so it was dropped. PROVENANCE.json notes `consistency_edit` /
+  `consistency_seed`.
+- Checked: the facing sheet by eye on both rules: down lower left, right lower right, left upper left,
+  up upper right in every frame; one bun with its red band, the same bow, apron, kimono and size in all
+  ten pictures (heights 127-128). `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`;
+  the windowed run exits 0.
+- Left / next: the other villagers have not been checked against the consistency rule yet.
+
 ## 2026-12-03 — Rule: every picture of a character consistent
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked for it as a standing rule.
@@ -17,7 +33,7 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
   colours, proportions, size and foot line; compared side by side with the design and fixed before
   showing the user.
 - Checked: text only.
-- Left / next: Fumi checked against it next.
+- Left / next: Fumi checked against it (the entry above).
 
 ## 2026-12-03 — Fumi turned the right ways: front to the lower left, back idle to the upper left
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
