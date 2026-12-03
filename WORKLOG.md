@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front eyes back to her first style
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user did not like the round drawn eyes and liked the ones before.
+- Done: the drawn eye changed to her first eyes' style: a tall dark oval (9 x 11) with a white stripe
+  down its outer side and a little white blob at the top (the left eye's on the left, the right eye
+  its mirror), drawn clean, the same in every frame; the drawn brows, nose and smile kept. Done again
+  from the pictures before the drawn face, so nothing of the round eyes is left.
+- Checked: the five faces at an exact 10x side by side: one eye pair, whole, the same brows, nose and
+  mouth; the facing sheet: down lower left, right lower right, left upper left, up upper right.
+  `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`; the windowed run exits 0.
+- Left / next: the other villagers against the rules.
+
 ## 2026-12-03 — Fumi's front face drawn by hand: whole eyes and brows, one set in every frame
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found chipped pixels round the eyes (down walk 0 and 2, right walk 2) and broken brows
