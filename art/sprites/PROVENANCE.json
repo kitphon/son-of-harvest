@@ -418,7 +418,7 @@
    "head_redrawn_prompt": "Picture 1 is the body without its head, turned three-quarters to the viewer's lower LEFT. Picture 2 is the character design, seen in the same three-quarter view, facing the left of the picture. Draw her whole figure in picture 1's pose, size and place, the feet where they stand, and add her head on the neck, about as big as the body below it (a cute chibi head), drawn as in picture 2: TURNED TO THE VIEWER'S LOWER LEFT, never straight at the viewer. Her face looks toward the left of the picture: both eyes and the smile sit in the left part of the face, the far eye a little narrower, the nose to",
    "consistency_edit": "2026-12-03: the red flower on the bun taken off by a Qwen removal edit, only the thin red band left, as her design front and back",
    "consistency_seed": 71,
-   "face_drawn": "2026-12-03: the eyes are her first idle's own (commit 0c981d7), copied as a pattern to every frame (grey edge pixels made dark); the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
+   "face_drawn": "2026-12-03: the eyes are Sayo's right front eye (our own art: a dark oval, soft edge pixels, a white crescent round its right side and foot) put on both eyes at each frame's eye places, so both look the way she faces; the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
   },
   "villager/fumi/front/walk/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -440,7 +440,7 @@
    "head_redrawn_prompt": "Picture 1 is the body without its head, turned three-quarters to the viewer's lower LEFT. Picture 2 is the character design, seen in the same three-quarter view, facing the left of the picture. Draw her whole figure in picture 1's pose, size and place, the feet where they stand, and add her head on the neck, about as big as the body below it (a cute chibi head), drawn as in picture 2: TURNED TO THE VIEWER'S LOWER LEFT, never straight at the viewer. Her face looks toward the left of the picture: both eyes and the smile sit in the left part of the face, the far eye a little narrower, the nose to",
    "consistency_edit": "2026-12-03: the red flower on the bun taken off by a Qwen removal edit, only the thin red band left, as her design front and back",
    "consistency_seed": 71,
-   "face_drawn": "2026-12-03: the eyes are her first idle's own (commit 0c981d7), copied as a pattern to every frame (grey edge pixels made dark); the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
+   "face_drawn": "2026-12-03: the eyes are Sayo's right front eye (our own art: a dark oval, soft edge pixels, a white crescent round its right side and foot) put on both eyes at each frame's eye places, so both look the way she faces; the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
   },
   "villager/fumi/front/walk/1.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -463,7 +463,7 @@
    "consistency_edit": "2026-12-03: the red flower on the bun taken off by a Qwen removal edit, only the thin red band left, as her design front and back",
    "consistency_seed": 71,
    "eyes_redrawn": "2026-12-03: the eyes made as her idle's by a Qwen edit (seed 103), the user finding them off",
-   "face_drawn": "2026-12-03: the eyes are her first idle's own (commit 0c981d7), copied as a pattern to every frame (grey edge pixels made dark); the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
+   "face_drawn": "2026-12-03: the eyes are Sayo's right front eye (our own art: a dark oval, soft edge pixels, a white crescent round its right side and foot) put on both eyes at each frame's eye places, so both look the way she faces; the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
   },
   "villager/fumi/front/walk/2.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -486,7 +486,7 @@
    "consistency_edit": "2026-12-03: the red flower on the bun taken off by a Qwen removal edit, only the thin red band left, as her design front and back",
    "consistency_seed": 71,
    "turned_lower_left": "2026-12-03: turned further to the lower left as her walk 0 by a Qwen edit (seed 103), then placed and sized as the other frames",
-   "face_drawn": "2026-12-03: the eyes are her first idle's own (commit 0c981d7), copied as a pattern to every frame (grey edge pixels made dark); the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
+   "face_drawn": "2026-12-03: the eyes are Sayo's right front eye (our own art: a dark oval, soft edge pixels, a white crescent round its right side and foot) put on both eyes at each frame's eye places, so both look the way she faces; the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
   },
   "villager/fumi/front/walk/3.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -512,7 +512,7 @@
     82
    ],
    "eye_highlight": "2026-12-03: the cream eye highlights made white as the other frames'",
-   "face_drawn": "2026-12-03: the eyes are her first idle's own (commit 0c981d7), copied as a pattern to every frame (grey edge pixels made dark); the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
+   "face_drawn": "2026-12-03: the eyes are Sayo's right front eye (our own art: a dark oval, soft edge pixels, a white crescent round its right side and foot) put on both eyes at each frame's eye places, so both look the way she faces; the brows, nose and mouth drawn by hand as one set (scratchpad fumi_face_px.py); the AI's chipped eyes and broken brow marks wiped to skin first"
   },
   "villager/genzo/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",

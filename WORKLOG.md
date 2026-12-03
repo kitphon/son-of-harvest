@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front eyes redrawn at the cast's best quality
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found the eye quality very poor (her first idle's eyes copied to every frame: blocky,
+  a line of skin inside the right eye, no soft edge).
+- Done: compared the cast's front eyes zoomed; Sayo's are the cleanest (a dark oval with soft edge
+  pixels and a smooth white crescent round its side and foot). Sayo's right front eye is now the
+  pattern for both of Fumi's eyes, put at each frame's eye places on the pictures before the drawn
+  face, the same patch for both so both pupils sit left and she looks the way she faces (mirrored for
+  the left eye, the pair looked cross-eyed). The drawn brows, nose and smile kept.
+- Checked: her eyes before / after / flipped beside Sayo's at 2x and the five faces at 10x: one eye
+  pair, smooth, no chipped pixels, looking lower left (right when flipped); the facing sheet: down
+  lower left, right lower right, left upper left, up upper right. `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`; the windowed run exits 0.
+- Left / next: the other villagers against the rules.
+
 ## 2026-12-03 — Fumi's front eyes: her first idle's own eyes in every frame
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found the redrawn "first style" eyes off. Side by side at game size they read as
