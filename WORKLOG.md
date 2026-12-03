@@ -10,6 +10,27 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Hachiro facing right and up-left: whole body turned, the mallet drawn in his right hand
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found the same two ways still wrong. Facing right, the model had drawn his face to the
+  lower left again, the same as the down picture. Facing up-left, only the head had been turned: the body was
+  still back_r's, turned to the upper right. With the facing wrong, the mallet looked wrong too.
+- Done:
+  - Both are now whole mirrors: the front for `front_r` and back_r for `back`, so the body and head turn
+    alike. The model (Qwen edit, seed 5, `build/art_refs_hachiro_strip`) only took the mallet off them.
+    That edit came out clean: kimono and belt filled in, the facing kept.
+  - The mallet is then drawn back by a scratch script (no model), one brown with a dark outline, lit from
+    the upper left. `front_r`: in his right hand at the picture's left, the head hanging below it in
+    front of him, the handle up behind his back, its top past his left shoulder. `back`: the handle over
+    his back from his right hip up past his left shoulder; the head and hand are hidden on his far side.
+  - PROVENANCE.json notes the mirror, the edit's seed and prompt, and the drawn mallet. This replaces the
+    previous commit's two ways.
+- Checked: in the facing sheet's Hachiro rows, right shows the face to the lower right; up-left shows the
+  back with the cheek on the left. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`. The
+  smoke runs (title, --demo, --demo --map=town) printed no errors. The windowed run exits 0.
+- Left / next: the drawn mallet is a little simpler than the down and up pictures' (no grey ends on the
+  head). The other one-hand carriers (Kaede, Mio, Masa, Kiku) still change hands when flipped.
+
 ## 2026-12-03 — Hachiro facing right and up-left: the mallet's side fixed
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found two of Hachiro's ways still wrong. Facing right (`front_r`), only his head
