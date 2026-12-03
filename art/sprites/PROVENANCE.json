@@ -399,7 +399,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
+   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
+   "head_redrawn_seed": 42,
+   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream "
   },
   "villager/fumi/front/walk/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -416,8 +418,10 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
-   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
+   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
+   "head_redrawn_seed": 42,
+   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream ",
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
   },
   "villager/fumi/front/walk/1.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -434,8 +438,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
-   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
+   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
+   "head_redrawn_seed": 42,
+   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream "
   },
   "villager/fumi/front/walk/2.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -452,8 +457,10 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
-   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
+   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
+   "head_redrawn_seed": 42,
+   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream ",
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
   },
   "villager/fumi/front/walk/3.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -470,8 +477,9 @@
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
    "vae": "qwen_image_vae.safetensors",
-   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off",
-   "face_from_idle": "pixel edit 2026-12-03: the idle picture's head put on, one face in every frame"
+   "head_redrawn": "2026-12-03: the head drawn anew from her design (build/concepts/villagers/views/fumi_front.png) on her headless body, the user finding the old face messy",
+   "head_redrawn_seed": 42,
+   "head_redrawn_prompt": "Picture 1 is the body without its head: add her head on the neck, about as big as the body below it (a cute chibi head), drawn from picture 2. Keep exactly its pose, body proportions, facing direction (turned a little to the viewer's lower left) and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same woman (dark brown hair in a neat round bun on top, soft side-swept bangs, ears showing, big round dark eyes set apart with white highlights, a small smile, pink cheeks, a purple kimono with pale flowers, a yellow sash with a red cord, a cream "
   },
   "villager/genzo/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",

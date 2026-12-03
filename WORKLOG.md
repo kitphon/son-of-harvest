@@ -10,6 +10,24 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front head drawn anew
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user still found Fumi's face messy after one face was put in every frame: a helmet of hair
+  with no bun, the eyes crowded under the bangs, odd dots on the forehead and nose.
+- Done: the head of her five front pictures drawn anew from her design picture
+  (build/concepts/villagers/views/fumi_front.png): a Qwen-Image-Edit-2509 edit of her pictures with the
+  head cleared (rows 0-56 empty, padded 120 x 160), told to add her head from the design (a bun on
+  top, side-swept bangs, ears, big round eyes set apart, a smile, pink cheeks) with empty hands; seed 42
+  of 41 / 42, cleaned fitted to the full picture's height. Tries that failed: an edit of the head only
+  and a smooth redraw both kept the old head; a pixel transplant of a clean face read worse. The sash
+  bow lump past her shoulder came back on two frames and was cleared as before (now only rows 29-71, so
+  the sash stays). PROVENANCE.json notes `head_redrawn`, `head_redrawn_seed`, `head_redrawn_prompt`.
+- Checked: before / after sheet by eye: one round face, ears, the bun, the apron and sash, the feet
+  whole, empty hands. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`; the windowed run
+  exits 0. A frame at the teahouse did not show her (she is indoors then), so she was checked on the
+  sheet only.
+- Left / next: her back pictures keep their head (the bun and red ribbon match the new front).
+
 ## 2026-12-03 — Fumi's front: one face in every frame
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user said Fumi's face looked messy. Zoomed in, each walk frame had its own mouth and nose
