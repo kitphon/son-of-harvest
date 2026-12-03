@@ -10,6 +10,13 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Rule widened: the face, eyes and mouth never distorted, the same in every picture
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked for the eyes rule to cover the face and mouth too.
+- Done: AGENTS.md's eyes rule now covers the face's shape, the eyes, the nose and mouth and the cheeks.
+- Checked: text only.
+- Left / next: Fumi's front walk 1 and walk 2 being redrawn.
+
 ## 2026-12-03 — Rule: the eyes never distorted, the same in every picture
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found Fumi's front walk 1 eyes off and asked for a standing rule.

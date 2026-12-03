@@ -265,9 +265,11 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   and ornaments, face, clothes and their details), colours, proportions, size and foot line in every
   view, pose and frame. Compare them side by side with the design before showing the user, and fix
   any that drift first (the user's rule, 2026-12-03).
-- The eyes above all: never distorted (lopsided, smeared, mismatched in size or misplaced) and the
-  same in every picture of a character (size, shape, highlight, spacing, height, looking the way the
-  figure faces). Zoom in on every frame's eyes before showing the user (the user's rule, 2026-12-03).
+- The face, eyes and mouth above all: never distorted (a lopsided or smeared face, eyes mismatched
+  in size or misplaced, stray marks, a mouth that changes shape or colour) and the same in every
+  picture of a character: the face's shape, the eyes (size, shape, highlight, spacing, height, looking
+  the way the figure faces), the nose and mouth (shape, colour, place), the cheeks. Zoom in on every
+  frame's face before showing the user (the user's rule, 2026-12-03).
 
 ## After every change
 1. WORKLOG.md: add an entry at the top (format in that file).
