@@ -10,6 +10,15 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Rule: every picture of a character consistent
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked for it as a standing rule.
+- Done: AGENTS.md → How the user wants the work done: all pictures of one character keep one design,
+  colours, proportions, size and foot line; compared side by side with the design and fixed before
+  showing the user.
+- Checked: text only.
+- Left / next: Fumi checked against it next.
+
 ## 2026-12-03 — Fumi turned the right ways: front to the lower left, back idle to the upper left
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user saw her new front head looking straight at the viewer; "down" must face the lower left.

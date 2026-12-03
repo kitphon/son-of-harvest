@@ -261,6 +261,10 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   faces lower right (the front flipped), left faces upper left (the back picture), up faces upper
   right (the back flipped). A face looking straight at the viewer is wrong for down. Fix any that
   fail before sending (the user's rule, 2026-12-03).
+- Every picture of one character must be consistent with all the others: the same design (hair
+  and ornaments, face, clothes and their details), colours, proportions, size and foot line in every
+  view, pose and frame. Compare them side by side with the design before showing the user, and fix
+  any that drift first (the user's rule, 2026-12-03).
 
 ## After every change
 1. WORKLOG.md: add an entry at the top (format in that file).
