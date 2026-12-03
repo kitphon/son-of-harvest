@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — The pale ground shadows under the villagers' feet removed
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user said yes to removing the pale shadow some villagers' pictures had under their feet.
+  The game draws its own shadow, so these were a second one, cut off at the picture's edge.
+- Done: 27 pictures (backs of Fumi, Haru, Ichiro, Kaede, Kiku, Nana, Shige, Shino, Tome and Yae, a few
+  fronts of Fumi and Nana) lost their shadow. A scratch script finds light, soft pixels in the bottom
+  10 rows (in the last 4, tinted lavender or beige streaks too) reached from the empty ground without
+  crossing the outline, with nothing solid under them in their column, and clears them. The first rule
+  also caught grey soles inside Kaede's, Sayo's and Fumi's sandals; the "nothing solid below" rule
+  keeps those. Every mark was checked by eye on zoomed sheets (cyan on grey) before applying.
+  PROVENANCE.json notes `ground_shadow_removed`.
+- Checked: a second run finds nothing more. No picture keeps a stroke wider than 60 px in its last six
+  rows. On the before / after sheet the feet and socks are whole. `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`; the smoke runs (title, --demo, --demo --map=town) printed no errors;
+  the windowed run exits 0.
+- Left / next: none for this.
+
 ## 2026-12-03 — Hachiro's feet whole again
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user saw his feet cut off. The source pictures fill the frame down to the last row, and the
