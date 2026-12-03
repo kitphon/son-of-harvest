@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front without the bow past her shoulder
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: after her hands were emptied, her front pictures showed the yellow sash bow sticking out past
+  her right shoulder; the user asked for it redrawn.
+- Done: two more removal edits (seeds 11 and 13, told the bow is hidden from the front) still drew the
+  lump, so it was taken off by a pixel edit of the five front pictures instead: the yellow and pale
+  yellow pixels right of her middle in the shoulder band, the outline that only bordered them and tiny
+  floating bits, with an outline drawn on the edge left open. PROVENANCE.json notes `bow_lump_removed`.
+- Checked: before / after sheet by eye: the sleeve and shoulder whole, the apron kept, nothing yellow
+  past the shoulder. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`; the windowed run
+  exits 0.
+- Left / next: none for this.
+
 ## 2026-12-03 — The villagers' hands emptied
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked, after Hachiro lost his mallet, to cut the held things out of the other

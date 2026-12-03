@@ -398,7 +398,8 @@
    "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter front view, facing lower left, idle, frame 1 of 1, full body, plain background",
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "vae": "qwen_image_vae.safetensors",
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
   },
   "villager/fumi/front/walk/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -414,7 +415,8 @@
    "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter front view, facing lower left, walk, frame 1 of 4, full body, plain background",
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "vae": "qwen_image_vae.safetensors",
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
   },
   "villager/fumi/front/walk/1.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -430,7 +432,8 @@
    "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter front view, facing lower left, walk, frame 2 of 4, full body, plain background",
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "vae": "qwen_image_vae.safetensors",
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
   },
   "villager/fumi/front/walk/2.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -446,7 +449,8 @@
    "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter front view, facing lower left, walk, frame 3 of 4, full body, plain background",
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "vae": "qwen_image_vae.safetensors",
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
   },
   "villager/fumi/front/walk/3.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -462,7 +466,8 @@
    "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a warm woman who runs the teahouse, dark hair in a bun with a red ornament, a mauve kimono, a cream apron, holding a tray with a cup of tea and a skewer of dango.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager fumi, three-quarter front view, facing lower left, walk, frame 4 of 4, full body, plain background",
    "seed": 29,
    "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "vae": "qwen_image_vae.safetensors",
+   "bow_lump_removed": "pixel edit 2026-12-03: the yellow sash bow showing past her shoulder taken off"
   },
   "villager/genzo/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
