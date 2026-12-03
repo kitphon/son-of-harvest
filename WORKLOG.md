@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Fumi's front walk 1 eyes and walk 2 turn fixed
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found her down / right walk 1 eyes off and walk 2 not turned far enough.
+- Done: walk 1's eyes redrawn as her idle's by a Qwen edit with the idle as picture 2 (seed 103 of
+  101-103); walk 2 turned further to the lower left by an edit with walk 0 as picture 2 (seed 103; 101
+  and 102 opened a red mouth), then placed and sized by blocks as the other frames; walk 3's cream eye
+  highlights made white as the others'. The right way is the front flipped, so it is fixed with them.
+- Checked: the five front faces zoomed side by side: one eye shape with its white highlight, the same
+  small smile, brow mark and cheeks; the facing sheet: down lower left, right lower right, left upper
+  left, up upper right in every frame. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`;
+  the windowed run exits 0.
+- Left / next: the other villagers against the new rules.
+
 ## 2026-12-03 — Rule widened: the face, eyes and mouth never distorted, the same in every picture
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked for the eyes rule to cover the face and mouth too.
