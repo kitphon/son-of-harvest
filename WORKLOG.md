@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-03 — Hachiro's feet whole again
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user saw his feet cut off. The source pictures fill the frame down to the last row, and the
+  edit that took the mallet off drew him a little bigger, so his sandals ran off the bottom; the
+  standing front lost them almost whole.
+- Done: the same removal edit again (Qwen, seed 5), with each source put on a 120 x 160 ground (12 px
+  in, 16 px down) and the prompt asking for the whole figure inside, feet and sandals seen; the pictures
+  were then cropped back by the same 12 / 16, to 96 x 128. Heights came out 119-124 px, his feet on
+  the last row as before; nothing touches the top or the sides (checked per picture). A faint grey
+  streak under back walk 0's feet removed (52 px). PROVENANCE.json notes `padded`.
+- Checked: on the zoomed feet and the facing sheet, both sandals are whole in all ten pictures.
+  The other characters' bottom rows were checked too: their feet are whole; what showed there was the
+  pale ground shadow some backs have. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`;
+  the smoke runs (title, --demo, --demo --map=town) printed no errors; the windowed run exits 0.
+- Left / next: a few villagers' back pictures (Fumi, Haru, Kota, Nana, Shino, Tome among them) keep a
+  pale ground shadow under the feet.
+
 ## 2026-12-03 — Hachiro without his mallet
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: after three tries at keeping the mallet in his right hand, the user found the pictures a mess and
