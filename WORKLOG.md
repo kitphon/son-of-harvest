@@ -10,6 +10,31 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's 3D sprites in the game
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: art/sprites/villager/fumi/{front,back}/{idle/0,walk/0-3}.png are now the passed 3D model
+  (build/fumi_orig/fumi.glb) rendered by tools/chibi3d_preview.gd, at the user's word, in place of the
+  drawn set with the tea tray that was staged and never committed. The front picture is the preview's
+  "down" way, the back picture its "left" way; the game flips them for right and up.
+  - The preview now turns the model about the middle of its feet, so the feet stand on the same spot
+    in every way it faces. Turned about its origin, the back view stood 10 px higher than the front.
+  - New preview options: `--ortho=N` (scale) and `--aim=N` (height the camera looks at). The sprites
+    use `--ortho=2.55 --aim=1.26`, then are moved down 1 px. That makes her 121 px tall (Sayo 124,
+    Tome 128), centred on x 48, with her lowest foot pixel on row 126-127 like the drawn villagers.
+  - art/sprites/PROVENANCE.json: the ten entries now name the model and the render.
+- Checked:
+  - test_art_files, test_villagers, test_dialogue: OK (0 failed). Headless `--demo` run for 300
+    frames: 0 error lines.
+  - Facing sheet with flips applied: down faces lower left, right lower right, left upper left, up
+    upper right. Sayo's pictures sit beside it for size.
+  - The face pixels are the same in idle and every walk frame, apart from the 1 px bob.
+  - The dark dot over her right eye is the model's own eyebrow (the left one is under the bangs). It
+    was left as it is.
+  - In game, `--demo --map=sakurazaka@teahouse --time=13:20 --weather=sunny`: she walks the street
+    with her feet on the ground beside the farmer, the front view going down and the back view going
+    to the upper left.
+- Left / next: the flat view was not screenshotted (it shows the same pictures).
+
 ## 2026-12-07 — Fumi as a 3D chibi: the Pixal3D model as it came, with a new bun (passed)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user wanted Fumi as a 3D chibi rendered to 96 x 128 sprites, after her concept

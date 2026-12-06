@@ -6,11 +6,11 @@ extends SceneTree
 ## Build the model first (headless Blender), then run with a window (hidden):
 ##   bash tools/hidden_run.sh --path . --script res://tools/chibi3d_preview.gd -- --glb=build/fumi3d/fumi.glb --out=shots/chibi3d
 ## Writes <out>/<way>_<pose>.png (way: down, right, left, up, and front only to compare with the concept;
-## pose: idle, walk0-3), and <out>/<way>_<pose>_grass.png on grass with its shadow.
+## pose: idle, walk0-3; --ortho=N for another scale, --aim=N to move it up or down), and <out>/<way>_<pose>_grass.png on grass with its shadow.
 
 const W := 96
 const H := 128
-const ORTHO := 2.75                 # world units from the bottom to the top of the picture
+const ORTHO_DEFAULT := 2.75         # world units from the bottom to the top of the picture
 const PITCH := 30.0                 # data/camera.json lens "medium"
 const YAW := 45.0
 const WAYS := {"down": 18.0, "right": 72.0, "left": -108.0, "up": 198.0, "front": 45.0}
@@ -46,6 +46,8 @@ void fragment() {
 }
 """
 
+var ORTHO := ORTHO_DEFAULT          # --ortho=N: a smaller one draws the figure larger
+var aim := 1.28                     # --aim=N: the height the camera looks at (higher: the figure lower)
 var out := "shots/chibi3d"
 var glb := "build/fumi3d/fumi.glb"
 var sv: SubViewport
@@ -68,6 +70,10 @@ func _initialize() -> void:
 			out = a.substr(6)
 		elif a.begins_with("--glb="):
 			glb = a.substr(6)
+		elif a.begins_with("--ortho="):
+			ORTHO = a.substr(8).to_float()
+		elif a.begins_with("--aim="):
+			aim = a.substr(6).to_float()
 	DirAccess.make_dir_recursive_absolute(_abs(out))
 	shader = Shader.new()
 	shader.code = SHADER
@@ -134,9 +140,29 @@ func _load(path: String) -> Node3D:
 	if legs.has(null) or arms.has(null) or upper == null:
 		push_error("chibi3d_preview: the model lacks leg_L / leg_R / arm_L / arm_R / upper")
 		return null
+	# turned about the middle of its feet, so the feet stand on the same spot in every way it faces
+	var feet := AABB()
+	var first := true
+	for leg: Node3D in legs:
+		for mi: MeshInstance3D in [leg] + leg.find_children("*", "MeshInstance3D", true, false) if leg is MeshInstance3D else leg.find_children("*", "MeshInstance3D", true, false):
+			var box := _box_in(mi, scene)
+			feet = box if first else feet.merge(box)
+			first = false
+	if not first:
+		scene.position = Vector3(-feet.get_center().x, 0.0, -feet.get_center().z)
 	var holder := Node3D.new()
 	holder.add_child(scene)
 	return holder
+
+
+## A mesh's box in `top`'s space (the nodes are not in the tree yet: the transforms multiplied up).
+func _box_in(mi: MeshInstance3D, top: Node3D) -> AABB:
+	var t := Transform3D.IDENTITY
+	var n: Node = mi
+	while n != null and n != top:
+		t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t * mi.get_aabb()
 
 
 func _process(_delta: float) -> bool:
@@ -190,7 +216,7 @@ func _stage() -> void:
 	cam.size = ORTHO
 	var p := deg_to_rad(PITCH)
 	var y := deg_to_rad(YAW)
-	var target := Vector3(0, 1.28, 0)
+	var target := Vector3(0, aim, 0)
 	var eye := target + Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * 12.0
 	cam.transform = Transform3D(Basis.looking_at(target - eye), eye)   # not in the tree yet: no look_at
 	cam.current = true

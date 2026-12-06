@@ -24,7 +24,7 @@ a board roof and an indigo noren, and a lidded cedar shipping bin with a straw r
 
 ## Next up
 [x] 2026-12-07 Fumi as a 3D chibi from the user's Pixal3D model, its own look kept, a new bun, band and flower (tools/blender/pixal3d_fix/orig.py, tools/chibi3d_preview.gd); passed by the user; see WORKLOG.
-[ ] Fumi's 3D sprites into the game: render the passed model to art/sprites/villager/fumi (front / back, idle / walk) in place of the drawn ones; decide with the user about the drawn set already staged.
+[x] 2026-12-07 Fumi's 3D sprites in the game: the passed model rendered to art/sprites/villager/fumi (front / back, idle / walk), turned about her feet, on the villagers' foot line, in place of the drawn set.
 [x] 2026-12-01 The ComfyUI batch (tools/comfy_batch.py, Qwen-Image-Edit-2509 from the references, cleaned back to 24 x 32); trial: at 24 x 32 it adds little; see WORKLOG.
 [x] 2026-12-01 The ComfyUI batch's SD 1.5 + M_Pixel engine (`--engine sd15`, ~6 s a picture; at 24 x 32 a variations tool); see WORKLOG.
 [x] 2026-12-01 The figures' drawn art at 48 x 64 (the user's call): same size in the world, the code's pictures unchanged; see WORKLOG.
