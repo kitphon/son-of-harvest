@@ -270,6 +270,15 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   picture of a character: the face's shape, the eyes (size, shape, highlight, spacing, height, looking
   the way the figure faces), the nose and mouth (shape, colour, place), the cheeks. Zoom in on every
   frame's face before showing the user (the user's rule, 2026-12-03).
+- Likeness to a design (a concept picture) is checked pixel by pixel, not by eye: render ours at the
+  design's view with flat colours (no light or shade), line the two up on fixed marks (the eyes' centres,
+  for scale and place), and diff them region by region (hair against skin, clothes, outlines): count
+  the pixels that differ and show a diff picture (red where ours has a region the design has not, blue
+  the other way). Read the shapes off the design in numbers (an edge column by column, a part's place
+  and size) and build from those, then render, diff and fix again until what is left differs only where
+  the user chose to keep ours. Zoom in close at full detail (the HD views as well as the game's
+  pixels) for stains, specks and holes: a dark speck may be a hole in the mesh, so ray-cast it. Report
+  the share that still differs and where (the user's rule, 2026-12-06).
 
 ## After every change
 1. WORKLOG.md: add an entry at the top (format in that file).

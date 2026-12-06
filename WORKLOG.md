@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-06 — Rule: likeness to a design is checked pixel by pixel
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked, after Fumi's 3D bangs failed several checks by eye, that likeness and detail be
+  checked pixel by pixel from now on.
+- Done: AGENTS.md → "How the user wants the work done": a flat render at the design's view, lined up on
+  the eyes, region masks diffed and counted, a red / blue diff picture, shapes read off the design in
+  numbers, repeated until only chosen differences remain; zoom at full detail for stains, specks and
+  holes (ray-cast a dark speck).
+- Checked: a rules change only; no code touched.
+- Left / next: Fumi's Pixal3D model (tools/blender/pixal3d_fix, uncommitted) is mid-way: hair / skin
+  differ on 6% of the head against the concept (was 11.4%); the side locks by the ears and the HD
+  temples are still open, waiting on the user's verdict on the bangs.
+
 ## 2026-12-03 — Fumi's front eyes in the shape the user picked (Sayo's pair)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user sent Sayo's face and asked for eyes of that shape.
