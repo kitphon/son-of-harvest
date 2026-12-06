@@ -10,6 +10,45 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi as a 3D chibi: the Pixal3D model as it came, with a new bun (passed)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user wanted Fumi as a 3D chibi rendered to 96 x 128 sprites, after her concept
+  (build/concepts/villagers/fumi.png). Their own ComfyUI Pixal3D / TRELLIS.2 run gave a model that looked
+  right except for the bun.
+- Tried first (tools/blender/pixal3d_fix: dump, label2, prep, tex, build): re-painting the model in flat
+  part colours and reshaping its bangs, forehead and ears. Each fix made new flaws: flat colour showed
+  the scan's lumps, specks and seams. At 6-11 % hair / skin difference from the concept it kept
+  failing the user's checks. The user asked to go back to the model as it came.
+- Done: tools/blender/pixal3d_fix/orig.py keeps the model's own shape and painted texture and changes
+  only:
+  - its seams welded (128 910 open edges to 150), or decimating opens dark cracks;
+  - the hanging lump and the low scan bun pressed onto the skull;
+  - a round bun on the crown, leaning back 25 degrees;
+  - a broad red band at the bun's foot, tilted 40 degrees, high at the front and low at the back, as
+    measured off the concept's three-quarter and back views. Level or at the bun's lean it read
+    crooked. It is set just outside the bun's ink shell, or the game's outline breaks it into dashes;
+  - a red five-petal flower at her left, 1.3x the first size, facing out from the round where the bun
+    meets the head, moved out until its middle clears the hair. Petals still touching the hair or the
+    bun are tipped out about their roots: two petals, about 40 degrees.
+  - Arms and legs are split off for the walk, using label2.py's groups.
+  - tools/chibi3d_preview.gd renders it as the game's sprites. tools/blender/fumi_model.py, the earlier
+    hand-built Blender trial, is committed with it.
+- Checked: the user passed the model, then the band and the flower, by eye.
+  - Front hair / skin against the concept, lined up on the eyes: 3.0 % of pixels differ (the old
+    re-painted model: 6-11 %).
+  - 0 flower vertices inside the hair or the bun.
+  - Pixel views: all four facings and all five frames, faces zoomed, the same in every frame.
+  - `test_art_files: OK (0 failed)`; `--headless --quit-after 300 -- --demo` exits 0 with no errors.
+- Rule: Pixal3D / TRELLIS.2 is not on the list of allowed models (Qwen-Image-Edit-2509, SD 1.5, M_Pixel).
+  Using it for game art is the user's call; it ran on the user's own ComfyUI. The model and renders
+  stay in build/ (git-ignored): build/fumi_trellis/raw.glb, build/fumi_orig.
+- Left / next:
+  - put the 3D Fumi's sprites into art/sprites/villager/fumi (front and back, idle and walk);
+  - the hair is near black where the concept is dark brown (a tint, if wanted);
+  - the concept's big obi bow is not on the model;
+  - an older drawn set of Fumi's PNGs (with a tea tray) was already staged before this work and is not
+    in this commit.
+
 ## 2026-12-06 — Rule: likeness to a design is checked pixel by pixel
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked, after Fumi's 3D bangs failed several checks by eye, that likeness and detail be

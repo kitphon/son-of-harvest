@@ -1,0 +1,244 @@
+extends SceneTree
+## A trial of the "3D pixel" look for the figures (the user, 2026-12-03): Fumi modelled in Blender by
+## tools/blender/fumi_model.py (after her concept picture build/concepts/villagers/fumi.png), loaded from
+## its .glb here, lit in two flat tones with a warm shade, a one-pixel ink outline round the figure,
+## rendered at the sprite's 96 x 128 through the game's camera angle. Nothing in the game uses it yet.
+## Build the model first (headless Blender), then run with a window (hidden):
+##   bash tools/hidden_run.sh --path . --script res://tools/chibi3d_preview.gd -- --glb=build/fumi3d/fumi.glb --out=shots/chibi3d
+## Writes <out>/<way>_<pose>.png (way: down, right, left, up, and front only to compare with the concept;
+## pose: idle, walk0-3), and <out>/<way>_<pose>_grass.png on grass with its shadow.
+
+const W := 96
+const H := 128
+const ORTHO := 2.75                 # world units from the bottom to the top of the picture
+const PITCH := 30.0                 # data/camera.json lens "medium"
+const YAW := 45.0
+const WAYS := {"down": 18.0, "right": 72.0, "left": -108.0, "up": 198.0, "front": 45.0}
+# 0 faces +z, the screen's lower left; 45 faces the camera. Each way is turned 18 degrees toward the
+# camera (down, right) or away from it (left, up), so the front shows both eyes as the sprites do.
+const INK := Color8(48, 26, 32)
+
+const SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform vec4 base : source_color = vec4(1.0);
+uniform sampler2D tex : source_color, filter_nearest, repeat_enable, hint_default_white;
+uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
+uniform vec3 shade = vec3(0.80, 0.68, 0.84);
+varying vec3 wn;
+void vertex() {
+	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+}
+void fragment() {
+	vec3 c = base.rgb * texture(tex, UV).rgb;
+	// a scan's shell may have faces wound either way: drawn from both sides, lit by the side seen
+	float d = dot(normalize(wn), to_light) * (FRONT_FACING ? 1.0 : -1.0);
+	ALBEDO = d > 0.0 ? c : c * shade;
+}
+"""
+
+# an ink shell (a material named ink...): only its far side, in the ink colour
+const INK_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_front;
+void fragment() {
+	ALBEDO = vec3(%f, %f, %f);
+}
+"""
+
+var out := "shots/chibi3d"
+var glb := "build/fumi3d/fumi.glb"
+var sv: SubViewport
+var fig: Node3D
+var legs := []
+var arms := []
+var upper: Node3D
+var ground: MeshInstance3D
+var jobs := []
+var wait := 0
+var last: Image
+var shader: Shader
+var ink_shader: Shader
+var to_light := Vector3.UP
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out = a.substr(6)
+		elif a.begins_with("--glb="):
+			glb = a.substr(6)
+	DirAccess.make_dir_recursive_absolute(_abs(out))
+	shader = Shader.new()
+	shader.code = SHADER
+	ink_shader = Shader.new()
+	var ink_lin := INK.srgb_to_linear()
+	ink_shader.code = INK_SHADER % [ink_lin.r, ink_lin.g, ink_lin.b]
+	sv = SubViewport.new()
+	sv.size = Vector2i(W, H)
+	sv.transparent_bg = true
+	sv.own_world_3d = true
+	sv.msaa_3d = Viewport.MSAA_DISABLED
+	sv.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(sv)
+	_stage()
+	fig = _load(_abs(glb))
+	if fig == null:
+		quit(1)
+		return
+	sv.add_child(fig)
+	for way in WAYS:
+		for pose in ["idle", "walk0", "walk1", "walk2", "walk3"]:
+			jobs.append([way, pose, false])
+			jobs.append([way, pose, true])
+	_next()
+
+
+func _abs(p: String) -> String:
+	return p if p.is_absolute_path() else ProjectSettings.globalize_path("res://" + p)
+
+
+## The model from its .glb (read at run time, no import), every surface given the two-tone shader with
+## its own colour and texture; the parts the walk moves found by name.
+func _load(path: String) -> Node3D:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_file(path, state) != OK:
+		push_error("chibi3d_preview: cannot read %s" % path)
+		return null
+	var scene := doc.generate_scene(state) as Node3D
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if src != null and src.resource_name.begins_with("ink"):
+				# an ink shell: a part's larger copy drawn only from its far side, a one-pixel line where
+				# the part stands in front of another of the same colour (the bun on the head)
+				var ink := ShaderMaterial.new()
+				ink.shader = ink_shader
+				mi.set_surface_override_material(s, ink)
+				continue
+			var m := ShaderMaterial.new()
+			m.shader = shader
+			m.set_shader_parameter("to_light", to_light)
+			if src != null:
+				m.set_shader_parameter("base", src.albedo_color)
+				if src.albedo_texture != null:
+					m.set_shader_parameter("tex", src.albedo_texture)
+			mi.set_surface_override_material(s, m)
+	for n in ["leg_L", "leg_R"]:
+		legs.append(scene.find_child(n, true, false))
+	for n in ["arm_L", "arm_R"]:
+		arms.append(scene.find_child(n, true, false))
+	upper = scene.find_child("upper", true, false)
+	if legs.has(null) or arms.has(null) or upper == null:
+		push_error("chibi3d_preview: the model lacks leg_L / leg_R / arm_L / arm_R / upper")
+		return null
+	var holder := Node3D.new()
+	holder.add_child(scene)
+	return holder
+
+
+func _process(_delta: float) -> bool:
+	wait -= 1
+	if wait > 0:
+		return false
+	var j: Array = jobs.pop_front()
+	var img := sv.get_texture().get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	if not j[2]:
+		img = _outlined(img)
+		last = img
+	else:
+		img.blend_rect(last, Rect2i(0, 0, W, H), Vector2i.ZERO)
+	img.save_png(_abs("%s/%s_%s%s.png" % [out, j[0], j[1], "_grass" if j[2] else ""]))
+	if jobs.is_empty():
+		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * 10, out])
+		return true
+	_next()
+	return false
+
+
+func _next() -> void:
+	var j: Array = jobs[0]
+	fig.rotation_degrees.y = WAYS[j[0]]
+	_pose(j[1])
+	ground.visible = j[2]
+	wait = 4
+
+
+## A one-pixel ink line round the figure: every clear pixel next to a solid one (four ways).
+func _outlined(img: Image) -> Image:
+	var o := img.duplicate() as Image
+	for y in H:
+		for x in W:
+			if img.get_pixel(x, y).a > 0.5:
+				continue
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q: Vector2i = Vector2i(x, y) + d
+				if q.x >= 0 and q.y >= 0 and q.x < W and q.y < H and img.get_pixel(q.x, q.y).a > 0.5:
+					o.set_pixel(x, y, INK)
+					break
+	return o
+
+
+# ---- the stage: camera, light, grass ----
+
+func _stage() -> void:
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = ORTHO
+	var p := deg_to_rad(PITCH)
+	var y := deg_to_rad(YAW)
+	var target := Vector3(0, 1.28, 0)
+	var eye := target + Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * 12.0
+	cam.transform = Transform3D(Basis.looking_at(target - eye), eye)   # not in the tree yet: no look_at
+	cam.current = true
+	sv.add_child(cam)
+	# the light from the picture's upper left and toward the eye
+	var b := cam.transform.basis
+	to_light = (-b.x * 0.55 + Vector3.UP * 0.75 + b.z * 0.55).normalized()
+	var sun := DirectionalLight3D.new()
+	sun.light_energy = 1.0
+	sun.shadow_enabled = true
+	sun.shadow_bias = 0.08
+	sun.transform = Transform3D(Basis.looking_at(-to_light), to_light * 6.0)
+	sv.add_child(sun)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_CLEAR_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color8(170, 170, 190)
+	e.ambient_light_energy = 0.6
+	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.environment = e
+	sv.add_child(env)
+	ground = MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(30, 30)
+	ground.mesh = pm
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color8(122, 176, 88)
+	gm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	gm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	ground.material_override = gm
+	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sv.add_child(ground)
+
+
+# ---- poses ----
+
+func _pose(pose: String) -> void:
+	var t := 0.0
+	var walking := pose.begins_with("walk")
+	if walking:
+		t = int(pose.substr(4)) / 4.0 * TAU
+	for i in 2:
+		var s := 1.0 if i == 0 else -1.0
+		var leg: Node3D = legs[i]
+		leg.position.z = (0.09 * sin(t) * s) if walking else 0.0
+		leg.position.y = max(0.0, 0.04 * cos(t) * s) if walking else 0.0
+		var arm: Node3D = arms[i]
+		arm.rotation_degrees.x = (-18.0 * sin(t) * s) if walking else 0.0
+	# the bob is one whole screen pixel, so the face lands on the same pixels, one row up
+	upper.position.y = (ORTHO / H / cos(deg_to_rad(PITCH))) * roundf(absf(sin(t))) if walking else 0.0
