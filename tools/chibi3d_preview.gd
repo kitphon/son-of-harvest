@@ -340,10 +340,10 @@ func _pose(pose: String) -> void:
 
 const CHEST_R := 0.13               # the chest's rounds: radius, apart, height under the chin, forward
 const CHEST_X := 0.13
-const CHEST_Y := -0.40
+const CHEST_Y := -0.32
 const CHEST_Z := 0.25
-const CHEST_SOFTEN := 0.5           # their light bent toward the shoulders' (their edges drew stripes down from the
-                                    # neck, read as muscles: the user)
+const CHEST_SOFTEN := 0.0           # their light bent toward the shoulders' (0.5 lost the shape of the user's
+                                    # picture, so none: only the neck is softened)
 const NECK_R := 0.11                # the neck's radius under the chin
 # the neck's shading soft (the user: soft and delicate, not muscled): its foot flaring into the shoulders
 # (no crease where they meet), a faint pink rim (a full one drew dark lines down its sides), and only a

@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: closer to the user's picture
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: make it more like the original picture (the one they sent of the flat-shoulder render).
+- Done: measured against it pixel by pixel (their picture shrunk back by 8 onto the sprite's pixels,
+  lined up on the crop it was cut from: the head rows differ by 0 px). The last version's body differed
+  by 94 px (front) because the chest had been moved down and softened. tools/chibi3d_preview.gd puts
+  the chest back as in the picture (CHEST_Y -0.32, CHEST_SOFTEN 0). Only the neck stays softened
+  (NECK_FLARE 1.6, NECK_RIM 0.15, NECK_SOFTEN 0.6, SHOULDER_NECK 0.15).
+  - The picture's own settings render it back exactly (0 px differ front and back), which shows the
+    measuring is lined up.
+  - Now 24 px differ in front and 23 behind, all at the neck: the softening the user asked for before.
+- Checked: three versions' necks side by side at 9x (the picture's, the neck only softened, the chest
+  softened a little too); in game at `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:50
+  --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: back to the flat shoulders, the neck's shading soft
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the slimmer neck was far worse, "a long-necked ghost". Go back to the shape in their
