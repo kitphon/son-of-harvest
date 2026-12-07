@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: one smooth body again, a slim neck, a softer chest
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the last change was worse, she looked like a bodybuilder. The cap and cylinder met in
+  shading seams, the sides went straight down and the chest stood out with creases round it: together
+  they read as muscles.
+- Done (tools/chibi3d_preview.gd, the bathe pose, BODY_SCALE 0.8):
+  - the body is one smooth round again (half-width 0.36, narrower than the first 0.42; half-height
+    0.45), set lower (BODY_DROP 0.6 under the chin, its top 0.15 under it). The slim neck (NECK_R 0.11)
+    now shows between the chin and the shoulders. The cap, the cylinder and SHOULDER_* are gone;
+  - the chest is softer: bigger rounds (CHEST_R 0.15) only a little out of the body (CHEST_Z 0.12, was
+    0.25), so no creases;
+  - the model is lowered 35 px.
+- Checked: the dome before, the "muscled" one and the new one side by side; the neck and chest zoomed at
+  12x; in game at `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:50
+  --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: a slim neck and smaller shoulders
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: her neck looks a little thick and her arms look big.

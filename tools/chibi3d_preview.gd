@@ -336,15 +336,14 @@ func _pose(pose: String) -> void:
 # ---- the bathe pose (FigureArt._bathe's layout: the head and bare shoulders over the water, a towel
 # folded on the crown, the water across the picture's bottom rows) ----
 
-const CHEST_R := 0.13               # the chest's rounds: radius, apart, height under the chin, forward
-const CHEST_X := 0.13
-const CHEST_Y := -0.32
-const CHEST_Z := 0.25
+const CHEST_R := 0.15               # the chest's rounds: radius, apart, height under the chin, forward; only
+const CHEST_X := 0.12               # a little out of the body, so they read soft (further out, with the creases
+const CHEST_Y := -0.42              # between, they read as a muscled chest: the user)
+const CHEST_Z := 0.12
 const NECK_R := 0.11                # the neck's radius under the chin
-const SHOULDER_RY := 0.2            # the shoulders' half-height (before BODY_SCALE): flat, sloping out
-const SHOULDER_DROP := 0.38         # the shoulders' middle under the chin (before BODY_SCALE)
+const BODY_DROP := 0.6              # the body's middle under the chin (before BODY_SCALE): its top 0.15 under it
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
-const SINK_PX := 34                 # how far the model is lowered, whole pixels (the face's pixels kept as in
+const SINK_PX := 35                 # how far the model is lowered, whole pixels (the face's pixels kept as in
                                     # the standing pictures): the shoulders' top about 10 px over the water
 const BODY_SCALE := 0.8             # the shoulders and chest at 0.8 of the size first made (the user: her body
                                     # too big, then 0.6 too small; the head stays its standing size, 53 px)
@@ -374,28 +373,19 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	skin.shader.code = SKIN_SHADER
 	skin.set_shader_parameter("to_light", to_light)
 	shoulders.material_override = skin
-	# a slim neck down from the chin, then the shoulders sloping out from it (the user: one round under the
-	# chin read as a thick neck and big arms)
-	shoulders.scale = Vector3(0.72, SHOULDER_RY * 2.0, 0.5) * BODY_SCALE   # a SphereMesh is 1 across
-	shoulders.position = Vector3(0.0, CHIN - SHOULDER_DROP * BODY_SCALE, 0.0)
+	# one smooth round body (pieces put together read as muscles: the user) set low enough under the chin
+	# for a slim neck to show between (one round straight under the chin read as a thick neck and big
+	# arms: the user)
+	shoulders.scale = Vector3(0.72, 0.9, 0.5) * BODY_SCALE   # a SphereMesh is 1 across: radii 0.36, 0.45, 0.25
+	shoulders.position = Vector3(0.0, CHIN - BODY_DROP * BODY_SCALE, 0.0)
 	holder.add_child(shoulders)
-	var torso := MeshInstance3D.new()   # the body straight down from the shoulders' widest into the water
-	var tm := CylinderMesh.new()
-	tm.top_radius = 0.355
-	tm.bottom_radius = 0.33
-	tm.height = 1.0
-	torso.mesh = tm
-	torso.material_override = skin
-	torso.scale = Vector3(1.0, 1.0, 0.6) * BODY_SCALE
-	torso.position = Vector3(0.0, CHIN - (SHOULDER_DROP + 0.5) * BODY_SCALE, 0.0)
-	holder.add_child(torso)
 	var neck_mat := skin.duplicate() as ShaderMaterial
 	neck_mat.set_shader_parameter("neck_amount", 0.0)
 	var neck := MeshInstance3D.new()
 	var nm := CylinderMesh.new()
 	nm.top_radius = NECK_R
 	nm.bottom_radius = NECK_R * 1.15
-	nm.height = SHOULDER_DROP * BODY_SCALE + 0.1
+	nm.height = BODY_DROP * BODY_SCALE
 	neck.mesh = nm
 	neck.material_override = neck_mat
 	neck.position = Vector3(0.0, CHIN - nm.height * 0.5 + 0.08, 0.02)
