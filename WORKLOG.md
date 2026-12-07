@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi smaller in the bath
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, after the head sizes were measured: make her smaller in the bath.
+- Done: tools/chibi3d_preview.gd draws the bathe pose at BATHE_SCALE 0.8 (the holder scaled, the chin
+  kept on the row it had, the cut and the water as before), so her head is 42 px across (was 53). Her
+  shoulders are deeper (half-height 0.45, set 0.50 under the chin): at the smaller size the old ones
+  read as a round ball over the water.
+  - tools/fumi_eyes_up.py `--find`: at another size the fixed eye boxes no longer fit, so each eye is
+    found as a run of touching white and iris pixels with both in it and under 12 px (the towel against
+    the dark hair is left out). On her idle picture it finds the hand-set boxes within a pixel.
+- Checked: sheet of front and back; the front face zoomed at 14x (both irises up, no stray marks); in
+  game at `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:50
+  --flags=married_fumi,spouse=fumi` she sits in the tub smaller than the bather nearer the camera.
+  test_art_files, test_baths, test_villagers: OK (0 failed).
+
 ## 2026-12-07 — Fumi's bath towel on her head, narrower shoulders
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, looking at the bathe pose in game: the towel should lie on her head, not on the

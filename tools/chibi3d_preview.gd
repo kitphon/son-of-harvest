@@ -301,6 +301,8 @@ func _pose(pose: String) -> void:
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
 const SINK_PX := 35                 # how far the model is lowered, whole pixels (the face's pixels kept as in
                                     # the standing pictures): the shoulders' top about 12 px over the water
+const BATHE_SCALE := 0.8            # sat in the bath she is drawn smaller (the user: too big beside the
+                                    # others): the head 42 px across, was 53; her chin kept on the same row
 const SURFACE := 120                # the water's lit ripple row (FigureArt: FOOT - 1, at four times)
 const SKIN := Color8(250, 207, 172) # her lit skin as the renders show it (the face's most common tones)
 const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
@@ -314,16 +316,17 @@ const BATH_RIPPLE := Color("a9dcd4")
 
 ## The bare shoulders under the head and the towel on the crown in front of the bun, and the body below the chin cut off.
 func _bath_parts(scene: Node3D, holder: Node3D) -> void:
-	var sink := SINK_PX * ORTHO / H / cos(deg_to_rad(PITCH))
-	holder.position.y = -sink
+	var chin := CHIN - SINK_PX * ORTHO / H / cos(deg_to_rad(PITCH))   # the chin's height in the picture
+	holder.scale = Vector3.ONE * BATHE_SCALE
+	holder.position.y = chin - CHIN * BATHE_SCALE
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(s) as ShaderMaterial
 			if m != null:
-				m.set_shader_parameter("clip_y", CHIN - sink)
+				m.set_shader_parameter("clip_y", chin)
 	var shoulders := _part(SphereMesh.new(), SKIN)   # down into the water, under the cut at the chin
-	shoulders.scale = Vector3(0.84, 0.68, 0.56)   # a SphereMesh is 1 across: radii 0.42, 0.34, 0.28
-	shoulders.position = Vector3(0.0, CHIN - 0.40, 0.0)
+	shoulders.scale = Vector3(0.84, 0.9, 0.56)    # a SphereMesh is 1 across: radii 0.42, 0.45, 0.28
+	shoulders.position = Vector3(0.0, CHIN - 0.50, 0.0)   # widest about the waterline
 	holder.add_child(shoulders)
 	var towel := BoxMesh.new()
 	towel.size = Vector3(0.44, 0.03, 0.26)

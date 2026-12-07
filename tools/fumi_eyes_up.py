@@ -9,6 +9,8 @@ skin and the outline stay. The eyes' boxes are read off the idle picture (tools/
   python -I tools/fumi_eyes_up.py [--up=1] <front picture> ...   (edits the pictures in place)
   python -I tools/fumi_eyes_up.py --ref=<front idle as rendered> <bathe picture>   (the bathe pose: the
     face found 35 rows lower; --ref names the idle picture the boxes are read off, not itself edited)
+  python -I tools/fumi_eyes_up.py --find <picture>   (a picture at another size: each eye found as a
+    run of white and iris pixels together)
 """
 import sys
 from PIL import Image
@@ -48,10 +50,42 @@ def face_offset(img, ref):
     return best[1], best[0]
 
 
-def eyes_up(img, dy, up):
+def find_eyes(img):
+    """The eyes' boxes in a picture of another size (the bathe pose, drawn smaller): each a run of
+    touching white and iris pixels holding both (the towel is white but has no iris beside it)."""
+    w, h = img.size
+    seen = set()
+    boxes = []
+    for y in range(h):
+        for x in range(w):
+            p = img.getpixel((x, y))
+            if (x, y) in seen or not (is_white(p) or is_iris(p)):
+                continue
+            todo, part = [(x, y)], []
+            seen.add((x, y))
+            while todo:
+                q = todo.pop()
+                part.append(q)
+                for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (q[0] + d[0], q[1] + d[1])
+                    if 0 <= n[0] < w and 0 <= n[1] < h and n not in seen:
+                        c = img.getpixel(n)
+                        if is_white(c) or is_iris(c):
+                            seen.add(n)
+                            todo.append(n)
+            whites = sum(1 for q in part if is_white(img.getpixel(q)))
+            irises = len(part) - whites
+            xs = [q[0] for q in part]; ys = [q[1] for q in part]
+            small = max(xs) - min(xs) < 12 and max(ys) - min(ys) < 12   # not the towel against the hair
+            if whites >= 3 and irises >= 6 and small:
+                boxes.append((min(xs), min(ys), max(xs), max(ys)))
+    return sorted(boxes)
+
+
+def eyes_up(img, dy, up, boxes=EYES):
     src = img.copy()
     changed = 0
-    for x0, y0, x1, y1 in EYES:
+    for x0, y0, x1, y1 in boxes:
         y0 += dy; y1 += dy
         box = [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
         eye = {q for q in box if is_iris(src.getpixel(q)) or is_white(src.getpixel(q))}
@@ -75,13 +109,24 @@ def main():
     up = 1
     paths = []
     ref_path = None
+    find = False
     for a in sys.argv[1:]:
         if a.startswith("--up="):
             up = int(a[5:])
+        elif a == "--find":
+            find = True
         elif a.startswith("--ref="):
             ref_path = a[6:]
         else:
             paths.append(a)
+    if find:
+        for p in paths:
+            img = Image.open(p).convert("RGBA")
+            boxes = find_eyes(img)
+            n = eyes_up(img, 0, up, boxes)
+            img.save(p)
+            print("%s: eyes found at %s, %d eye pixels changed" % (p, boxes, n))
+        return
     ref = Image.open(ref_path or next(p for p in paths if "idle" in p)).convert("RGBA")
     for p in paths:
         img = Image.open(p).convert("RGBA")
