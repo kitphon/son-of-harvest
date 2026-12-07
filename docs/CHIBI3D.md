@@ -33,7 +33,7 @@ Read it before starting another character in this style. The work log has the de
 
 - `tools/blender/pixal3d_fix/scan.py` fixes any villager's scan without labels of its own:
   ```
-  HAIR_EVEN=0.35 HAIR_GAIN=2.14,2.64,3.02 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
+  HAIR_EVEN=0.1 HAIR_GAIN=2.44,3.04,3.56 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/sayo_trellis/raw.glb build/sayo3d sayo 2.484
   ```
   - The last argument is the height: Fumi's 2.385 is 121 px. Size it to the drawn villager's own
@@ -53,8 +53,10 @@ Read it before starting another character in this style. The work log has the de
     painting as blotches, some of them pink (the user). Now every hair texel takes one brown (the
     hair's median times the gain), with each texel's brightness against the middle raised to 0.35, so
     only a third of its light and dark is kept.
-  - Sayo: 2.14,2.64,3.02 with 0.35 gave a front median of (86, 52, 49) against the design's (88, 54, 52).
-    This also took out most of the stepped band over the crown (next point).
+  - At 0.35, a darker stepped stripe was still left over the crown and beside the flower (the user).
+    At 0.1 it is gone, and the hair still has its shape from the game's light.
+  - Sayo: 2.44,3.04,3.56 with 0.1 gives a front median of (87, 54, 52) against the design's (88, 54, 52).
+    Raise the gain as HAIR_EVEN falls: the bright texels no longer lift the median.
   - A lighter hair shows the strand layers painted in the texture, such as the fringe's edge over the
     crown, as a stepped line. That is the scan's painting, not the light: smoothing the normals did
     nothing to it.

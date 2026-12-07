@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's hair: the stripe by the flower taken out
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: on the top of her head near the flower, the hair was still uneven. A darker stepped
+  stripe ran over the crown to the flower, and a dark step sat beside it at the back.
+- Found: it is painted in the scan's texture, not the light. With the hair almost flat (HAIR_EVEN
+  0.1) it disappears in front, and only a faint soft step is left at the back.
+- Done: Sayo rebuilt with HAIR_EVEN=0.1 and HAIR_GAIN=2.44,3.04,3.56 (raised, so the median keeps the
+  design's colour), re-rendered and installed. PROVENANCE.json and docs/CHIBI3D.md updated.
+- Checked:
+  - The head zoomed at 5x and 10x: no stripe in front, and the fringe and strands still show through
+    the light.
+  - Hair median: front (87, 54, 52) and back (85, 53, 51), against the design's (88, 54, 52).
+  - Eyes: 0 of their pixels changed. Faces the same in all 5 frames (0 px). Facing sheet right.
+  - `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+
 ## 2026-12-07 — Sayo's hair evened out (no blotches)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: some spots of the hair were blotchy, not as smooth as the rest. Scaling each texel
