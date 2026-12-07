@@ -368,6 +368,7 @@ const TOWEL_TILT := 8.0             # degrees, its front end down with the head'
 const BATH_WATER := Color("6fb0aa") # FigureArt.BATH_WATER / BATH_RIPPLE
 const BATH_RIPPLE := Color("a9dcd4")
 const WATER_EDGE := Color("3f7f7c")  # the outline where she meets the water: a deep shade of the water
+const SIDE_ROWS := 12               # the rows over the ripple, from just under the chin, whose outline fades to the water's
 const WATERLINE_ROWS := 4           # the rows over the ripple tinted toward the water
 const WATERLINE_TINT := 0.4         # the skin's share of the water's colour on the row touching it
 const WATERLINE_TONE := Color("8cc6bf")  # that colour: between the water and its ripple (the water alone went grey)
@@ -466,6 +467,13 @@ func _water(img: Image) -> void:
 ## the water's colour (more the nearer it is), and the gaps where the body rounds in above the water fill
 ## with the ripple, so she sits in the water rather than on it.
 func _waterline(img: Image) -> void:
+	# the shoulders' sides above that (the user, marked on a frame): their ink fades into the water's
+	# shade from under the chin down, half way there at the top
+	for y in range(SURFACE - SIDE_ROWS, SURFACE - WATERLINE_ROWS):
+		var t := 0.5 + 0.5 * float(y - (SURFACE - SIDE_ROWS)) / float(SIDE_ROWS - WATERLINE_ROWS)
+		for x in W:
+			if img.get_pixel(x, y).is_equal_approx(INK):
+				img.set_pixel(x, y, INK.lerp(WATER_EDGE, t))
 	for i in WATERLINE_ROWS:
 		var y := SURFACE - 1 - i                      # 0: the row on the ripple
 		var tint := WATERLINE_TINT * (1.0 - float(i) / WATERLINE_ROWS)

@@ -10,6 +10,16 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's shoulder sides fading into the water's shade
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user marked the sides of her shoulders on a frame: their black outline over the water too.
+- Done: tools/chibi3d_preview.gd `_waterline` fades the ink outline in the rows from just under the
+  chin down to the waterline zone (SIDE_ROWS 12 over the ripple) into WATER_EDGE: half way at the top,
+  the full water teal where the waterline rows start. The head's outline and the shoulders' top by the
+  neck stay ink.
+- Checked: front and back before and after on the water's colour at 6x; in game at `--demo
+  --map=sento_bath@start --day=2 --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi's waterline in the water's shades
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the pixels where she touches the water should take the water's shades, not black.
