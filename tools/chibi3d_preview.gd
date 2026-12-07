@@ -44,6 +44,38 @@ void fragment() {
 }
 """
 
+# the bathe pose's bare shoulders, shaded like the model's painted face (its tones read off her front
+# idle picture): a lit core, soft toward a warm shade on the side away from the light, pinker toward
+# the edges, and the chin's shadow on the top under the head (in the shoulders' own space, a 1-across
+# sphere)
+const SKIN_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_back;
+uniform vec4 lit : source_color = vec4(0.988, 0.835, 0.706, 1.0);
+uniform vec4 mid : source_color = vec4(0.973, 0.769, 0.631, 1.0);
+uniform vec4 dark : source_color = vec4(0.933, 0.667, 0.557, 1.0);
+uniform vec4 rim : source_color = vec4(0.835, 0.588, 0.529, 1.0);
+uniform vec4 neck : source_color = vec4(0.882, 0.647, 0.569, 1.0);
+uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
+varying vec3 wn;
+varying vec3 lp;
+void vertex() {
+	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	lp = VERTEX;
+}
+void fragment() {
+	float d = dot(normalize(wn), to_light) * 0.5 + 0.5;
+	vec3 c = mix(dark.rgb, mid.rgb, smoothstep(0.25, 0.55, d));
+	c = mix(c, lit.rgb, smoothstep(0.55, 0.85, d));
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	c = mix(c, rim.rgb, smoothstep(0.45, 0.95, edge) * 0.8);
+	// under the chin: the top of the shoulders in the middle, where the neck meets them
+	float under = smoothstep(0.30, 0.42, lp.y) * (1.0 - smoothstep(0.16, 0.30, abs(lp.x)));
+	c = mix(c, neck.rgb, under * 0.85);
+	ALBEDO = c;
+}
+"""
+
 # an ink shell (a material named ink...): only its far side, in the ink colour
 const INK_SHADER := """
 shader_type spatial;
@@ -304,7 +336,6 @@ const SINK_PX := 35                 # how far the model is lowered, whole pixels
 const BATHE_SCALE := 0.8            # sat in the bath she is drawn smaller (the user: too big beside the
                                     # others): the head 42 px across, was 53; her chin kept on the same row
 const SURFACE := 120                # the water's lit ripple row (FigureArt: FOOT - 1, at four times)
-const SKIN := Color8(250, 207, 172) # her lit skin as the renders show it (the face's most common tones)
 const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
 # the towel lies on the head's crown in front of the bun (the user: on the head, not on the bun), in
 # the model's space: the head's hair peaks at y 2.14 over z 0.1-0.3, the bun stands behind from z 0.03
@@ -324,7 +355,13 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 			var m := mi.get_surface_override_material(s) as ShaderMaterial
 			if m != null:
 				m.set_shader_parameter("clip_y", chin)
-	var shoulders := _part(SphereMesh.new(), SKIN)   # down into the water, under the cut at the chin
+	var shoulders := MeshInstance3D.new()           # down into the water, under the cut at the chin
+	shoulders.mesh = SphereMesh.new()
+	var skin := ShaderMaterial.new()
+	skin.shader = Shader.new()
+	skin.shader.code = SKIN_SHADER
+	skin.set_shader_parameter("to_light", to_light)
+	shoulders.material_override = skin
 	shoulders.scale = Vector3(0.84, 0.9, 0.56)    # a SphereMesh is 1 across: radii 0.42, 0.45, 0.28
 	shoulders.position = Vector3(0.0, CHIN - 0.50, 0.0)   # widest about the waterline
 	holder.add_child(shoulders)

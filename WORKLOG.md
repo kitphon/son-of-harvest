@@ -10,6 +10,16 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's bare shoulders shaded like her face
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the body's detail and shades do not match the head's.
+- Done: the bathe pose's shoulders were one flat tone (with a two-tone shade) beside the model's
+  painted face. tools/chibi3d_preview.gd gives them SKIN_SHADER, in tones read off her front idle face:
+  a lit core (252, 213, 180) easing to a mid tone and a warm shade on the side away from the light, pinker
+  toward the edges like her cheeks' rims, and the chin's shadow where the neck meets the top. Re-rendered
+  and installed (front irises 1 px up with fumi_eyes_up.py --find).
+- Checked: front and back zoomed at 8x beside the face; in game at .  test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi smaller in the bath
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after the head sizes were measured: make her smaller in the bath.
