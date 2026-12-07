@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: her dark pixels leaning blue
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: her pixels should not be so pitch black, but lean toward blue to go with the water.
+- Done: tools/chibi3d_preview.gd `_cool`, run on the bathe picture after the water is laid on. Every
+  pixel darker than luminance 0.36 (the outline, the hair's shadows, the bun) blends toward a deep blue
+  (COOL 52, 84, 120), the darker the more, up to 45 %. Her eyes are left as they are (EYE_BOXES, the
+  idle picture's boxes SINK_PX - 1 rows lower, a pixel of margin), so tools/fumi_eyes_up.py still finds
+  and moves the irises. The water rows are lighter than the cut and are not touched.
+- Checked: before and after, front and back, on the water's colour at 4x; the face at 12x (eyes as
+  before, irises 1 px up); in game at `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:50
+  --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi's shoulder sides fading into the water's shade
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user marked the sides of her shoulders on a frame: their black outline over the water too.
