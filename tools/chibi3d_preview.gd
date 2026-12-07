@@ -41,6 +41,7 @@ uniform vec3 thong = vec3(0.0);       // --thong=to,from,lift: the straps drawn 
 uniform float thong_dir = 1.0;        // which way along z the toes point
 varying vec3 lp;
 uniform float thong_pink = 0.0;
+uniform float tabi_plain = 0.0;     // --tabi-plain: the whole foot over the sole the tabi's white (Fumi)
 uniform vec3 thong_col = vec3(0.85, 0.11, 0.16);
 uniform float hem_inside = -1.0;   // --hem-inside=h: the body's near-black texels below h in the hem's shade
 uniform float sole_y = -1.0;        // --sole: a foot below this height is the sandal's sole, in its colour
@@ -81,7 +82,9 @@ void fragment() {
 	// over the sole: deep reds are the thong, in the design's red; the rest of the pinks the tabi's white
 	// (in linear colour: the thong is the design's (237, 94, 111); the scan's near-black there, the thong's
 	// shadow, read as a dark stripe across the foot when it stepped out, the user: the tabi in shade)
-	if (thong.x > 0.0 && feet_key.a > 0.0 && ly < tabi_top) {
+	// --tabi-plain: Fumi's scan left pink flecks all over her tabi (the user: pink showing through the
+	// shoes): the whole foot white, no thong
+	if ((thong.x > 0.0 || tabi_plain > 0.0) && feet_key.a > 0.0 && ly < tabi_top) {
 		// --thong: the scan's thong was scattered red dots (bright red they read as a mess, the user):
 		// the whole foot the tabi's white, and the straps drawn on it, the same place in every frame
 		c = feet_to.rgb;
@@ -207,6 +210,7 @@ var sole := Vector4(-1, 0, 0, 0)
 var tabi_top := 100.0
 var hem_inside := -1.0
 var thong_v := Vector3.ZERO
+var tabi_plain := false   # --tabi-plain: the feet over the sole all the tabi's white
 var thong_pink := false   # --thong-pink: the feet's reds and their near-black the first light pink
 var thong_dir := 1.0
 var body_clip := 0.0     # --body-clip=h: nothing of the body (not the feet) drawn below h
@@ -259,6 +263,8 @@ func _initialize() -> void:
 			# --feet-white=r,g,b (stored sRGB): that colour on the feet (leg_L / leg_R) drawn as white tabi
 			var k := a.substr(13).split(",")
 			feet_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float(), 1.0)
+		elif a == "--tabi-plain":
+			tabi_plain = true
 		elif a == "--thong-pink":
 			thong_pink = true
 		elif a.begins_with("--thong="):
@@ -379,10 +385,17 @@ func _load(path: String) -> Node3D:
 					# while the feet stepped, a brown patch between them (Sayo's, the user)
 					m.set_shader_parameter("clip_y", body_clip)
 				m.set_shader_parameter("feet_key", feet_key)
+				if tabi_plain:
+					# the hem's foot bits too (Fumi's pink left on them): their reds and near-black the
+					# tabi's white, feet_to's (0.96, 0.95, 0.95) in linear
+					m.set_shader_parameter("thong_pink", 1.0)
+					m.set_shader_parameter("thong_col", Vector3(0.91, 0.89, 0.89))
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
 			if anc != null and feet_key.a > 0.0:
 				m.set_shader_parameter("feet_key", feet_key)
+				if tabi_plain:
+					m.set_shader_parameter("tabi_plain", 1.0)
 				if thong_pink:
 					m.set_shader_parameter("thong_pink", 1.0)
 					m.set_shader_parameter("thong_col", Vector3(0.9, 0.33, 0.4))

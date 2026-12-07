@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--reds-white=ROW] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -64,6 +64,28 @@ def specks(img, top):
 
 
 INK = (48, 26, 32)
+
+
+def reds_white(img, top):
+    """The scan's pink thong left on the feet where they meet the hem, from row `top` down (Fumi's: the
+    user, pink showing through the shoes): a pink pixel (red 170 or more, 70 over blue and 60 over green, not the apron's cream; the kimono's
+    purples and its pale flowers have red near blue) takes the tabi's white, the mean of the white
+    pixels round the feet. Returns the pixels changed."""
+    w, h = img.size
+    px = img.load()
+    whites = [px[x, y] for y in range(top, h) for x in range(w)
+              if px[x, y][3] and min(px[x, y][:3]) >= 215]
+    if not whites:
+        return []
+    white = tuple(sum(q[i] for q in whites) // len(whites) for i in range(3)) + (255,)
+    out = []
+    for y in range(top, h):
+        for x in range(w):
+            p = px[x, y]
+            if p[3] and p[:3] != INK and p[0] >= 170 and p[0] - p[2] >= 70 and p[0] - p[1] >= 60:
+                px[x, y] = white
+                out.append((x, y))
+    return out
 
 
 def tidy_feet(img, top):
@@ -139,6 +161,10 @@ def main(argv):
                 if a.startswith("--tidy-feet="):
                     t = tidy_feet(o, int(a.split("=")[1]))
                     print("  tidied", len(t), t[:10])
+            for a in argv:
+                if a.startswith("--reds-white="):
+                    r = reds_white(o, int(a.split("=")[1]))
+                    print("  reds white", len(r))
             for x, y, c in fl:
                 o.putpixel((x, y), c)
             print("%s %s: down %d, %d flecks %s" % (way, path, d, len(fl), [(x, y) for x, y, _ in fl][:12]))
