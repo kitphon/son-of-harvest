@@ -29,6 +29,39 @@ Read it before starting another character in this style. The work log has the de
 6. **Install.** Copy the files to art/sprites/villager/<id>/..., note them in art/sprites/PROVENANCE.json,
    and check them in game.
 
+## Any other villager: scan.py and villager3d_px.py (Sayo, the second)
+
+- `tools/blender/pixal3d_fix/scan.py` fixes any villager's scan without labels of its own:
+  ```
+  YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
+    blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/sayo_trellis/raw.glb build/sayo3d sayo 2.484
+  ```
+  - The last argument is the height: Fumi's 2.385 is 121 px. Size it to the drawn villager's own
+    height (Sayo 124 px: 2.484).
+  - Read BODY_HALF, ARM_BOT, ARM_TOP and FEET_TOP off its printed width profile and the HD views. Then
+    check `parts_front.png` / `parts_side.png` (each part in its own colour).
+  - The arms are the faces out past BODY_HALF that are not hair-dark. Long hair hangs beside the sleeves.
+  - The feet are the faces under FEET_TOP that are not the hem's colour (HEM_COLOUR, stored sRGB). The
+    caps over the cut holes take that colour too: a test colour showed as streaks in the walk.
+  - Centre it on its body (z 0.3-0.6), not its whole box. A flower on one side moved the middle, and the
+    feet and arms split unevenly.
+- **Turn the scan back if it faces wrong (YAW).** Pixal3D turned Sayo about 25 degrees. Her "down"
+  picture then looked straight at the viewer, and her back showed too much face. Test angles beside
+  Fumi's pictures. Level sleeves (their pivots' y equal) gave the angle: -24.
+- **Move each way down to the foot line on its own**, with `python -I tools/villager3d_px.py shots/<id>3d
+  build/<id>3d/px --front-down=N --back-down=M`. Sayo's front stood 3 px higher than her back, because of
+  the sandals' long soles. Keep every walk frame inside row 127.
+  - The same script clears the scan's lone paint flecks on the face's skin (one on Sayo's cheek). Use
+    `--keep` for a design with freckles, like Fumi's.
+- Measuring likeness against a scan:
+  - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
+    sweeping yaw and pitch.
+  - Scale by the figure's height. The eyes' spacing shrinks when the head is turned.
+  - Find the design's background by flood fill from the corners; a colour test cut out its white apron.
+  - Sayo, head only (hair and skin, the best view -15 degrees): 39.7 % differ. Most of it is the scan's
+    turn against the design's camera and its fuller, darker hair. The scan is kept as it came, as Fumi's
+    was.
+
 ## Fixing the scan (orig.py): keep the scan's own look
 
 - **Keep the model's own shape and painted texture.** Re-painting it in flat part colours and reshaping

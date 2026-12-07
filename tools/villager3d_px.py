@@ -1,0 +1,75 @@
+"""A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
+villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
+
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--dry]
+
+Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
+
+A fleck is a skin pixel a little darker than the light skin round it: at least three of its four
+neighbours are light skin (red 250 or more, green 175 or more, red 50 over blue: not white cloth) and it is 8-40 darker than their mean in
+red. The mouth and the eyes are far darker than that (red under 220), so they are left alone. Fumi's
+freckles were drawn in her design; a villager whose design has freckles must not be cleaned (--keep).
+"""
+import os
+import sys
+from PIL import Image
+
+POSES = [("idle", "idle/0")] + [("walk%d" % i, "walk/%d" % i) for i in range(4)]
+
+
+def light(p):
+    return p[3] > 0 and p[0] >= 250 and p[1] >= 175 and p[0] - p[2] >= 50     # warm: not the white cloth
+
+
+def flecks(img, rows):
+    """The pixels to clear and the colour each takes, in the face's rows only (a hand's shading pixel
+    reads the same way and is left)."""
+    w, h = img.size
+    px = img.load()
+    out = []
+    for y in range(max(1, rows[0]), min(h - 1, rows[1])):
+        for x in range(1, w - 1):
+            p = px[x, y]
+            if p[3] == 0 or light(p) or p[0] < 220:
+                continue
+            nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            ls = [q for q in nb if light(q)]
+            if len(ls) < 3:
+                continue
+            mean = tuple(sum(q[i] for q in ls) // len(ls) for i in range(3))
+            if 8 <= mean[0] - p[0] <= 40 or (mean[0] - p[0] < 8 and mean[1] - p[1] >= 25):
+                out.append((x, y, mean + (255,)))
+    return out
+
+
+def main(argv):
+    src, dst = argv[0], argv[1]
+    down = {"front": 0, "back": 0}
+    dry = "--dry" in argv
+    keep = "--keep" in argv
+    rows = (0, 72)
+    for a in argv[2:]:
+        if a.startswith("--front-down="):
+            down["front"] = int(a.split("=")[1])
+        elif a.startswith("--back-down="):
+            down["back"] = int(a.split("=")[1])
+        elif a.startswith("--face-rows="):
+            rows = tuple(int(v) for v in a.split("=")[1].split("-"))
+    for way, render in (("front", "down"), ("back", "left")):
+        for pose, path in POSES:
+            im = Image.open(os.path.join(src, "%s_%s.png" % (render, pose))).convert("RGBA")
+            d = down[way]
+            o = Image.new("RGBA", im.size, (0, 0, 0, 0))
+            o.paste(im.crop((0, 0, im.width, im.height - d)), (0, d))
+            fl = [] if keep else flecks(o, rows)
+            for x, y, c in fl:
+                o.putpixel((x, y), c)
+            print("%s %s: down %d, %d flecks %s" % (way, path, d, len(fl), [(x, y) for x, y, _ in fl][:12]))
+            if not dry:
+                p = os.path.join(dst, way, path + ".png")
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                o.save(p)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

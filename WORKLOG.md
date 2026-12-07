@@ -10,6 +10,47 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo as a 3D chibi from a scan, the second villager after Fumi
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked me to choose the next task and go on. Fumi was the only villager from a 3D model,
+  so beside the drawn ones she looked like another style. Sayo is next: she can marry, she goes to the
+  bath, and she is often met in her store.
+- Done:
+  - Pixal3D on her design's front view (build/concepts/villagers/views/sayo_front.png) on the user's
+    ComfyUI, run by the agent as for Fumi: 190 s, build/sayo_trellis/raw.glb.
+  - tools/blender/pixal3d_fix/scan.py, a fix for any villager's scan, with no labels of its own:
+    - the height and a turn back about the vertical (YAW);
+    - centred on the body, the seams welded, decimated;
+    - the arms (sleeves with hands, not hair) and the feet (not the hem's colour) split for the walk;
+    - caps in the hem's colour; HD views and a parts check.
+  - Sayo: turned back -24 degrees. Pixal3D had turned her about 25, so the "down" picture looked
+    straight at the viewer; at -24 the sleeves' pivots sit level. Her height is 2.484, for 124 px as
+    drawn.
+  - tools/villager3d_px.py: each way moved down to the foot line on its own (Sayo's front 3 px, back 0)
+    and lone paint flecks on the face's skin cleared (one on her cheek; `--keep` for designed freckles).
+  - art/sprites/villager/sayo/{front,back}/{idle/0,walk/0-3}.png replaced by the 3D renders.
+    PROVENANCE.json updated. docs/CHIBI3D.md has the general method.
+- Checked:
+  - Facing sheet with the flips applied: down lower left, right lower right, left upper left, up upper
+    right, all five frames, beside her drawn idle.
+  - Her face is the same in every frame (0 px differ after the bob). Faces zoomed: no stray marks
+    after the fleck was cleared.
+  - Foot line: idle row 125 front and back, no walk frame past row 127. Height 124 px (rows 3-125
+    front), as drawn.
+  - Likeness to the design: flat colours (Workbench), the design's view found by a yaw / pitch sweep
+    (-15 degrees), scaled by height, lined up on the eyes. The head's hair and skin differ by 39.7 %
+    (hair 36.7 %, skin 58.8 % of their unions). Fumi's was 3.0 %. Most of the difference is the scan's
+    own turn against the design's camera, its fuller hair on the left and its darker hair (the design's
+    is mid brown). It is kept as it came, as the user chose for Fumi; see the diff pictures in
+    build/sayo3d/_head_diff.png and _likeness_classes.png.
+  - In game: `--demo --map=store --time=12:00 --weather=sunny`, Sayo at her counter.
+  - `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`, `test_talk: OK (0 failed)`;
+    `--headless --quit-after 300 -- --demo --map=town` printed no errors.
+- Left / next:
+  - The user's look at her; if the hair should be the design's mid brown, a tint.
+  - Her bath and towel pictures are still the code's.
+  - The other villagers the same way.
+
 ## 2026-12-07 — Fumi's bathe shoulders from the scan: a comparison for the user
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked to compare her bathe pose's current shoulders with ones from the towel scan.
