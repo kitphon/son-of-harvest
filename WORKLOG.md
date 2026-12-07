@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's waterline in the water's shades
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the pixels where she touches the water should take the water's shades, not black.
+- Done: tools/chibi3d_preview.gd `_waterline`, run in the bathe pose before the water is laid on:
+  - in the 4 rows over the ripple, the ink outline turns a deep water teal (WATER_EDGE 3f7f7c);
+  - the skin there blends toward a tone between the water and its ripple (WATERLINE_TONE 8cc6bf), 40 %
+    on the row touching the water, less going up. The water's own colour alone went grey on the skin;
+  - the gaps where her rounded body curves in over the ripple (2 rows) fill with the ripple, so she
+    sits in the water rather than on it.
+  - The outline higher up stays the ink colour.
+- Checked: front and back before and after at 7x; in game at `--demo --map=sento_bath@start --day=2
+  --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: closer to the user's picture
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: make it more like the original picture (the one they sent of the flat-shoulder render).

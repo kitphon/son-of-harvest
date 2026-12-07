@@ -367,6 +367,11 @@ const TOWEL_AT := Vector3(0.0, 2.15, 0.22)
 const TOWEL_TILT := 8.0             # degrees, its front end down with the head's round
 const BATH_WATER := Color("6fb0aa") # FigureArt.BATH_WATER / BATH_RIPPLE
 const BATH_RIPPLE := Color("a9dcd4")
+const WATER_EDGE := Color("3f7f7c")  # the outline where she meets the water: a deep shade of the water
+const WATERLINE_ROWS := 4           # the rows over the ripple tinted toward the water
+const WATERLINE_TINT := 0.4         # the skin's share of the water's colour on the row touching it
+const WATERLINE_TONE := Color("8cc6bf")  # that colour: between the water and its ripple (the water alone went grey)
+const WATERLINE_FILL := 2           # the rows over the ripple whose gaps under the rounded body fill with it
 
 
 ## The bare shoulders under the head and the towel on the crown in front of the bun, and the body below the chin cut off.
@@ -451,5 +456,36 @@ func _water(img: Image) -> void:
 				x1 = maxi(x1, x)
 	if x1 < 0:
 		return
+	_waterline(img)
 	img.fill_rect(Rect2i(x0 - 8, SURFACE, x1 - x0 + 17, 4), BATH_RIPPLE)
 	img.fill_rect(Rect2i(x0 - 12, SURFACE + 4, x1 - x0 + 25, H - SURFACE - 4), BATH_WATER)
+
+
+## Where she meets the water (the user: the pixels touching the water in the water's shades, not black):
+## in the rows just over the ripple the ink outline turns a deep water teal, the skin takes on some of
+## the water's colour (more the nearer it is), and the gaps where the body rounds in above the water fill
+## with the ripple, so she sits in the water rather than on it.
+func _waterline(img: Image) -> void:
+	for i in WATERLINE_ROWS:
+		var y := SURFACE - 1 - i                      # 0: the row on the ripple
+		var tint := WATERLINE_TINT * (1.0 - float(i) / WATERLINE_ROWS)
+		for x in W:
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			if c.is_equal_approx(INK):
+				img.set_pixel(x, y, WATER_EDGE)
+			else:
+				img.set_pixel(x, y, c.lerp(WATERLINE_TONE, tint))
+	# the rounded foot's gaps over the ripple: filled between the body's edges a row higher
+	for i in WATERLINE_FILL:
+		var y := SURFACE - 1 - i
+		var l := W
+		var r := -1
+		for x in W:
+			if img.get_pixel(x, y - 1).a > 0.5:
+				l = mini(l, x)
+				r = maxi(r, x)
+		for x in range(l, r + 1):
+			if img.get_pixel(x, y).a < 0.5:
+				img.set_pixel(x, y, BATH_RIPPLE)
