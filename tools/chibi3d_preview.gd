@@ -237,7 +237,7 @@ func _process(_delta: float) -> bool:
 		img = _outlined(img)
 		if bathe:
 			_water(img)
-			_cool(img, j[0] in ["down", "right", "front"])
+			_cool(img)
 		last = img
 	else:
 		img.blend_rect(last, Rect2i(0, 0, W, H), Vector2i.ZERO)
@@ -368,13 +368,12 @@ const TOWEL_AT := Vector3(0.0, 2.15, 0.22)
 const TOWEL_TILT := 8.0             # degrees, its front end down with the head's round
 const BATH_WATER := Color("6fb0aa") # FigureArt.BATH_WATER / BATH_RIPPLE
 const BATH_RIPPLE := Color("a9dcd4")
-const COOL := Color8(52, 84, 120)   # the bathe picture's dark pixels lean this way (the user: not pitch black,
-                                    # bluish to go with the water)
+const COOL := Color8(52, 84, 120)   # the body's dark pixels lean this way (the user: not pitch black, bluish
+                                    # to go with the water; only the body: the head is not in the water)
 const COOL_BELOW := 0.36            # pixels darker than this (luminance 0..1) are cooled, the darker the more
 const COOL_MOST := 0.45             # the share of COOL in the darkest
-# her eyes are kept as they are (the same in every picture): their boxes in the idle picture (as
-# tools/fumi_eyes_up.py has them), SINK_PX - 1 rows lower here, a pixel of margin round them
-const EYE_BOXES := [Rect2i(29, 56, 9, 9), Rect2i(46, 60, 9, 8)]
+const BODY_TOP := 15                # the body's rows: from this many over the ripple (under the chin and the
+                                    # nape's hair) down to it
 const WATER_EDGE := Color("3f7f7c")  # the outline where she meets the water: a deep shade of the water
 const SIDE_ROWS := 12               # the rows over the ripple, from just under the chin, whose outline fades to the water's
 const WATERLINE_ROWS := 4           # the rows over the ripple tinted toward the water
@@ -507,24 +506,15 @@ func _waterline(img: Image) -> void:
 				img.set_pixel(x, y, BATH_RIPPLE)
 
 
-## The dark pixels (the outline, the hair's shadows) lifted a little toward a deep blue, the darker the
-## more, so nothing is pitch black beside the water; her eyes left as they are.
-func _cool(img: Image, eyes: bool) -> void:
-	for y in SURFACE:
+## The body's dark pixels (its outline) lifted a little toward a deep blue, the darker the more, so
+## nothing under the chin is pitch black beside the water.
+func _cool(img: Image) -> void:
+	for y in range(SURFACE - BODY_TOP, SURFACE):
 		for x in W:
 			var c := img.get_pixel(x, y)
 			if c.a < 0.5:
-				continue
-			if eyes and _in_eye(x, y):
 				continue
 			var lum := (c.r + c.g + c.b) / 3.0
 			if lum >= COOL_BELOW:
 				continue
 			img.set_pixel(x, y, c.lerp(COOL, COOL_MOST * (1.0 - lum / COOL_BELOW)))
-
-
-func _in_eye(x: int, y: int) -> bool:
-	for r: Rect2i in EYE_BOXES:
-		if Rect2i(r.position + Vector2i(0, SINK_PX - 1), r.size).has_point(Vector2i(x, y)):
-			return true
-	return false

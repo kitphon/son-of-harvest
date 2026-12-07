@@ -10,6 +10,17 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: only the body leaning blue
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, while the last change went in: only the body's pixels, not the head's, since the head
+  is not in the water.
+- Done: tools/chibi3d_preview.gd `_cool` works only on the body's rows (BODY_TOP 15 over the ripple:
+  under the chin, which ends on row 103, and under the nape's hair). The head, the hair and the eyes are
+  as they were before the blue, and the eye boxes (EYE_BOXES, _in_eye) are gone with the need for them.
+- Checked: against the picture before the blue, only rows 105-113 differ, front and back; side by side
+  on the water's colour at 4x; in game at `--demo --map=sento_bath@start --day=2 --weather=sunny
+  --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: her dark pixels leaning blue
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: her pixels should not be so pitch black, but lean toward blue to go with the water.
