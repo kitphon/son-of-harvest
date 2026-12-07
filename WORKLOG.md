@@ -20,8 +20,9 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
   game's pictures are unchanged.
 - Checked: head rows 30-95 against the installed bathe pictures: 0 px differ (after the eye fix, front
   and back).
-- Left / next: the user's pick. If they choose a scan version, install it as bathe/0.png and
-  bathe/0/towel.png and update PROVENANCE.json.
+- Decided: the user kept the current shoulders. I recommended that: in the bath only 10-14 px of
+  shoulder show over the water; the scan's have no chest (a plain cylinder, like the rejected body);
+  at 1.0 they are too wide; and from behind the arm seam shows. Nothing in the game changes.
 
 ## 2026-12-07 — Fumi's towel body from a scan, with her own head
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
