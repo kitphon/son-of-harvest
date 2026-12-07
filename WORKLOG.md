@@ -10,17 +10,6 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
-## 2026-12-07 — Fumi's tabi plain white, no pink through her shoes
-Agent: Claude Code (claude-opus-5-5) · Commit: this commit
-- Why: the user, on Fumi's feet in game: pink pixels showing through her shoes.
-- Done: tools/chibi3d_preview.gd `--tabi-plain` (the feet over the sole all the tabi's white; the hem's
-  foot bits' reds and near-black too); tools/villager3d_px.py `--reds-white=ROW` (pink pixels from that
-  row down, not purples, pale flowers or the apron's cream, take the tabi's white). Fumi's kimono
-  pictures (front and back, idle and walk 0-7) re-rendered with them and installed; PROVENANCE.json;
-  docs/CHIBI3D.md. Her towel pictures and Sayo's are unchanged.
-- Checked: every frame's feet on a sheet beside the old ones (no pink left, the apron and hem as they
-  were); above row 100 0 px differ from before; `test_villagers`, `test_art_files`: OK (0 failed).
-
 ## 2026-12-07 — Sayo's and Fumi's feet back to the first light pink
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after the drawn strap in game: undo it and use the pink pattern as before.
