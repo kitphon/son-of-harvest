@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's feet: no pink against the sole, the pink band kept
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, on Fumi's feet in game: pink pixels showing through into her shoes. The first try
+  (6e8531b, the tabi all white) took the pink band off too, which the user did not ask for: reverted
+  (3faa86a).
+- Done: tools/villager3d_px.py `--pink-off-sole=ROW` (pink pixels touching the sole's brown take the
+  tabi's white). Fumi's kimono pictures (front and back, idle and walk 0-7) re-rendered with it on
+  the `--thong-pink` render and installed; PROVENANCE.json; docs/CHIBI3D.md. Her towel pictures and
+  Sayo's unchanged.
+- Checked: the front frames before / after side by side, shown to the user, who chose it; 84 px
+  changed in all, all on the feet; `test_villagers`, `test_art_files`: OK (0 failed).
+
 ## 2026-12-07 — Sayo's and Fumi's feet back to the first light pink
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after the drawn strap in game: undo it and use the pink pattern as before.

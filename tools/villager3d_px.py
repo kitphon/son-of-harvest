@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -111,6 +111,27 @@ def tidy_feet(img, top):
     return sorted(changed)
 
 
+def pink_off_sole(img, top):
+    """Pink pixels touching the sole's brown, from row `top` down (Fumi's: the user, the thong's pink
+    showing through into the shoes): each takes the tabi's white, the mean of the white pixels round the
+    feet; the pink band over the foot stays. Pink: red 170 or more, 60 over green, 40 over blue. The
+    sole: not the ink, every channel under 130. Returns the pixels changed."""
+    w, h = img.size
+    px = img.load()
+    pink = lambda p: p[3] and p[0] >= 170 and p[0] - p[1] >= 60 and p[0] - p[2] >= 40
+    sole = lambda p: p[3] and p[:3] != INK and max(p[:3]) < 130
+    whites = [px[x, y] for y in range(top, h) for x in range(w) if px[x, y][3] and min(px[x, y][:3]) >= 200]
+    if not whites:
+        return []
+    white = tuple(sum(q[i] for q in whites) // len(whites) for i in range(3)) + (255,)
+    out = [(x, y) for y in range(top, h) for x in range(w) if pink(px[x, y]) and any(
+        sole(px[x + dx, y + dy]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+        if 0 <= x + dx < w and 0 <= y + dy < h)]
+    for x, y in out:
+        px[x, y] = white
+    return out
+
+
 def main(argv):
     src, dst = argv[0], argv[1]
     down = {"front": 0, "back": 0}
@@ -139,6 +160,9 @@ def main(argv):
                 if a.startswith("--tidy-feet="):
                     t = tidy_feet(o, int(a.split("=")[1]))
                     print("  tidied", len(t), t[:10])
+            for a in argv:
+                if a.startswith("--pink-off-sole="):
+                    print("  pink off the sole", len(pink_off_sole(o, int(a.split("=")[1]))))
             for x, y, c in fl:
                 o.putpixel((x, y), c)
             print("%s %s: down %d, %d flecks %s" % (way, path, d, len(fl), [(x, y) for x, y, _ in fl][:12]))

@@ -121,6 +121,9 @@ Read it before starting another character in this style. The work log has the de
   - **In the end the user chose the first light pink back (`--thong-pink`)**: over the sole the feet's
     deep reds and their near-black in the light pink they first had (0.9, 0.33, 0.4 taken as linear),
     the rest the tabi's white; no dark stripe. Sayo and Fumi use it; `--thong` stays as an option.
+  - **Fumi: no pink against the sole (villager3d_px.py `--pink-off-sole=104`)**: the pink pixels
+    touching the sole's brown read as pink showing through her shoes (the user); they take the tabi's
+    white, the pink band over the foot kept (the user: not the whole pattern white).
   - **Fumi and Haru the same (the user).** Fumi: `--frames=8 --gait=0.08,1,0.05,0.10,0.03,9
     --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13`, then
     `villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112` and
