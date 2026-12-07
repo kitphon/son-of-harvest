@@ -111,6 +111,13 @@ Read it before starting another character in this style. The work log has the de
     (0.85, 0.11, 0.16) linear. The feet's near-black (the thong's shadow) read as a dark stripe across a
     stepping foot (the user): painted as the tabi in shade. `--hem-inside=h` paints the body's near-black
     below h (the kimono's inside) in a shade of the hem.
+  - **The thong drawn, not taken from the scan (`--thong=to,from,lift,dir`).** In the design's red the
+    scan's thong was scattered red dots and read as a mess (the user, a before / after of every frame).
+    Now the whole foot over the sole is the tabi's white and the straps are drawn on it as a red band
+    across the foot, between `from` and `to` of its length from the heel (Sayo and Fumi: 0.62-0.85),
+    above `lift` over the sole, in every frame the same. `dir` 1: the toes point +z in the model. A V drawn
+    from the toe post back was lost under the hem (only the toes show); the band reads like the design's
+    front view.
   - **Fumi and Haru the same (the user).** Fumi: `--frames=8 --gait=0.08,1,0.05,0.10,0.03,9
     --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13`, then
     `villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112` and

@@ -36,6 +36,10 @@ uniform vec4 whiten_to : source_color = vec4(0.973, 0.757, 0.631, 1.0);
 uniform vec4 feet_key : source_color = vec4(0.0, 0.0, 0.0, 0.0);   // --feet-white: this colour on a foot
 uniform vec4 feet_to : source_color = vec4(0.96, 0.95, 0.95, 1.0);  // is painted as the tabi's white
 uniform float tabi_top = 100.0;    // on the body: the feet's paints only below this (the hem's foot)
+uniform vec4 foot_box = vec4(0.0);   // --thong: this foot's x min, x max, z min, z max (its own mesh)
+uniform vec3 thong = vec3(0.0);       // --thong=to,from,lift: the straps drawn as a band (0: none)
+uniform float thong_dir = 1.0;        // which way along z the toes point
+varying vec3 lp;
 uniform float hem_inside = -1.0;   // --hem-inside=h: the body's near-black texels below h in the hem's shade
 uniform float sole_y = -1.0;        // --sole: a foot below this height is the sandal's sole, in its colour
 uniform vec4 sole_col : source_color = vec4(0.33, 0.2, 0.18, 1.0);
@@ -48,6 +52,7 @@ varying vec3 wn;
 varying vec3 wp;
 void vertex() {
 	ly = VERTEX.y;
+	lp = VERTEX;
 	if (gait_on > 0.0) {
 		vec3 v = VERTEX;
 		// the hem over each leg goes forward and back with it (the +x foot steps forward by sin)
@@ -74,7 +79,21 @@ void fragment() {
 	// over the sole: deep reds are the thong, in the design's red; the rest of the pinks the tabi's white
 	// (in linear colour: the thong is the design's (237, 94, 111); the scan's near-black there, the thong's
 	// shadow, read as a dark stripe across the foot when it stepped out, the user: the tabi in shade)
-	if (feet_key.a > 0.0 && ly < tabi_top) {
+	if (thong.x > 0.0 && feet_key.a > 0.0 && ly < tabi_top) {
+		// --thong: the scan's thong was scattered red dots (bright red they read as a mess, the user):
+		// the whole foot the tabi's white, and the straps drawn on it, the same place in every frame
+		c = feet_to.rgb;
+		if (foot_box.y > foot_box.x) {
+			float u = (lp.z - foot_box.z) / (foot_box.w - foot_box.z);
+			u = thong_dir > 0.0 ? u : 1.0 - u;                       // 0 the heel, 1 the toe
+			// the straps as the design's front view shows them: a band arching over the top of the foot
+			// between thong.y and thong.x of its length, above thong.z over the sole (a V drawn by its
+			// lines was lost under the hem: only the toes show)
+			if (u >= thong.y && u <= thong.x && ly > sole_y + thong.z) {
+				c = vec3(0.85, 0.11, 0.16);
+			}
+		}
+	} else if (feet_key.a > 0.0 && ly < tabi_top) {
 		if (max(c.r, max(c.g, c.b)) < 0.08) {
 			c = feet_to.rgb * 0.72;   // as the tabi in shade
 		} else if (c.r - c.g > 0.1) {
@@ -183,6 +202,8 @@ var walk_frames := 4     # --frames=8: eight walk pictures a cycle (the user: fo
 var sole := Vector4(-1, 0, 0, 0)
 var tabi_top := 100.0
 var hem_inside := -1.0
+var thong_v := Vector3.ZERO
+var thong_dir := 1.0
 var body_clip := 0.0     # --body-clip=h: nothing of the body (not the feet) drawn below h
 var bathe_scan := false
 var bathe_scan_scale := 1.0
@@ -233,6 +254,13 @@ func _initialize() -> void:
 			# --feet-white=r,g,b (stored sRGB): that colour on the feet (leg_L / leg_R) drawn as white tabi
 			var k := a.substr(13).split(",")
 			feet_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float(), 1.0)
+		elif a.begins_with("--thong="):
+			# --thong=to,from,lift[,dir]: the strap band from `from` to `to` of the foot's length (heel 0,
+			# toe 1), above `lift` over the sole; dir 1 or -1, the toes' way along z
+			var k := a.substr(8).split(",")
+			thong_v = Vector3(k[0].to_float(), k[1].to_float(), k[2].to_float())
+			if k.size() > 3:
+				thong_dir = k[3].to_float()
 		elif a.begins_with("--hem-inside="):
 			hem_inside = a.substr(13).to_float()
 		elif a.begins_with("--body-clip="):
@@ -348,6 +376,11 @@ func _load(path: String) -> Node3D:
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
 			if anc != null and feet_key.a > 0.0:
 				m.set_shader_parameter("feet_key", feet_key)
+				if thong_v != Vector3.ZERO:
+					var box := mi.get_aabb()
+					m.set_shader_parameter("foot_box", Vector4(box.position.x, box.end.x, box.position.z, box.end.z))
+					m.set_shader_parameter("thong", thong_v)
+					m.set_shader_parameter("thong_dir", thong_dir)
 			if anc != null and sole.x > 0.0:
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))

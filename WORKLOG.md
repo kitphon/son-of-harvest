@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's and Fumi's sandal straps drawn as a band
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the sandals looked messier after the last fix; a before / after of every frame showed
+  why (the scan's scattered red dots, now in the design's red, and grey specks from the tabi-in-shade
+  paint). The user picked drawing the straps anew.
+- Done: tools/chibi3d_preview.gd `--thong=to,from,lift,dir`: over the sole the whole foot the tabi's
+  white, the straps a red band across it (0.62-0.85 of the foot's length from the heel, the foot's own
+  box), the same in every frame; tried and dropped: a V from the toe post (hidden under the hem), a band
+  at 0.6-0.78 (thin). Sayo's and Fumi's kimono pictures re-rendered and installed; PROVENANCE.json;
+  docs/CHIBI3D.md.
+- Checked: every frame's feet zoomed beside the before (58fa737), front and back, both; the pictures
+  above the feet 0 px from before; `test_villagers`, `test_art_files`: OK (0 failed).
+- Left / next: the user's look in game.
+
 ## 2026-12-07 — Sayo's feet: no brown stripe across a stepping foot; the thong red (Fumi too)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user (a picture of Sayo's front walk): brown pixels showing in the middle of the feet.
