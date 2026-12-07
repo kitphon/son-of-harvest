@@ -10,6 +10,30 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in a bath towel from her 3D model (standing and walking)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: do Fumi's towel walk next. On the sento's bath map everyone goes wrapped in a towel
+  (key suffix `:towel`), and hers were still the old 24 x 32 code pictures.
+- Done: tools/chibi3d_preview.gd `--pose=towel` renders idle and walk 0-3 in every way:
+  - her own head from the model, cut under the chin; the model's sleeves and sandals hidden;
+  - a new body of simple rounds about the model's own measures: a bath towel (FarmerLooks.TOWEL eeeae2,
+    the two-tone light) wrapped from under the arms (1.10) to above the knees (0.46), 0.29 to 0.32 half
+    wide and squashed front to back; a neck and bare shoulders; bare arms hanging from the shoulders
+    with round hands; bare legs and feet (SKIN_SHADER, a softer rim);
+  - the walk as the model's: the arms swing 18 degrees, the legs step and lift, and the body bobs one
+    pixel with the head. The feet run heel to toe about the leg, so the foot line is the same from the
+    front and from behind.
+  - Moved down 2 px (feet on row 125-126 like the kimono set; the head then sits 1 px lower than in it).
+    The front irises are 1 px up (fumi_eyes_up.py --ref).
+  - Installed as art/sprites/villager/fumi/{front,back}/{idle/0,walk/0-3}/towel.png (front from the "down"
+    way, back from "left"); PROVENANCE.json notes them.
+- Checked: facing sheet with the flips (down lower left, right lower right, left upper left, up upper
+  right) beside her kimono idle; walk frames; face zoomed at 10x (the irises up, nothing stray); foot
+  lines measured (bottom row 125 front and back); in game at `--demo --map=sento_bath@start --day=2
+  --weather=sunny --time=19:27 --flags=married_fumi,spouse=fumi`: she walks to the tub in her towel.
+  test_art_files: OK (0 failed); test_baths: OK (0 failed); test_villagers: OK (0 failed);
+- Left / next: the other villagers' towel and bathe pictures are still the code's.
+
 ## 2026-12-07 — Fumi's bath towel further forward
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: move the white towel on her head further to the front.

@@ -100,6 +100,10 @@ void fragment() {
 var ORTHO := ORTHO_DEFAULT          # --ortho=N: a smaller one draws the figure larger
 var aim := 1.28                     # --aim=N: the height the camera looks at (higher: the figure lower)
 var bathe := false                  # --pose=bathe: sat in a bath, the head and bare shoulders over the water
+var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
+var towel_upper: Node3D             # the towel pose's body over the hips (bobs with the head)
+var towel_arms := []                # its arms' pivots at the shoulders, its legs' at the hips
+var towel_legs := []
 var out := "shots/chibi3d"
 var glb := "build/fumi3d/fumi.glb"
 var sv: SubViewport
@@ -130,6 +134,8 @@ func _initialize() -> void:
 			aim = a.substr(6).to_float()
 		elif a == "--pose=bathe":
 			bathe = true
+		elif a == "--pose=towel":
+			towel = true
 	DirAccess.make_dir_recursive_absolute(_abs(out))
 	shader = Shader.new()
 	shader.code = SHADER
@@ -156,7 +162,8 @@ func _initialize() -> void:
 			continue
 		for pose in ["idle", "walk0", "walk1", "walk2", "walk3"]:
 			jobs.append([way, pose, false])
-			jobs.append([way, pose, true])
+			if not towel:
+				jobs.append([way, pose, true])
 	_next()
 
 
@@ -213,6 +220,8 @@ func _load(path: String) -> Node3D:
 	holder.add_child(scene)
 	if bathe:
 		_bath_parts(scene, holder)
+	elif towel:
+		_towel_parts(scene, holder)
 	return holder
 
 
@@ -243,7 +252,7 @@ func _process(_delta: float) -> bool:
 		img.blend_rect(last, Rect2i(0, 0, W, H), Vector2i.ZERO)
 	img.save_png(_abs("%s/%s_%s%s.png" % [out, j[0], j[1], "_grass" if j[2] else ""]))
 	if jobs.is_empty():
-		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * (1 if bathe else 10), out])
+		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * (1 if bathe else 5 if towel else 10), out])
 		return true
 	_next()
 	return false
@@ -334,6 +343,15 @@ func _pose(pose: String) -> void:
 		arm.rotation_degrees.x = (-18.0 * sin(t) * s) if walking else 0.0
 	# the bob is one whole screen pixel, so the face lands on the same pixels, one row up
 	upper.position.y = (ORTHO / H / cos(deg_to_rad(PITCH))) * roundf(absf(sin(t))) if walking else 0.0
+	if towel:
+		towel_upper.position.y = upper.position.y
+		for i in 2:
+			var s := 1.0 if i == 0 else -1.0
+			var leg: Node3D = towel_legs[i]
+			leg.position.z = (0.09 * sin(t) * s) if walking else 0.0
+			leg.position.y = TOWEL_HIP + (max(0.0, 0.04 * cos(t) * s) if walking else 0.0)
+			var arm: Node3D = towel_arms[i]
+			arm.rotation_degrees.x = (-18.0 * sin(t) * s) if walking else 0.0
 
 
 # ---- the bathe pose (FigureArt._bathe's layout: the head and bare shoulders over the water, a towel
@@ -494,3 +512,107 @@ func _cool(img: Image) -> void:
 			if lum >= COOL_BELOW:
 				continue
 			img.set_pixel(x, y, c.lerp(COOL, COOL_MOST * (1.0 - lum / COOL_BELOW)))
+
+
+# ---- the towel pose (the sento's bath maps, where everyone goes wrapped in a bath towel: the outfit
+# "towel", FarmerLooks.towel_look): her own head, a bath towel wrapped from under the arms to above the
+# knees, bare shoulders, arms and legs, bare feet. The model's kimono body, sleeves and sandals are left
+# out; the new body is made of simple rounds in the same light, about the model's own measures (the
+# kimono 0.52 across, the sleeves hanging from 1.15 to 0.53, the chin at CHIN) ----
+
+const TOWEL_COLOR := Color("eeeae2")  # FarmerLooks.TOWEL
+const TOWEL_TOP := 1.10             # the towel's top edge, under the arms
+const TOWEL_HEM := 0.46             # its hem, above the knees
+const TOWEL_R := 0.29               # its half-width at the top (0.32 at the hem), squashed front to back
+const TOWEL_HIP := 0.50             # the legs' pivots
+const TOWEL_SHOULDER := Vector2(0.29, 1.09)   # the arms' pivots: out from the middle, up
+
+
+func _towel_parts(scene: Node3D, holder: Node3D) -> void:
+	for n: Node3D in arms + legs:
+		n.visible = false
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s) as ShaderMaterial
+			if m != null:
+				m.set_shader_parameter("clip_y", CHIN)
+	var skin := ShaderMaterial.new()
+	skin.shader = Shader.new()
+	skin.shader.code = SKIN_SHADER
+	skin.set_shader_parameter("to_light", to_light)
+	skin.set_shader_parameter("neck_amount", 0.0)
+	skin.set_shader_parameter("rim_amount", 0.35)
+	var cloth := ShaderMaterial.new()
+	cloth.shader = shader
+	cloth.set_shader_parameter("to_light", to_light)
+	cloth.set_shader_parameter("base", TOWEL_COLOR)
+	towel_upper = Node3D.new()
+	holder.add_child(towel_upper)
+	# the neck and the shoulders over the towel
+	var neck := MeshInstance3D.new()
+	var nm := CylinderMesh.new()
+	nm.top_radius = 0.075
+	nm.bottom_radius = 0.1
+	nm.height = CHIN + 0.06 - TOWEL_TOP
+	neck.mesh = nm
+	neck.material_override = skin
+	neck.position = Vector3(0.0, TOWEL_TOP + nm.height * 0.5, 0.0)
+	towel_upper.add_child(neck)
+	var sh := MeshInstance3D.new()
+	sh.mesh = SphereMesh.new()
+	sh.material_override = skin
+	sh.scale = Vector3(0.6, 0.2, 0.38)
+	sh.position = Vector3(0.0, TOWEL_TOP + 0.01, 0.0)
+	towel_upper.add_child(sh)
+	# the towel
+	var tw := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = TOWEL_R
+	tm.bottom_radius = TOWEL_R + 0.03
+	tm.height = TOWEL_TOP - TOWEL_HEM
+	tw.mesh = tm
+	tw.material_override = cloth
+	tw.scale = Vector3(1.0, 1.0, 0.8)
+	tw.position = Vector3(0.0, (TOWEL_TOP + TOWEL_HEM) * 0.5, 0.0)
+	towel_upper.add_child(tw)
+	# the arms, hanging from the shoulders, a little out from the towel
+	for side in [1.0, -1.0]:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(side * TOWEL_SHOULDER.x, TOWEL_SHOULDER.y, 0.0)
+		pivot.rotation_degrees.z = side * 9.0
+		towel_upper.add_child(pivot)
+		var arm := MeshInstance3D.new()
+		var am := CapsuleMesh.new()
+		am.radius = 0.062
+		am.height = 0.5
+		arm.mesh = am
+		arm.material_override = skin
+		arm.position = Vector3(0.0, -0.24, 0.0)
+		pivot.add_child(arm)
+		var hand := MeshInstance3D.new()
+		hand.mesh = SphereMesh.new()
+		hand.material_override = skin
+		hand.scale = Vector3.ONE * 0.13
+		hand.position = Vector3(0.0, -0.48, 0.0)
+		pivot.add_child(hand)
+		towel_arms.append(pivot)
+	# the legs from under the towel, bare feet
+	for side in [1.0, -1.0]:
+		var pivot := Node3D.new()
+		pivot.position = Vector3(side * 0.11, TOWEL_HIP, 0.0)
+		holder.add_child(pivot)
+		var leg := MeshInstance3D.new()
+		var lm := CapsuleMesh.new()
+		lm.radius = 0.088
+		lm.height = TOWEL_HIP
+		leg.mesh = lm
+		leg.material_override = skin
+		leg.position = Vector3(0.0, -TOWEL_HIP * 0.5 + 0.04, 0.0)
+		pivot.add_child(leg)
+		var foot := MeshInstance3D.new()
+		foot.mesh = SphereMesh.new()
+		foot.material_override = skin
+		foot.scale = Vector3(0.15, 0.09, 0.3)
+		foot.position = Vector3(0.0, -TOWEL_HIP + 0.045, 0.0)   # heel to toe about the leg: the foot line the same front and back
+		pivot.add_child(foot)
+		towel_legs.append(pivot)
