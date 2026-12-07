@@ -325,10 +325,10 @@
   },
   "villager/fumi/back/idle/0/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'left' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'left' way"
   },
   "villager/fumi/back/walk/0.png": {
    "date": "2026-12-07",
@@ -339,10 +339,10 @@
   },
   "villager/fumi/back/walk/0/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'left' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'left' way"
   },
   "villager/fumi/back/walk/1.png": {
    "date": "2026-12-07",
@@ -353,10 +353,10 @@
   },
   "villager/fumi/back/walk/1/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'left' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'left' way"
   },
   "villager/fumi/back/walk/2.png": {
    "date": "2026-12-07",
@@ -367,10 +367,10 @@
   },
   "villager/fumi/back/walk/2/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'left' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'left' way"
   },
   "villager/fumi/back/walk/3.png": {
    "date": "2026-12-07",
@@ -381,10 +381,10 @@
   },
   "villager/fumi/back/walk/3/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'left' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'left' way"
   },
   "villager/fumi/front/bathe/0.png": {
    "date": "2026-12-07",
@@ -413,11 +413,11 @@
   },
   "villager/fumi/front/idle/0/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'down' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'down' way, its eyes moved up 1 px (tools/fumi_eyes_up.py)"
   },
   "villager/fumi/front/walk/0.png": {
    "date": "2026-12-07",
@@ -429,11 +429,11 @@
   },
   "villager/fumi/front/walk/0/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'down' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'down' way, its eyes moved up 1 px (tools/fumi_eyes_up.py)"
   },
   "villager/fumi/front/walk/1.png": {
    "date": "2026-12-07",
@@ -445,11 +445,11 @@
   },
   "villager/fumi/front/walk/1/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'down' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'down' way, its eyes moved up 1 px (tools/fumi_eyes_up.py)"
   },
   "villager/fumi/front/walk/2.png": {
    "date": "2026-12-07",
@@ -461,11 +461,11 @@
   },
   "villager/fumi/front/walk/2/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'down' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'down' way, its eyes moved up 1 px (tools/fumi_eyes_up.py)"
   },
   "villager/fumi/front/walk/3.png": {
    "date": "2026-12-07",
@@ -477,11 +477,11 @@
   },
   "villager/fumi/front/walk/3/towel.png": {
    "date": "2026-12-07",
-   "design": "fumi.png",
+   "design": "views/fumi_towel_front.png (from fumi.png by tools/comfy_design_edit.py, Qwen-Image-Edit-2509, front 1 picked by the user)",
    "engine": "3d",
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
-   "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=towel (her own head; the kimono body, sleeves and sandals left out and a body of simple rounds put in: a bath towel from under the arms to above the knees, bare shoulders, arms, legs and feet), moved down two pixels; its 'down' way"
+   "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 (no pose), moved down one pixel; its 'down' way, its eyes moved up 1 px (tools/fumi_eyes_up.py)"
   },
   "villager/genzo/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",

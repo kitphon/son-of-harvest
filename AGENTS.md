@@ -253,6 +253,11 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
 - Every new rule gets a check in `tests/` (extend test_farm.gd or add a test script).
 
 ## How the user wants the work done
+- Run the art tools on the user's ComfyUI yourself; never hand a step back to the user. That includes
+  image-to-3D with their Pixal3D / TRELLIS.2 workflow (docs/CHIBI3D.md step 2), as well as
+  Qwen-Image-Edit-2509, SD 1.5 and M_Pixel. Queue only your own jobs: wait while the queue is busy,
+  never touch the user's jobs or workflow files, and never restart ComfyUI. Download nothing: no new
+  models or programs (the user's rule, 2026-12-07).
 - The user is Thai. Answer them in Thai; keep code, comments and project files in English
   (docs/DESIGN.md is Thai and stays Thai).
 - Decisions are delegated: pick the approach, report at the end of a milestone.

@@ -10,6 +10,46 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's towel body from a scan, with her own head
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found the simple-shapes towel body not consistent with her scanned kimono model.
+  They also asked why I handed the image-to-3D step to them. That was my mistake: I ran it myself for
+  the kimono scan. They asked for it to be a rule, so AGENTS.md ("How the user wants the work done")
+  now says the agent runs every ComfyUI art step itself, Pixal3D included. docs/CHIBI3D.md step 2 says
+  how.
+- Done:
+  - The towel design (views/fumi_towel_front.png) scanned with Pixal3D on the user's ComfyUI, run by
+    the agent: the user's saved workflow loaded in the built-in browser, the image set, texture 2048,
+    queued with the queue empty. It took 230 s; the result is in build/fumi_towel_trellis/raw.glb.
+  - tools/blender/pixal3d_fix/towel.py grafts her passed head (build/fumi_orig/fumi.glb: the scan's
+    head with the bun, band and flower) onto the towel scan's body:
+    - the towel scan scaled 0.917 so its head lies over hers (ears' width, height, the face's front);
+    - its head and nape hair cut away under the chin, and the old head's kimono collar dropped by
+      colour;
+    - the body stretched 1.133 from the feet to the chin to her kimono height;
+    - the feet given the passed model's middle exactly (3 mm off, the face came out a part of a pixel
+      off: 115 px differed);
+    - the skin toned to the face, by (1.00, 1.149, 1.052) measured in the pixel pictures;
+    - the arms and legs split for the walk; only skin under the hem goes with the legs.
+  - art/sprites/villager/fumi/{front,back}/{idle/0,walk/0-3}/towel.png replaced. They are rendered with
+    no pose, moved down 1 px, and the front ones have their eyes moved up. PROVENANCE.json updated.
+  - docs/CHIBI3D.md: step 2 corrected, plus how the graft is done and what went wrong on the way.
+- Checked:
+  - Head rows 0-62 against her kimono pictures: 0 px differ, front and back. The eye fix found the
+    face at 0 px from the idle's in all 5 front frames.
+  - Skin: body (248, 193, 161) against the face (248, 194, 161).
+  - Facing sheet with the flips applied: down lower left, right lower right, left upper left, up upper
+    right, all five frames, beside the kimono ones. The lower body zoomed: no specks.
+  - Foot line: front row 126, back 124 (the kimono pictures: 125 / 126).
+  - In game: `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:27
+    --flags=married_fumi,spouse=fumi`, she walks in the towel.
+  - `test_art_files: OK (0 failed)`, `test_baths: OK (0 failed)`, `test_villagers: OK (0 failed)`;
+    `--headless --quit-after 300 -- --demo` printed no errors.
+- Left / next:
+  - The bathe pose's shoulders could come from this scan's body instead of the added rounds (the
+    user settled the current ones, so only if they want it).
+  - chibi3d_preview.gd's `--pose=towel` (the simple-shapes body) is no longer used for the pictures.
+
 ## 2026-12-07 — Fumi's towel design for a scan, and the 3D chibi notes (In progress)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the towel body built from simple shapes is not consistent with the scanned kimono
@@ -33,10 +73,10 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
     step 4) and docs/ART_PIPELINE.md point to it.
 - Checked: the designs looked over beside the concept (face, eyes, hair, bun, band, flower the same;
   the three views in place). Nothing in the game changed in this commit.
-- **In progress / next:**
-  1. The user runs Pixal3D / TRELLIS.2 on build/concepts/villagers/views/fumi_towel_front.png and puts
-     the model at build/fumi_towel_trellis/raw.glb. This is their step: the model is not on the agents'
-     list.
+- **In progress / next:** (done in the entry above)
+  1. Run Pixal3D / TRELLIS.2 on build/concepts/villagers/views/fumi_towel_front.png and put the model at
+     build/fumi_towel_trellis/raw.glb. (This line first said it was the user's step. That was wrong:
+     the agent runs it, as it did for the kimono scan.)
   2. In Blender: keep the passed head of build/fumi_orig/fumi.glb (bun, band, flower) and take the towel
      body from the new scan. Weld it, split the arms and legs for the walk, and match the neck.
   3. Render `idle` / `walk` with `:towel` in place of the capsule body now in the game, then redo the

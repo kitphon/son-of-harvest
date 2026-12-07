@@ -9,10 +9,17 @@ Read it before starting another character in this style. The work log has the de
 
 1. **Design picture.** The character's concept sheet (build/concepts/villagers/<id>.png: front,
    three-quarter, back) and the front view alone (build/concepts/villagers/views/<id>_front.png).
-2. **Image to 3D: the user's step.** The user runs Pixal3D / TRELLIS.2 on their own ComfyUI from the
-   front picture. That model is **not** on the agents' allowed list (Qwen-Image-Edit-2509, SD 1.5,
-   M_Pixel), so an agent never runs it. Using it is the user's decision. Its output goes in
-   build/<id>_trellis/raw.glb (git-ignored).
+2. **Image to 3D: the agent runs it.** Pixal3D / TRELLIS.2 is not on the general allowed list
+   (Qwen-Image-Edit-2509, SD 1.5, M_Pixel), but the user chose it for these models, and the agent runs
+   it on the user's ComfyUI itself (do not hand this step to the user):
+   - upload the front picture (`comfy_batch.upload`, named `hs_<id>_..._front.png`);
+   - open http://127.0.0.1:8188 in the app's built-in browser, load the user's saved workflow
+     `workflows/The_frizzy1_image-to-3d-ultimate-12gb_v2.0.0.json` (fetched from `/api/userdata/`)
+     with `app.loadGraphData`, the LoadImage node set to the picture and the texture size 2048;
+   - `app.graphToPrompt()`, node 55's `filename_prefix` set to `3d/harvest_son/<name>`, and POST it to
+     `/api/prompt` only when `/api/queue` is empty. The user's workflow file is never changed.
+   - About 3-4 minutes on the 8 GB card. The .glb lands in ComfyUI's `output/3d/harvest_son/`; copy it
+     to build/<id>_trellis/raw.glb (git-ignored).
 3. **Fix in Blender.** `tools/blender/pixal3d_fix/orig.py` (headless Blender 5.3):
    `"/c/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python tools/blender/pixal3d_fix/orig.py -- build/fumi_trellis/raw.glb build/fumi_fix build/fumi_orig`.
    It needs label2.py's labels (arms 1 / 2, feet 3 / 4) in the work folder.
@@ -110,9 +117,29 @@ Rendered by `--pose=bathe`. The user went back and forth on this; the current st
 - **Make another outfit the way the first one was made:**
   1. Edit the design picture with Qwen-Image-Edit-2509 (`tools/comfy_design_edit.py`: same face, hair and
      proportions, only the clothes changed). The user approves it.
-  2. The user runs image-to-3D on it.
+  2. Run image-to-3D on it (step 2 above).
   3. Keep the approved head and graft the new body onto it in Blender, so the face never changes.
   4. Split the limbs again, and render.
+- **How the graft is done (`tools/blender/pixal3d_fix/towel.py`, Fumi's towel body):**
+  `blender -b --factory-startup --python tools/blender/pixal3d_fix/towel.py -- build/fumi_towel_trellis/raw.glb build/fumi_orig/fumi.glb build/fumi_towel`
+  - Lay the new scan over the passed head by its head: the width across the ears gives the scale
+    (Fumi 0.917), the ears' height and the face's front give the place.
+  - Cut away the new scan's head over the chin and its hair-dark faces down the nape. Cut the passed
+    model under the chin, and drop its old collar faces by colour (purple). Left in, they showed as a
+    ragged ring round the neck.
+  - Stretch the new body from the feet to the chin back to the passed model's height (Fumi 1.133).
+    Head-matched, the scan's body came out shorter, and she must stand as tall as in her other pictures.
+  - **Give the feet the same middle as the passed model's.** The preview turns the model about its
+    feet and centres it on them. Even 3 mm off put the head a part of a pixel out: 115 px of the face
+    and hair differed. Matched, the head is 0 px different from the kimono pictures.
+  - Tone the scan's skin to the face, measured in the pixel pictures, not in the textures (the face's
+    texels include its blush and shadow). Write it into a **new** image: the glTF export kept the packed
+    original's bytes when the scan's own image was edited.
+  - Legs: skin faces under the towel's hem only. When the hem's own bottom ring went with the legs, it
+    showed as white specks in the walk.
+  - After a bmesh face cut, delete the loose vertices, or the boxes and pivots come out wrong.
+  - Render with no `--pose`, then shift down 1 px and fix the eyes as usual. Install the pictures as
+    `<way>/<idle/0|walk/N>/towel.png`.
 - Small changes on top of a scan (a towel on the head, the bath's shoulders) can be simple shapes when
   they are shaded in the scan's own tones and checked up close.
 
