@@ -10,6 +10,15 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's bath towel further forward
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: move the white towel on her head further to the front.
+- Done: tools/chibi3d_preview.gd TOWEL_AT (0, 2.135, 0.34), was (0, 2.15, 0.22): forward over the head,
+  a little lower where the hair falls away; TOWEL_TILT 16 degrees (was 8) to lie with the head's round
+  there. It now sits clear in front of the bun's red band.
+- Checked: before and after, front and back, at 4x; in game at `--demo --map=sento_bath@start --day=2
+  --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — No water strip under any bather
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after Fumi's: take the light-blue bar out from under every bather.

@@ -364,8 +364,9 @@ const SURFACE := 120                # the water's lit ripple row (FigureArt: FOO
 const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
 # the towel lies on the head's crown in front of the bun (the user: on the head, not on the bun), in
 # the model's space: the head's hair peaks at y 2.14 over z 0.1-0.3, the bun stands behind from z 0.03
-const TOWEL_AT := Vector3(0.0, 2.15, 0.22)
-const TOWEL_TILT := 8.0             # degrees, its front end down with the head's round
+# moved forward from z 0.22 (the user: further to the front), where the hair falls away (2.13 at z 0.35)
+const TOWEL_AT := Vector3(0.0, 2.135, 0.34)
+const TOWEL_TILT := 16.0            # degrees, its front end down with the head's round
 const COOL := Color8(52, 84, 120)   # the body's dark pixels lean this way (the user: not pitch black, bluish
                                     # to go with the water; only the body: the head is not in the water)
 const COOL_BELOW := 0.36            # pixels darker than this (luminance 0..1) are cooled, the darker the more
