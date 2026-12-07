@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's bath towel on her head, narrower shoulders
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, looking at the bathe pose in game: the towel should lie on her head, not on the
+  bun; and is she too big?
+- Done: tools/chibi3d_preview.gd lays the towel on the head's crown in front of the bun (TOWEL_AT,
+  measured off the model: the hair peaks at y 2.14 over z 0.1-0.3, the bun stands behind from z 0.03),
+  its front end tilted 8 degrees down. The shoulders are narrower (half-width 0.42, was 0.52; the head
+  is 1.08 across), so she reads less bulky. Re-rendered and installed as before.
+- Size: her head is the same size as in her standing pictures and no larger than the other chibi
+  villagers' (head width at rows 40-60: Fumi 53 px, Genzo 56, Tome 59, Sayo 62). In the tub only the
+  big chibi head shows, beside other bathers still drawn by the code. The scale is left as it is.
+- Checked: sheet of front and back; in game at `--demo --map=sento_bath@start --day=2 --weather=sunny
+  --time=19:50 --flags=married_fumi,spouse=fumi` the towel sits on her head before the bun and her
+  head is about as big as the other bather's. test_art_files, test_baths: OK (0 failed).
+
 ## 2026-12-07 — Fumi's bathe pose from her 3D model
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the next roadmap task is the other poses in the chibi style. Fumi is the only 3D villager, and

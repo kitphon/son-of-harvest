@@ -304,11 +304,15 @@ const SINK_PX := 35                 # how far the model is lowered, whole pixels
 const SURFACE := 120                # the water's lit ripple row (FigureArt: FOOT - 1, at four times)
 const SKIN := Color8(250, 207, 172) # her lit skin as the renders show it (the face's most common tones)
 const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
+# the towel lies on the head's crown in front of the bun (the user: on the head, not on the bun), in
+# the model's space: the head's hair peaks at y 2.14 over z 0.1-0.3, the bun stands behind from z 0.03
+const TOWEL_AT := Vector3(0.0, 2.15, 0.22)
+const TOWEL_TILT := 8.0             # degrees, its front end down with the head's round
 const BATH_WATER := Color("6fb0aa") # FigureArt.BATH_WATER / BATH_RIPPLE
 const BATH_RIPPLE := Color("a9dcd4")
 
 
-## The bare shoulders under the head and the towel on the crown, and the body below the chin cut off.
+## The bare shoulders under the head and the towel on the crown in front of the bun, and the body below the chin cut off.
 func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	var sink := SINK_PX * ORTHO / H / cos(deg_to_rad(PITCH))
 	holder.position.y = -sink
@@ -317,33 +321,16 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 			var m := mi.get_surface_override_material(s) as ShaderMaterial
 			if m != null:
 				m.set_shader_parameter("clip_y", CHIN - sink)
-	var top := _top_point(scene, holder)   # the crown: the bun's highest point
 	var shoulders := _part(SphereMesh.new(), SKIN)   # down into the water, under the cut at the chin
-	shoulders.scale = Vector3(1.04, 0.68, 0.6)    # a SphereMesh is 1 across: radii 0.52, 0.34, 0.3
+	shoulders.scale = Vector3(0.84, 0.68, 0.56)   # a SphereMesh is 1 across: radii 0.42, 0.34, 0.28
 	shoulders.position = Vector3(0.0, CHIN - 0.40, 0.0)
 	holder.add_child(shoulders)
 	var towel := BoxMesh.new()
 	towel.size = Vector3(0.44, 0.03, 0.26)
 	var t := _part(towel, TOWEL)
-	t.position = top - Vector3(0.0, 0.015, 0.0)
+	t.position = scene.position + TOWEL_AT
+	t.rotation_degrees.x = TOWEL_TILT
 	holder.add_child(t)
-
-
-## The model's highest vertex, in its holder's space.
-func _top_point(scene: Node3D, holder: Node3D) -> Vector3:
-	var best := Vector3(0.0, -INF, 0.0)
-	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-		var t := Transform3D.IDENTITY
-		var n: Node = mi
-		while n != null and n != holder:
-			t = (n as Node3D).transform * t
-			n = n.get_parent()
-		for s in mi.mesh.get_surface_count():
-			for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
-				var w := t * v
-				if w.y > best.y:
-					best = w
-	return best
 
 
 ## A mesh in the two-tone shader in one flat colour, kept from the body's cut.
