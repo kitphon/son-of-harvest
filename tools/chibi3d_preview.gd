@@ -40,6 +40,8 @@ uniform vec4 foot_box = vec4(0.0);   // --thong: this foot's x min, x max, z min
 uniform vec3 thong = vec3(0.0);       // --thong=to,from,lift: the straps drawn as a band (0: none)
 uniform float thong_dir = 1.0;        // which way along z the toes point
 varying vec3 lp;
+uniform float thong_pink = 0.0;
+uniform vec3 thong_col = vec3(0.85, 0.11, 0.16);
 uniform float hem_inside = -1.0;   // --hem-inside=h: the body's near-black texels below h in the hem's shade
 uniform float sole_y = -1.0;        // --sole: a foot below this height is the sandal's sole, in its colour
 uniform vec4 sole_col : source_color = vec4(0.33, 0.2, 0.18, 1.0);
@@ -94,10 +96,12 @@ void fragment() {
 			}
 		}
 	} else if (feet_key.a > 0.0 && ly < tabi_top) {
+		// thong_col: the deep reds' colour, linear; --thong-pink keeps the light pink they had first
+		// (vec3(0.9, 0.33, 0.4) taken as linear), which the user chose back over the design's red
 		if (max(c.r, max(c.g, c.b)) < 0.08) {
-			c = feet_to.rgb * 0.72;   // as the tabi in shade
+			c = thong_pink > 0.0 ? thong_col : feet_to.rgb * 0.72;   // the dark stripe: pink, or the tabi in shade
 		} else if (c.r - c.g > 0.1) {
-			c = c.r - c.g > 0.42 ? vec3(0.85, 0.11, 0.16) : feet_to.rgb;
+			c = c.r - c.g > 0.42 ? thong_col : feet_to.rgb;
 		}
 	}
 	// the kimono's dark inside, seen through the gap over a foot stepping out (a dark stripe across
@@ -203,6 +207,7 @@ var sole := Vector4(-1, 0, 0, 0)
 var tabi_top := 100.0
 var hem_inside := -1.0
 var thong_v := Vector3.ZERO
+var thong_pink := false   # --thong-pink: the feet's reds and their near-black the first light pink
 var thong_dir := 1.0
 var body_clip := 0.0     # --body-clip=h: nothing of the body (not the feet) drawn below h
 var bathe_scan := false
@@ -254,6 +259,8 @@ func _initialize() -> void:
 			# --feet-white=r,g,b (stored sRGB): that colour on the feet (leg_L / leg_R) drawn as white tabi
 			var k := a.substr(13).split(",")
 			feet_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float(), 1.0)
+		elif a == "--thong-pink":
+			thong_pink = true
 		elif a.begins_with("--thong="):
 			# --thong=to,from,lift[,dir]: the strap band from `from` to `to` of the foot's length (heel 0,
 			# toe 1), above `lift` over the sole; dir 1 or -1, the toes' way along z
@@ -376,6 +383,9 @@ func _load(path: String) -> Node3D:
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
 			if anc != null and feet_key.a > 0.0:
 				m.set_shader_parameter("feet_key", feet_key)
+				if thong_pink:
+					m.set_shader_parameter("thong_pink", 1.0)
+					m.set_shader_parameter("thong_col", Vector3(0.9, 0.33, 0.4))
 				if thong_v != Vector3.ZERO:
 					var box := mi.get_aabb()
 					m.set_shader_parameter("foot_box", Vector4(box.position.x, box.end.x, box.position.z, box.end.z))

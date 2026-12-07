@@ -10,6 +10,16 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's and Fumi's feet back to the first light pink
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, after the drawn strap in game: undo it and use the pink pattern as before.
+- Done: tools/chibi3d_preview.gd `--thong-pink`: the feet's deep reds in the light pink they had at
+  58fa737, and their near-black (the dark stripe across a stepping foot) in the same pink instead of
+  dark. Sayo's and Fumi's kimono pictures re-rendered with it in place of `--thong` and installed;
+  PROVENANCE.json; docs/CHIBI3D.md.
+- Checked: every frame's feet beside 58fa737's, front and back (the same pink pattern, the dark stripe
+  gone); above the feet 0 px from 58fa737; `test_villagers`, `test_art_files`: OK (0 failed).
+
 ## 2026-12-07 — Sayo's and Fumi's sandal straps drawn as a band
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the sandals looked messier after the last fix; a before / after of every frame showed

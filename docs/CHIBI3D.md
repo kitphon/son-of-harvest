@@ -118,6 +118,9 @@ Read it before starting another character in this style. The work log has the de
     above `lift` over the sole, in every frame the same. `dir` 1: the toes point +z in the model. A V drawn
     from the toe post back was lost under the hem (only the toes show); the band reads like the design's
     front view.
+  - **In the end the user chose the first light pink back (`--thong-pink`)**: over the sole the feet's
+    deep reds and their near-black in the light pink they first had (0.9, 0.33, 0.4 taken as linear),
+    the rest the tabi's white; no dark stripe. Sayo and Fumi use it; `--thong` stays as an option.
   - **Fumi and Haru the same (the user).** Fumi: `--frames=8 --gait=0.08,1,0.05,0.10,0.03,9
     --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13`, then
     `villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112` and
