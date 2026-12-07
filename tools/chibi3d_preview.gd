@@ -340,8 +340,11 @@ const CHEST_R := 0.13               # the chest's rounds: radius, apart, height 
 const CHEST_X := 0.13
 const CHEST_Y := -0.32
 const CHEST_Z := 0.25
+const NECK_R := 0.11                # the neck's radius under the chin
+const SHOULDER_RY := 0.2            # the shoulders' half-height (before BODY_SCALE): flat, sloping out
+const SHOULDER_DROP := 0.38         # the shoulders' middle under the chin (before BODY_SCALE)
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
-const SINK_PX := 37                 # how far the model is lowered, whole pixels (the face's pixels kept as in
+const SINK_PX := 34                 # how far the model is lowered, whole pixels (the face's pixels kept as in
                                     # the standing pictures): the shoulders' top about 10 px over the water
 const BODY_SCALE := 0.8             # the shoulders and chest at 0.8 of the size first made (the user: her body
                                     # too big, then 0.6 too small; the head stays its standing size, 53 px)
@@ -371,9 +374,32 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	skin.shader.code = SKIN_SHADER
 	skin.set_shader_parameter("to_light", to_light)
 	shoulders.material_override = skin
-	shoulders.scale = Vector3(0.84, 0.9, 0.56) * BODY_SCALE   # a SphereMesh is 1 across: radii 0.42, 0.45, 0.28
-	shoulders.position = Vector3(0.0, CHIN - 0.50 * BODY_SCALE, 0.0)   # widest about the waterline
+	# a slim neck down from the chin, then the shoulders sloping out from it (the user: one round under the
+	# chin read as a thick neck and big arms)
+	shoulders.scale = Vector3(0.72, SHOULDER_RY * 2.0, 0.5) * BODY_SCALE   # a SphereMesh is 1 across
+	shoulders.position = Vector3(0.0, CHIN - SHOULDER_DROP * BODY_SCALE, 0.0)
 	holder.add_child(shoulders)
+	var torso := MeshInstance3D.new()   # the body straight down from the shoulders' widest into the water
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.355
+	tm.bottom_radius = 0.33
+	tm.height = 1.0
+	torso.mesh = tm
+	torso.material_override = skin
+	torso.scale = Vector3(1.0, 1.0, 0.6) * BODY_SCALE
+	torso.position = Vector3(0.0, CHIN - (SHOULDER_DROP + 0.5) * BODY_SCALE, 0.0)
+	holder.add_child(torso)
+	var neck_mat := skin.duplicate() as ShaderMaterial
+	neck_mat.set_shader_parameter("neck_amount", 0.0)
+	var neck := MeshInstance3D.new()
+	var nm := CylinderMesh.new()
+	nm.top_radius = NECK_R
+	nm.bottom_radius = NECK_R * 1.15
+	nm.height = SHOULDER_DROP * BODY_SCALE + 0.1
+	neck.mesh = nm
+	neck.material_override = neck_mat
+	neck.position = Vector3(0.0, CHIN - nm.height * 0.5 + 0.08, 0.02)
+	holder.add_child(neck)
 	# her chest (the user): two soft rounds on the front of the shoulders, their lower half under the
 	# water, the same skin with no chin shadow; the shading alone draws them, no lines
 	var chest := skin.duplicate() as ShaderMaterial

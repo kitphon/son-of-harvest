@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: a slim neck and smaller shoulders
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: her neck looks a little thick and her arms look big.
+- Done: the body was one round dome straight down from the chin, so the neck had no waist and the round
+  sides read as big upper arms. tools/chibi3d_preview.gd now builds it from three pieces, still at
+  BODY_SCALE 0.8:
+  - a slim neck under the chin (NECK_R 0.11), with no chin shadow;
+  - a flat shoulder cap (half-height SHOULDER_RY 0.2, half-width 0.36, was 0.42) set SHOULDER_DROP
+    0.38 under the chin, so the shoulders slope out from the neck;
+  - a straight body under the cap down into the water (a cylinder, radius 0.355 to 0.33, squashed
+    front to back).
+  - The chest is as before. The model is lowered 34 px (was 37), so the neck and the sloping
+    shoulders show over the water.
+- Checked: front and back zoomed at 8x; in game at `--demo --map=sento_bath@start --day=2
+  --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi's shoulders and chest at 80 % in the bath
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the shoulders and chest at 80 %.
