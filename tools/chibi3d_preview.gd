@@ -366,8 +366,6 @@ const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
 # the model's space: the head's hair peaks at y 2.14 over z 0.1-0.3, the bun stands behind from z 0.03
 const TOWEL_AT := Vector3(0.0, 2.15, 0.22)
 const TOWEL_TILT := 8.0             # degrees, its front end down with the head's round
-const BATH_WATER := Color("6fb0aa") # FigureArt.BATH_WATER / BATH_RIPPLE
-const BATH_RIPPLE := Color("a9dcd4")
 const COOL := Color8(52, 84, 120)   # the body's dark pixels lean this way (the user: not pitch black, bluish
                                     # to go with the water; only the body: the head is not in the water)
 const COOL_BELOW := 0.36            # pixels darker than this (luminance 0..1) are cooled, the darker the more
@@ -379,7 +377,6 @@ const SIDE_ROWS := 12               # the rows over the ripple, from just under 
 const WATERLINE_ROWS := 4           # the rows over the ripple tinted toward the water
 const WATERLINE_TINT := 0.4         # the skin's share of the water's colour on the row touching it
 const WATERLINE_TONE := Color("8cc6bf")  # that colour: between the water and its ripple (the water alone went grey)
-const WATERLINE_FILL := 2           # the rows over the ripple whose gaps under the rounded body fill with it
 
 
 ## The bare shoulders under the head and the towel on the crown in front of the bun, and the body below the chin cut off.
@@ -452,27 +449,17 @@ func _part(mesh: Mesh, col: Color) -> MeshInstance3D:
 	return mi
 
 
-## The water across the bottom rows, a little wider than the figure over it: its lit ripple, then the
-## water to the bottom.
+## Her waterline (SURFACE): the rows over it in the water's shades (_waterline), nothing below it.
 func _water(img: Image) -> void:
-	var x0 := W
-	var x1 := -1
-	for y in range(SURFACE - 16, SURFACE):
-		for x in W:
-			if img.get_pixel(x, y).a > 0.5:
-				x0 = mini(x0, x)
-				x1 = maxi(x1, x)
-	if x1 < 0:
-		return
 	_waterline(img)
-	img.fill_rect(Rect2i(x0 - 8, SURFACE, x1 - x0 + 17, 4), BATH_RIPPLE)
-	img.fill_rect(Rect2i(x0 - 12, SURFACE + 4, x1 - x0 + 25, H - SURFACE - 4), BATH_WATER)
+	# no water strip drawn under her (the user: the light-blue bar under the figure taken out): the
+	# picture ends at the water's surface and the bath's own water shows below
+	img.fill_rect(Rect2i(0, SURFACE, W, H - SURFACE), Color(0, 0, 0, 0))
 
 
 ## Where she meets the water (the user: the pixels touching the water in the water's shades, not black):
 ## in the rows just over the ripple the ink outline turns a deep water teal, the skin takes on some of
-## the water's colour (more the nearer it is), and the gaps where the body rounds in above the water fill
-## with the ripple, so she sits in the water rather than on it.
+## the water's colour (more the nearer it is), so she sits in the water rather than on it.
 func _waterline(img: Image) -> void:
 	# the shoulders' sides above that (the user, marked on a frame): their ink fades into the water's
 	# shade from under the chin down, half way there at the top
@@ -492,18 +479,6 @@ func _waterline(img: Image) -> void:
 				img.set_pixel(x, y, WATER_EDGE)
 			else:
 				img.set_pixel(x, y, c.lerp(WATERLINE_TONE, tint))
-	# the rounded foot's gaps over the ripple: filled between the body's edges a row higher
-	for i in WATERLINE_FILL:
-		var y := SURFACE - 1 - i
-		var l := W
-		var r := -1
-		for x in W:
-			if img.get_pixel(x, y - 1).a > 0.5:
-				l = mini(l, x)
-				r = maxi(r, x)
-		for x in range(l, r + 1):
-			if img.get_pixel(x, y).a < 0.5:
-				img.set_pixel(x, y, BATH_RIPPLE)
 
 
 ## The body's dark pixels (its outline) lifted a little toward a deep blue, the darker the more, so

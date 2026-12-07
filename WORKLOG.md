@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: no water strip under her
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user marked the light-blue bar under her in the tub: take it out.
+- Done: tools/chibi3d_preview.gd no longer draws FigureArt._bathe's water strip (the ripple row and the
+  water under it) into her bathe picture. The picture ends at the water's surface (row 120) and is clear
+  below, so the bath's own water shows there. The gap-filling with the ripple went with it
+  (WATERLINE_FILL), and so did BATH_WATER / BATH_RIPPLE. The waterline's shades over the surface stay.
+  The other bathers' code-drawn pictures keep their strip.
+- Checked: in game at `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:50
+  --flags=married_fumi,spouse=fumi` in 3D and in the flat view (res://scenes/main_2d.tscn): she sits in the
+  water with no bar under her. test_art_files: OK (0 failed); test_baths: OK (0 failed); test_view2d: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: a softer, smoother chest
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: her chest should look soft and smooth, not muscled.
