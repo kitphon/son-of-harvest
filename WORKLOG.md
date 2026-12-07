@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: a softer, smoother chest
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: her chest should look soft and smooth, not muscled.
+- Done: the hard light-and-dark seams running down the chest's two rounds read as muscles.
+  tools/chibi3d_preview.gd makes the rounds a little larger and further apart, and sets them less far
+  out: CHEST_R 0.15, CHEST_X 0.15, CHEST_Y -0.33, CHEST_Z 0.21 (were 0.13, 0.13, -0.32, 0.25). Their
+  light is bent part way toward the shoulders' (CHEST_SOFTEN 0.3; 0.5 had flattened them away), so they
+  shade into the body with no seams.
+- Checked: four variants beside the old one on the water's colour at 7x, the pick (B) at 12x; in game at
+  `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`.
+  test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: only the body leaning blue
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, while the last change went in: only the body's pixels, not the head's, since the head

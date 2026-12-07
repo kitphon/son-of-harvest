@@ -339,12 +339,12 @@ func _pose(pose: String) -> void:
 # ---- the bathe pose (FigureArt._bathe's layout: the head and bare shoulders over the water, a towel
 # folded on the crown, the water across the picture's bottom rows) ----
 
-const CHEST_R := 0.13               # the chest's rounds: radius, apart, height under the chin, forward
-const CHEST_X := 0.13
-const CHEST_Y := -0.32
-const CHEST_Z := 0.25
-const CHEST_SOFTEN := 0.0           # their light bent toward the shoulders' (0.5 lost the shape of the user's
-                                    # picture, so none: only the neck is softened)
+const CHEST_R := 0.15               # the chest's rounds: radius, apart, height under the chin, forward
+const CHEST_X := 0.15
+const CHEST_Y := -0.33
+const CHEST_Z := 0.21
+const CHEST_SOFTEN := 0.3           # their light bent toward the shoulders' (0.5 lost the shape of the user's
+                                    # picture, none left hard seams down them that read as muscles: the user)
 const NECK_R := 0.11                # the neck's radius under the chin
 # the neck's shading soft (the user: soft and delicate, not muscled): its foot flaring into the shoulders
 # (no crease where they meet), a faint pink rim (a full one drew dark lines down its sides), and only a
