@@ -10,6 +10,28 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's hair in her design's brown
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked for Sayo's 3D hair in brown, like her design. The scan painted it near black.
+- Done:
+  - tools/blender/pixal3d_fix/scan.py `HAIR_GAIN=r,g,b` scales only the hair's texels. The hair is
+    every dark stretch of faces outside the face's skin area; the eyes, brows and lids are small dark
+    islands inside it and are left out. The mask is drawn in UV space with numpy (Blender's Python has
+    no PIL), grown 2 texels for the seams but never into the eyes, and written into a new image.
+  - Sayo with 1.75,2.0,2.1: her pictures re-rendered and installed; PROVENANCE.json notes the tint.
+- Checked:
+  - Hair median in the front picture: (89, 56, 50); the design's is (88, 54, 52). The back reads
+    (74, 44, 39), on the shade side.
+  - The eyes: of their 50 pixels, 1 changed, from (15, 4, 4) to (28, 8, 9), on the top lid line where
+    it meets the fringe.
+  - The face is the same in every frame (0 px differ after the bob); the foot line and height are
+    unchanged.
+  - In game: `--demo --map=store --time=12:00 --weather=sunny`.
+  - `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+- Note: the lighter hair shows a stepped line where the fringe's strands lie over the crown. It is
+  painted in the scan's texture, as the design has that layer. Smoothing the normals (tried) changed
+  nothing, so it was taken out again.
+
 ## 2026-12-07 — Sayo as a 3D chibi from a scan, the second villager after Fumi
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked me to choose the next task and go on. Fumi was the only villager from a 3D model,
@@ -47,7 +69,7 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
   - `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`, `test_talk: OK (0 failed)`;
     `--headless --quit-after 300 -- --demo --map=town` printed no errors.
 - Left / next:
-  - The user's look at her; if the hair should be the design's mid brown, a tint.
+  - The hair: the user asked for the design's brown (the entry above).
   - Her bath and towel pictures are still the code's.
   - The other villagers the same way.
 

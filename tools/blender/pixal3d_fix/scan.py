@@ -94,6 +94,95 @@ for poly in me.polygons:
     u = sum((uvd[li].uv for li in poly.loop_indices), Vector((0, 0))) / poly.loop_total
     col[poly.index] = px[min(H - 1, max(0, int(u.y * H))), min(W - 1, max(0, int(u.x * W))), :3]
 dark = col.max(1) < 0.25                                  # hair
+# the hair's colour (HAIR_GAIN r,g,b: each hair texel scaled by it, measured in the pixel pictures
+# against the design; Sayo's scan painted it near black where the design's is a mid brown). Only the
+# hair: the dark faces in one large joined stretch; the eyes, brows and eye lines are small dark
+# islands in the skin and are left. Their UV triangles drawn into a mask, the dark texels in it scaled,
+# written into a new image (an edited packed one kept its old bytes in the glTF export: Fumi's towel).
+HAIR_GAIN = os.environ.get("HAIR_GAIN", "")
+if HAIR_GAIN:
+    gain_h = np.array([float(v) for v in HAIR_GAIN.split(",")])
+    bmh = bmesh.new(); bmh.from_mesh(me); bmh.faces.ensure_lookup_table()
+    darkh = col.max(1) < 0.3
+    seen = np.zeros(len(col), bool); comps = []
+    for f0 in range(len(col)):
+        if not darkh[f0] or seen[f0]:
+            continue
+        stack = [f0]; seen[f0] = True; comp = []
+        while stack:
+            i = stack.pop(); comp.append(i)
+            for e in bmh.faces[i].edges:
+                for f2 in e.link_faces:
+                    j = f2.index
+                    if darkh[j] and not seen[j]:
+                        seen[j] = True; stack.append(j)
+        comps.append(comp)
+    comps.sort(key=len, reverse=True)
+    total = int(darkh.sum())
+    # the face: the skin faces on the head's front (its box across and up, and how far forward); a dark
+    # stretch lying inside it is an eye, a brow or a lid line, every other one is hair (a size cut left
+    # small hair pieces dark: a jagged seam over the crown, dots on the back)
+    cz = cent[:, 2]
+    skin_f = (col[:, 0] > 0.75) & (col[:, 0] - col[:, 2] > 0.15) & (col[:, 1] > 0.5) & (cz > HEIGHT * 0.5)
+    sk = cent[skin_f]
+    fy = np.percentile(sk[:, 1], 50)
+    front_sk = sk[sk[:, 1] < fy]
+    fx0, fx1 = np.percentile(front_sk[:, 0], [3, 97]); fz0, fz1 = np.percentile(front_sk[:, 2], [3, 97])
+    def in_face(c_):
+        m_ = cent[c_]
+        mid = m_.mean(0)
+        return fx0 < mid[0] < fx1 and fz0 < mid[2] < fz1 and mid[1] < fy and len(c_) < 0.05 * total
+    hair_c = [c for c in comps if not in_face(c)]
+    eye_c = [c for c in comps if in_face(c)]
+    hair_faces = [i for c in hair_c for i in c]
+    eye_faces = [i for c in eye_c for i in c]
+    print("hair: dark stretches", len(comps), "of", total, "faces;", len(eye_c), "in the face left (",
+          sum(len(c) for c in eye_c), "faces), the rest", len(hair_faces), "faces tinted")
+    mk = np.zeros((H, W), bool)                   # in Image.pixels' rows (from the bottom), like uv.y
+    uvl = bmh.loops.layers.uv.active
+    def fill(a_, b_, c_):
+        x0, x1 = int(max(0, min(a_[0], b_[0], c_[0]) - 1)), int(min(W - 1, max(a_[0], b_[0], c_[0]) + 1))
+        y0, y1 = int(max(0, min(a_[1], b_[1], c_[1]) - 1)), int(min(H - 1, max(a_[1], b_[1], c_[1]) + 1))
+        if x1 < x0 or y1 < y0:
+            return
+        gy, gx = np.mgrid[y0:y1 + 1, x0:x1 + 1] + 0.5
+        d = (b_[1] - c_[1]) * (a_[0] - c_[0]) + (c_[0] - b_[0]) * (a_[1] - c_[1])
+        if abs(d) < 1e-9:
+            return
+        l1 = ((b_[1] - c_[1]) * (gx - c_[0]) + (c_[0] - b_[0]) * (gy - c_[1])) / d
+        l2 = ((c_[1] - a_[1]) * (gx - c_[0]) + (a_[0] - c_[0]) * (gy - c_[1])) / d
+        e = 0.5 / max(abs(d), 1.0) ** 0.5      # half a texel of slack at the edges
+        inside = (l1 >= -e) & (l2 >= -e) & (1 - l1 - l2 >= -e)
+        mk[y0:y1 + 1, x0:x1 + 1] |= inside
+    for i in eye_faces:
+        pts = [(l[uvl].uv.x * W, l[uvl].uv.y * H) for l in bmh.faces[i].loops]
+        for k in range(1, len(pts) - 1):
+            fill(pts[0], pts[k], pts[k + 1])
+    eye_mk = mk.copy(); mk[:] = False
+    for i in hair_faces:
+        pts = [(l[uvl].uv.x * W, l[uvl].uv.y * H) for l in bmh.faces[i].loops]
+        for k in range(1, len(pts) - 1):
+            fill(pts[0], pts[k], pts[k + 1])
+    bmh.free()
+    # grown 2 texels (the seams' edge texels), never into the eyes' own
+    def grow(m_):
+        g = m_.copy()
+        g[1:] |= m_[:-1]; g[:-1] |= m_[1:]; g[:, 1:] |= m_[:, :-1]; g[:, :-1] |= m_[:, 1:]
+        return g
+    eye_g = grow(grow(eye_mk))
+    mk = grow(grow(mk)) & ~eye_g
+    t = px[..., :3]
+    sel = mk & (t.max(-1) < 0.35)
+    t[sel] = np.clip(t[sel] * gain_h, 0.0, 1.0)
+    px[..., :3] = t
+    toned = bpy.data.images.new(ident + "_tex", W, H, alpha=True)
+    toned.colorspace_settings.name = img.colorspace_settings.name
+    toned.pixels.foreach_set(px.ravel())
+    toned.filepath_raw = os.path.join(out, ident + "_tex.png"); toned.file_format = "PNG"; toned.save()
+    for n in mat.node_tree.nodes:
+        if n.type == "TEX_IMAGE" and n.image == img:
+            n.image = toned
+    print("hair texels tinted", int(sel.sum()))
 CLOTH = os.environ.get("HEM_COLOUR", "")                  # the hem's colour, r,g,b in 0..1 (the kimono's)
 grp = np.zeros(len(cent), np.int32)
 if ARM_TOP > 0 and BODY_HALF > 0:

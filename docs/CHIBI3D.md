@@ -33,7 +33,7 @@ Read it before starting another character in this style. The work log has the de
 
 - `tools/blender/pixal3d_fix/scan.py` fixes any villager's scan without labels of its own:
   ```
-  YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
+  HAIR_GAIN=1.75,2.0,2.1 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/sayo_trellis/raw.glb build/sayo3d sayo 2.484
   ```
   - The last argument is the height: Fumi's 2.385 is 121 px. Size it to the drawn villager's own
@@ -45,6 +45,14 @@ Read it before starting another character in this style. The work log has the de
     caps over the cut holes take that colour too: a test colour showed as streaks in the walk.
   - Centre it on its body (z 0.3-0.6), not its whole box. A flower on one side moved the middle, and the
     feet and arms split unevenly.
+- **Hair colour (HAIR_GAIN=r,g,b).** Pixal3D painted Sayo's hair near black where her design's is a
+  mid brown. Every dark stretch of faces outside the face's skin area is scaled, through a mask drawn in
+  the texture's space. The eyes, brows and lids are small dark islands inside the face; they are left,
+  and the mask never grows into them. Take the gain from the pixel pictures against the design's hair:
+  Sayo's 1.75,2.0,2.1 gave a front median of (89, 56, 50) against the design's (88, 54, 52).
+  - A lighter hair shows the strand layers painted in the texture, such as the fringe's edge over the
+    crown, as a stepped line. That is the scan's painting, not the light: smoothing the normals did
+    nothing to it.
 - **Turn the scan back if it faces wrong (YAW).** Pixal3D turned Sayo about 25 degrees. Her "down"
   picture then looked straight at the viewer, and her back showed too much face. Test angles beside
   Fumi's pictures. Level sleeves (their pivots' y equal) gave the angle: -24.
