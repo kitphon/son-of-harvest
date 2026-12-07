@@ -18,7 +18,9 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
   a lit core (252, 213, 180) easing to a mid tone and a warm shade on the side away from the light, pinker
   toward the edges like her cheeks' rims, and the chin's shadow where the neck meets the top. Re-rendered
   and installed (front irises 1 px up with fumi_eyes_up.py --find).
-- Checked: front and back zoomed at 8x beside the face; in game at .  test_art_files: OK (0 failed); test_baths: OK (0 failed);
+- Checked: front and back zoomed at 8x beside the face; in game at `--demo --map=sento_bath@start
+  --day=2 --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files, test_baths:
+  OK (0 failed).
 
 ## 2026-12-07 — Fumi smaller in the bath
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
