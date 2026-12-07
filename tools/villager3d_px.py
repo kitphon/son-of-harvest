@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -59,6 +59,54 @@ def specks(img, top):
     return out
 
 
+INK = (48, 26, 32)
+
+
+def tidy_feet(img, top):
+    """Ragged bits round the feet, from row `top` down (the user: stray pixels behind Sayo's sandals in
+    the walk): a run of one or two colour pixels (empty or ink both sides) with nothing under it is a spur's tip,
+    cleared, and again until none is left; then any ink no longer touching a colour pixel (eight ways)
+    goes, and any colour pixel left next to the clear gets its ink back. Returns the pixels changed."""
+    w, h = img.size
+    px = img.load()
+    ink = lambda p: p[3] > 0 and p[:3] == INK
+    col = lambda p: p[3] > 0 and p[:3] != INK
+    changed = set()
+    while True:
+        cut = []
+        for y in range(top, h):
+            x = 0
+            while x < w:
+                if not col(px[x, y]):
+                    x += 1
+                    continue
+                x1 = x
+                while x1 < w and col(px[x1, y]):
+                    x1 += 1
+                # a run of one or two with no colour under it: a spur's tip
+                if x1 - x <= 2 and not any(y + 1 < h and col(px[i, y + 1]) for i in range(x, x1)):
+                    cut += [(i, y) for i in range(x, x1)]
+                x = x1
+        if not cut:
+            break
+        for x, y in cut:
+            px[x, y] = (0, 0, 0, 0)
+            changed.add((x, y))
+    for y in range(top, h):
+        for x in range(w):
+            if ink(px[x, y]) and not any(col(px[x + dx, y + dy]) for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                                         if 0 <= x + dx < w and 0 <= y + dy < h):
+                px[x, y] = (0, 0, 0, 0)
+                changed.add((x, y))
+    for y in range(top, h):
+        for x in range(w):
+            if px[x, y][3] == 0 and any(col(px[x + dx, y + dy]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                                        if 0 <= x + dx < w and 0 <= y + dy < h):
+                px[x, y] = INK + (255,)
+                changed.add((x, y))
+    return sorted(changed)
+
+
 def main(argv):
     src, dst = argv[0], argv[1]
     down = {"front": 0, "back": 0}
@@ -81,6 +129,10 @@ def main(argv):
             fl = [] if keep else flecks(o, rows)
             if "--specks" in argv:
                 fl += specks(o, rows[1])
+            for a in argv:
+                if a.startswith("--tidy-feet="):
+                    t = tidy_feet(o, int(a.split("=")[1]))
+                    print("  tidied", len(t), t[:10])
             for x, y, c in fl:
                 o.putpixel((x, y), c)
             print("%s %s: down %d, %d flecks %s" % (way, path, d, len(fl), [(x, y) for x, y, _ in fl][:12]))

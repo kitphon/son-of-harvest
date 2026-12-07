@@ -101,6 +101,9 @@ Read it before starting another character in this style. The work log has the de
     the design's red, the rest the tabi's white. `--tabi-top=0.13` paints the bits of the feet the scan
     joined to the hem's foot the same way.
   - `tools/villager3d_px.py --specks` clears lone near-black pinholes below the face.
+  - `--tidy-feet=ROW` cuts ragged spurs under the feet (a run of one or two colour pixels with nothing
+    under it, again until none is left), drops the ink left touching nothing and inks the new edge (the
+    user: stray pixels behind Sayo's sandals in the back walk; Sayo: 112).
   - Without `--gait` the old walk (Fumi's and Haru's pictures).
 - **Haru, the third (2026-12-07).** The same steps with:
   ```

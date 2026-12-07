@@ -10,6 +10,17 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's sandals: the ragged pixels behind them cut
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user (a picture of her back walk): stray, ragged pixels sticking out behind the sandals.
+- Done: tools/villager3d_px.py `--tidy-feet=ROW`: spurs under the feet (runs of one or two colour
+  pixels with nothing under them) cut until none is left, ink touching nothing dropped, the new edge
+  inked. Sayo's pictures re-made with `--tidy-feet=112`: the back walk 1 (8 pixels: the spur under the
+  right sandal) and the front walk 2 (2) changed, the rest as they were; PROVENANCE.json; docs/CHIBI3D.md.
+- Checked: the feet rows of every frame printed as text and zoomed; the head the same picture as idle
+  moved 1 px; `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+- Left / next: the user's look.
+
 ## 2026-12-07 — Sayo's longer steps and brown sandal soles
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after seeing the softer walk in game: a little longer steps; the sandals' edges read
