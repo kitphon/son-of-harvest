@@ -338,12 +338,14 @@ func _pose(pose: String) -> void:
 
 const CHEST_R := 0.15               # the chest's rounds: radius, apart, height under the chin, forward; only
 const CHEST_X := 0.12               # a little out of the body, so they read soft (further out, with the creases
-const CHEST_Y := -0.42              # between, they read as a muscled chest: the user)
+const CHEST_Y := -0.57              # between, they read as a muscled chest: the user)
 const CHEST_Z := 0.12
-const NECK_R := 0.11                # the neck's radius under the chin
-const BODY_DROP := 0.6              # the body's middle under the chin (before BODY_SCALE): its top 0.15 under it
+const NECK_R := 0.08                # the neck's radius under the chin (was 0.11: the user, slimmer and more
+                                    # delicate), flaring at its foot into the shoulders (NECK_FLARE)
+const NECK_FLARE := 2.8
+const BODY_DROP := 0.75             # the body's middle under the chin (before BODY_SCALE): its top 0.3 under it, the slim neck between
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
-const SINK_PX := 35                 # how far the model is lowered, whole pixels (the face's pixels kept as in
+const SINK_PX := 32                 # how far the model is lowered, whole pixels (the face's pixels kept as in
                                     # the standing pictures): the shoulders' top about 10 px over the water
 const BODY_SCALE := 0.8             # the shoulders and chest at 0.8 of the size first made (the user: her body
                                     # too big, then 0.6 too small; the head stays its standing size, 53 px)
@@ -381,10 +383,11 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	holder.add_child(shoulders)
 	var neck_mat := skin.duplicate() as ShaderMaterial
 	neck_mat.set_shader_parameter("neck_amount", 0.0)
+	neck_mat.set_shader_parameter("rim_amount", 0.25)   # soft: a full rim drew dark lines down its sides
 	var neck := MeshInstance3D.new()
 	var nm := CylinderMesh.new()
 	nm.top_radius = NECK_R
-	nm.bottom_radius = NECK_R * 1.15
+	nm.bottom_radius = NECK_R * NECK_FLARE
 	nm.height = BODY_DROP * BODY_SCALE
 	neck.mesh = nm
 	neck.material_override = neck_mat

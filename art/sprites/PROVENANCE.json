@@ -306,7 +306,7 @@
    "design": "fumi.png",
    "engine": "3d",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 35 px, one smooth round body under a slim neck and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'left' way"
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 32 px, one smooth round body set low under a slim neck flaring into it, and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'left' way"
   },
   "villager/fumi/back/bathe/0/towel.png": {
    "date": "2026-12-07",
@@ -314,7 +314,7 @@
    "engine": "3d",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "note": "the same picture under the key the sento's bath asks for (villager:fumi:back:bathe:0:towel)",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 35 px, one smooth round body under a slim neck and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'left' way"
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 32 px, one smooth round body set low under a slim neck flaring into it, and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'left' way"
   },
   "villager/fumi/back/idle/0.png": {
    "date": "2026-12-07",
@@ -357,7 +357,7 @@
    "engine": "3d",
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 35 px, one smooth round body under a slim neck and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'down' way"
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 32 px, one smooth round body set low under a slim neck flaring into it, and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'down' way"
   },
   "villager/fumi/front/bathe/0/towel.png": {
    "date": "2026-12-07",
@@ -366,7 +366,7 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "note": "the same picture under the key the sento's bath asks for (villager:fumi:front:bathe:0:towel)",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 35 px, one smooth round body under a slim neck and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'down' way"
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 32 px, one smooth round body set low under a slim neck flaring into it, and a soft chest, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, the water across the bottom rows as FigureArt._bathe lays it out); its 'down' way"
   },
   "villager/fumi/front/idle/0.png": {
    "date": "2026-12-07",
