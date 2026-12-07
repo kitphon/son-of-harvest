@@ -10,6 +10,15 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's shoulders and chest at 80 % in the bath
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the shoulders and chest at 80 %.
+- Done: tools/chibi3d_preview.gd BODY_SCALE 0.8 (was 0.6), the head still at its standing size. The
+  model is lowered 37 px (SINK_PX, was 39), so the shoulders show about 10 px over the water. Re-rendered
+  and installed; the front irises 1 px up (fumi_eyes_up.py --ref).
+- Checked: 0.6 and 0.8 side by side; in game at `--demo --map=sento_bath@start --day=2 --weather=sunny
+  --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: the head at full size, the body at 60 %
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: "smaller" meant her body, not her head. The three steps before (0.8, 0.7, 0.6) had

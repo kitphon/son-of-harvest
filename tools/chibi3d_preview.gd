@@ -341,10 +341,10 @@ const CHEST_X := 0.13
 const CHEST_Y := -0.32
 const CHEST_Z := 0.25
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
-const SINK_PX := 39                 # how far the model is lowered, whole pixels (the face's pixels kept as in
-                                    # the standing pictures): the shoulders' top about 9 px over the water
-const BODY_SCALE := 0.6             # the shoulders and chest at 0.6 of the size first made (the user: her body
-                                    # too big; the head stays the size it is standing, 53 px across)
+const SINK_PX := 37                 # how far the model is lowered, whole pixels (the face's pixels kept as in
+                                    # the standing pictures): the shoulders' top about 10 px over the water
+const BODY_SCALE := 0.8             # the shoulders and chest at 0.8 of the size first made (the user: her body
+                                    # too big, then 0.6 too small; the head stays its standing size, 53 px)
 const SURFACE := 120                # the water's lit ripple row (FigureArt: FOOT - 1, at four times)
 const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
 # the towel lies on the head's crown in front of the bun (the user: on the head, not on the bun), in
