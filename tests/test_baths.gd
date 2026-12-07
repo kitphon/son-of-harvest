@@ -580,15 +580,15 @@ func _pose() -> void:
 	var idle: Image = PA.image("player:front:idle:0")
 	var used := front.get_used_rect()
 	check(used.position.y > idle.get_used_rect().position.y + 8, "low in the picture: only the head and shoulders over the water")
-	check(used.end.y >= FG.FOOT, "the water across the bottom, where the feet would stand")
-	var water := 0
+	var below := 0
 	var towel := 0
 	for y in front.get_height():
 		for x in front.get_width():
 			var c := front.get_pixel(x, y)
-			water += int(c.a > 0.0 and c.is_equal_approx(FG.BATH_WATER))
+			below += int(c.a > 0.0 and y >= FG.FOOT - 1)
 			towel += int(c.a > 0.0 and c.is_equal_approx(FG.TOWEL))
-	check(water > 10 and towel > 4, "the water and the towel drawn (%d / %d)" % [water, towel])
+	check(below == 0 and used.end.y >= FG.FOOT - 3, "ending at the water's surface, no water strip drawn under it (%d below)" % below)
+	check(towel > 4, "the towel drawn (%d)" % towel)
 	check(back.get_used_rect().size.y > 8, "from behind too")
 	check(not _has_colour(front, Color(str(FG.FARMER_LOOK.top))), "no clothes in the bath (the jacket's colour nowhere)")
 

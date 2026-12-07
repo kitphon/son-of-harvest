@@ -544,11 +544,10 @@ static func _basket_at(dst: Image, x: int, y: int) -> void:
 
 
 ## In a bath up to the shoulders (pose "bathe"): the head and the bare shoulders, low in the
-## picture, the water across its bottom rows (BATH_WATER, its lit ripple on top) so the figure
-## reads as sat in it; a folded white towel on the crown. Nothing below the shoulders is drawn:
-## everyone bathes in a wrap in this valley (data/baths.json). A hat stays out of the water.
-const BATH_WATER := Color("6fb0aa")
-const BATH_RIPPLE := Color("a9dcd4")
+## picture, ending at the water's surface (the row FOOT - 1, left clear with the rows under it: the
+## bath's own water shows there; a strip of water drawn under them was taken out at the user's word,
+## 2026-12-07); a folded white towel on the crown. Nothing below the shoulders is drawn: everyone
+## bathes in a wrap in this valley (data/baths.json). A hat stays out of the water.
 const TOWEL := Color("f2f0ea")
 const TOWEL_FOLD := Color("c9c6bc")
 
@@ -558,7 +557,7 @@ static func _bathe(img: Image, c: Dictionary, look: Dictionary, back: bool, fram
 	var style := str(look.get("hair_style", "short"))
 	if style == "straw_hat":
 		style = "short"
-	var surface := FOOT - 1   # the ripple's row; the water fills the row under it
+	var surface := FOOT - 1   # the water's surface: the shoulders end on the row over it
 	var shift: int = surface - (int(r.sh) + 3) + frame % 2   # the shoulders three rows over the water; a breath lifts them
 	r.cy = float(r.cy) + shift
 	r.sh = int(r.sh) + shift
@@ -582,9 +581,6 @@ static func _bathe(img: Image, c: Dictionary, look: Dictionary, back: bool, fram
 	_r(img, roundi(r.cx) - 4, top - 1, 8, 2, TOWEL)
 	_r(img, roundi(r.cx) - 4, top, 8, 1, TOWEL_FOLD)
 	_dot(img, roundi(r.cx) + 3, top - 1, TOWEL_FOLD)
-	# The water: its lit ripple, then the water to the bottom.
-	_r(img, x0 - 2, surface, x1 - x0 + 4, 1, BATH_RIPPLE)
-	_r(img, x0 - 3, surface + 1, x1 - x0 + 6, H - surface - 1, BATH_WATER)
 	return img
 
 

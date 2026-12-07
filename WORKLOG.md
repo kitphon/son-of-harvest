@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — No water strip under any bather
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, after Fumi's: take the light-blue bar out from under every bather.
+- Done: FigureArt._bathe (the code-drawn bathe pose of the farmer and every villager) no longer draws
+  the ripple row and the water under it. The head and shoulders end on the row over the water's surface
+  (FOOT - 1), and the rows under it stay clear, so the bath's own water shows there. BATH_WATER and
+  BATH_RIPPLE are gone. test_baths `_pose` now checks that nothing is drawn from the surface down and
+  that the towel is there (it used to count the strip's pixels).
+- Checked: in game, Tome in Kawasemi-yu's tub (`--demo --map=sento_bath@start --day=1 --weather=sunny
+  --time=19:22`), the farmer soaking at Kajika-yu (`--demo --map=kajika_yu@pool --flags=kajika_built
+  --time=17:30 --season=summer --weather=sunny --towel --soak`), and the flat view of the bath
+  (res://scenes/main_2d.tscn, 19:30): none has the bar under them. test_art_files: OK (0 failed); test_baths: OK (0 failed); test_view2d: OK (0 failed); test_villagers: OK (0 failed); test_ashiyu: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: no water strip under her
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user marked the light-blue bar under her in the tub: take it out.
