@@ -173,7 +173,18 @@ if HAIR_GAIN:
     mk = grow(grow(mk)) & ~eye_g
     t = px[..., :3]
     sel = mk & (t.max(-1) < 0.35)
-    t[sel] = np.clip(t[sel] * gain_h, 0.0, 1.0)
+    # one brown for all of it, the scan's own light and dark kept only in part (HAIR_EVEN, the power on
+    # each texel's brightness against the hair's middle): scaled texel by texel, the scan's uneven
+    # painting came out as blotches, some of them pink (the user)
+    even = float(os.environ.get("HAIR_EVEN", "1"))
+    if even < 1.0:
+        lum_ = t[sel] @ np.array([0.3, 0.5, 0.2])
+        mid_ = float(np.median(lum_))
+        target = np.median(t[sel], 0) * gain_h
+        t[sel] = np.clip(target[None, :] * (np.maximum(lum_, 1e-4) / mid_)[:, None] ** even, 0.0, 1.0)
+        print("hair evened: one colour", np.round(target, 3), "brightness ** %.2f" % even)
+    else:
+        t[sel] = np.clip(t[sel] * gain_h, 0.0, 1.0)
     px[..., :3] = t
     toned = bpy.data.images.new(ident + "_tex", W, H, alpha=True)
     toned.colorspace_settings.name = img.colorspace_settings.name

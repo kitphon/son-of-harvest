@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's hair evened out (no blotches)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: some spots of the hair were blotchy, not as smooth as the rest. Scaling each texel
+  had brought out the scan's uneven painting, some patches pinkish.
+- Done:
+  - tools/blender/pixal3d_fix/scan.py `HAIR_EVEN`: every hair texel takes one brown (the hair's median
+    times HAIR_GAIN), and keeps its brightness against the middle only to the power HAIR_EVEN.
+  - Sayo with HAIR_EVEN=0.35 and HAIR_GAIN=2.14,2.64,3.02, re-rendered and installed;
+    PROVENANCE.json and docs/CHIBI3D.md updated.
+- Checked:
+  - Hair zoomed at 6x, front and back: even, no pink or dark patches. The stepped band over the crown
+    is mostly gone.
+  - Hair median: front (86, 52, 49) against the design's (88, 54, 52); back (78, 48, 45).
+  - Eyes: 1 of their 50 pixels changed from the last install. Faces the same in all frames (0 px).
+  - Facing sheet with the flips: right in all four ways.
+  - `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+
 ## 2026-12-07 — Sayo's hair in her design's brown
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked for Sayo's 3D hair in brown, like her design. The scan painted it near black.

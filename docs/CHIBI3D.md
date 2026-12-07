@@ -33,7 +33,7 @@ Read it before starting another character in this style. The work log has the de
 
 - `tools/blender/pixal3d_fix/scan.py` fixes any villager's scan without labels of its own:
   ```
-  HAIR_GAIN=1.75,2.0,2.1 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
+  HAIR_EVEN=0.35 HAIR_GAIN=2.14,2.64,3.02 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/sayo_trellis/raw.glb build/sayo3d sayo 2.484
   ```
   - The last argument is the height: Fumi's 2.385 is 121 px. Size it to the drawn villager's own
@@ -49,7 +49,12 @@ Read it before starting another character in this style. The work log has the de
   mid brown. Every dark stretch of faces outside the face's skin area is scaled, through a mask drawn in
   the texture's space. The eyes, brows and lids are small dark islands inside the face; they are left,
   and the mask never grows into them. Take the gain from the pixel pictures against the design's hair:
-  Sayo's 1.75,2.0,2.1 gave a front median of (89, 56, 50) against the design's (88, 54, 52).
+  - **Give it one colour with HAIR_EVEN=0.35.** Scaling texel by texel brought out the scan's uneven
+    painting as blotches, some of them pink (the user). Now every hair texel takes one brown (the
+    hair's median times the gain), with each texel's brightness against the middle raised to 0.35, so
+    only a third of its light and dark is kept.
+  - Sayo: 2.14,2.64,3.02 with 0.35 gave a front median of (86, 52, 49) against the design's (88, 54, 52).
+    This also took out most of the stepped band over the crown (next point).
   - A lighter hair shows the strand layers painted in the texture, such as the fringe's edge over the
     crown, as a stepped line. That is the scan's painting, not the light: smoothing the normals did
     nothing to it.
