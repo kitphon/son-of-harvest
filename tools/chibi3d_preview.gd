@@ -27,6 +27,8 @@ uniform sampler2D tex : source_color, filter_nearest, repeat_enable, hint_defaul
 uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
 uniform vec3 shade = vec3(0.80, 0.68, 0.84);
 uniform float clip_y = -100.0;      // nothing drawn below this world height (the bathe pose's body)
+uniform float whiten = 0.0;
+uniform vec4 whiten_to : source_color = vec4(0.973, 0.757, 0.631, 1.0);
 varying vec3 wn;
 varying vec3 wp;
 void vertex() {
@@ -38,6 +40,10 @@ void fragment() {
 		discard;
 	}
 	vec3 c = base.rgb * texture(tex, UV).rgb;
+	// the bathe pose from a scanned towel body: the towel's white painted as skin (it is on her head)
+	if (whiten > 0.0 && max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)) < 0.12 && c.g > 0.45) {
+		c = whiten_to.rgb;
+	}
 	// a scan's shell may have faces wound either way: drawn from both sides, lit by the side seen
 	float d = dot(normalize(wn), to_light) * (FRONT_FACING ? 1.0 : -1.0);
 	ALBEDO = d > 0.0 ? c : c * shade;
@@ -100,6 +106,8 @@ void fragment() {
 var ORTHO := ORTHO_DEFAULT          # --ortho=N: a smaller one draws the figure larger
 var aim := 1.28                     # --aim=N: the height the camera looks at (higher: the figure lower)
 var bathe := false                  # --pose=bathe: sat in a bath, the head and bare shoulders over the water
+var bathe_scan := false
+var bathe_scan_scale := 1.0
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
 var towel_upper: Node3D             # the towel pose's body over the hips (bobs with the head)
 var towel_arms := []                # its arms' pivots at the shoulders, its legs' at the hips
@@ -136,6 +144,13 @@ func _initialize() -> void:
 			bathe = true
 		elif a == "--pose=towel":
 			towel = true
+		elif a.begins_with("--bathe-body="):
+			# --bathe-body=scan[:scale]: the bathe pose's shoulders from the model's own (towel) body,
+			# scaled about the chin, in place of the added rounds (a comparison for the user, 2026-12-07)
+			bathe_scan = true
+			var parts := a.substr(13).split(":")
+			if parts.size() > 1:
+				bathe_scan_scale = parts[1].to_float()
 	DirAccess.make_dir_recursive_absolute(_abs(out))
 	shader = Shader.new()
 	shader.code = SHADER
@@ -402,6 +417,9 @@ const WATERLINE_TONE := Color("8cc6bf")  # that colour: between the water and it
 func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	var chin := CHIN - SINK_PX * ORTHO / H / cos(deg_to_rad(PITCH))   # the chin's height in the picture
 	holder.position.y = chin - CHIN
+	if bathe_scan:
+		_bath_scan(scene, holder)
+		return
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(s) as ShaderMaterial
@@ -448,6 +466,29 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 		b.position = Vector3(side * CHEST_X, CHEST_Y, CHEST_Z) * BODY_SCALE + Vector3(0.0, CHIN, 0.0)
 		holder.add_child(b)
 		chest_parts.append(b)
+	var towel := BoxMesh.new()
+	towel.size = Vector3(0.44, 0.03, 0.26)
+	var t := _part(towel, TOWEL)
+	t.position = scene.position + TOWEL_AT
+	t.rotation_degrees.x = TOWEL_TILT
+	holder.add_child(t)
+
+
+## The bathe pose with the scanned body's own shoulders: nothing added but the towel on the head; the
+## body under the chin scaled by bathe_scan_scale about the chin's middle, its towel painted as skin.
+func _bath_scan(scene: Node3D, holder: Node3D) -> void:
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		var n := String(mi.name)
+		if n.begins_with("torso") or n.begins_with("arm"):
+			for s in mi.mesh.get_surface_count():
+				var m := mi.get_surface_override_material(s) as ShaderMaterial
+				if m != null:
+					m.set_shader_parameter("whiten", 1.0)
+	for n in ["torso", "arm_L", "arm_R"]:
+		var node := scene.find_child(n + "*", true, false) as Node3D
+		if node != null and bathe_scan_scale != 1.0:
+			var pivot := Vector3(0.0, CHIN, 0.22)   # the neck's middle (Blender's -y front is +z here)
+			node.transform = Transform3D(Basis.from_scale(Vector3.ONE * bathe_scan_scale), pivot - pivot * bathe_scan_scale) * node.transform
 	var towel := BoxMesh.new()
 	towel.size = Vector3(0.44, 0.03, 0.26)
 	var t := _part(towel, TOWEL)

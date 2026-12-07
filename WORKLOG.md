@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's bathe shoulders from the scan: a comparison for the user
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked to compare her bathe pose's current shoulders with ones from the towel scan.
+- Done: tools/chibi3d_preview.gd `--bathe-body=scan[:scale]`: the bathe pose with the model's own body
+  (build/fumi_towel/fumi_towel.glb), not the added rounds. The body is scaled about the chin's middle,
+  the towel round the chest is painted as skin (the shader's `whiten`), and the towel on the head is
+  kept. Rendered at 1.0 and 0.8; the sheet is build/fumi_towel/_bathe_compare.png (git-ignored). The
+  game's pictures are unchanged.
+- Checked: head rows 30-95 against the installed bathe pictures: 0 px differ (after the eye fix, front
+  and back).
+- Left / next: the user's pick. If they choose a scan version, install it as bathe/0.png and
+  bathe/0/towel.png and update PROVENANCE.json.
+
 ## 2026-12-07 — Fumi's towel body from a scan, with her own head
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found the simple-shapes towel body not consistent with her scanned kimono model.
