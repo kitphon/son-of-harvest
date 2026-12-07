@@ -7,6 +7,8 @@ skin and the outline stay. The eyes' boxes are read off the idle picture (tools/
 --ortho=2.55 --aim=1.26, moved down 1 px); the walk frames' face is found by matching it to the idle's.
 
   python -I tools/fumi_eyes_up.py [--up=1] <front picture> ...   (edits the pictures in place)
+  python -I tools/fumi_eyes_up.py --ref=<front idle as rendered> <bathe picture>   (the bathe pose: the
+    face found 35 rows lower; --ref names the idle picture the boxes are read off, not itself edited)
 """
 import sys
 from PIL import Image
@@ -35,7 +37,7 @@ def is_white(p):
 def face_offset(img, ref):
     """The rows the face stands above (minus) or below the idle picture's: the walk's bob."""
     best = None
-    for dy in (-2, -1, 0, 1, 2):
+    for dy in range(-2, 41):         # the walk's bob, or the bathe pose's sinking (35 rows)
         diff = 0
         for y in range(FACE[1], FACE[3]):
             for x in range(FACE[0], FACE[2]):
@@ -72,12 +74,15 @@ def eyes_up(img, dy, up):
 def main():
     up = 1
     paths = []
+    ref_path = None
     for a in sys.argv[1:]:
         if a.startswith("--up="):
             up = int(a[5:])
+        elif a.startswith("--ref="):
+            ref_path = a[6:]
         else:
             paths.append(a)
-    ref = Image.open(next(p for p in paths if "idle" in p)).convert("RGBA")
+    ref = Image.open(ref_path or next(p for p in paths if "idle" in p)).convert("RGBA")
     for p in paths:
         img = Image.open(p).convert("RGBA")
         dy, miss = face_offset(img, ref)

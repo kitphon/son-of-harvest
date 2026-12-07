@@ -7,6 +7,7 @@ extends SceneTree
 ##   bash tools/hidden_run.sh --path . --script res://tools/chibi3d_preview.gd -- --glb=build/fumi3d/fumi.glb --out=shots/chibi3d
 ## Writes <out>/<way>_<pose>.png (way: down, right, left, up, and front only to compare with the concept;
 ## pose: idle, walk0-3; --ortho=N for another scale, --aim=N to move it up or down), and <out>/<way>_<pose>_grass.png on grass with its shadow.
+## --pose=bathe writes only <out>/<way>_bathe.png: sat in the bath (the head and bare shoulders over the water).
 
 const W := 96
 const H := 128
@@ -25,11 +26,17 @@ uniform vec4 base : source_color = vec4(1.0);
 uniform sampler2D tex : source_color, filter_nearest, repeat_enable, hint_default_white;
 uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
 uniform vec3 shade = vec3(0.80, 0.68, 0.84);
+uniform float clip_y = -100.0;      // nothing drawn below this world height (the bathe pose's body)
 varying vec3 wn;
+varying vec3 wp;
 void vertex() {
 	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
+	if (wp.y < clip_y) {
+		discard;
+	}
 	vec3 c = base.rgb * texture(tex, UV).rgb;
 	// a scan's shell may have faces wound either way: drawn from both sides, lit by the side seen
 	float d = dot(normalize(wn), to_light) * (FRONT_FACING ? 1.0 : -1.0);
@@ -41,13 +48,22 @@ void fragment() {
 const INK_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_front;
+uniform float clip_y = -100.0;
+varying vec3 wp;
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 void fragment() {
+	if (wp.y < clip_y) {
+		discard;
+	}
 	ALBEDO = vec3(%f, %f, %f);
 }
 """
 
 var ORTHO := ORTHO_DEFAULT          # --ortho=N: a smaller one draws the figure larger
 var aim := 1.28                     # --aim=N: the height the camera looks at (higher: the figure lower)
+var bathe := false                  # --pose=bathe: sat in a bath, the head and bare shoulders over the water
 var out := "shots/chibi3d"
 var glb := "build/fumi3d/fumi.glb"
 var sv: SubViewport
@@ -74,6 +90,8 @@ func _initialize() -> void:
 			ORTHO = a.substr(8).to_float()
 		elif a.begins_with("--aim="):
 			aim = a.substr(6).to_float()
+		elif a == "--pose=bathe":
+			bathe = true
 	DirAccess.make_dir_recursive_absolute(_abs(out))
 	shader = Shader.new()
 	shader.code = SHADER
@@ -95,6 +113,9 @@ func _initialize() -> void:
 		return
 	sv.add_child(fig)
 	for way in WAYS:
+		if bathe:
+			jobs.append([way, "bathe", false])
+			continue
 		for pose in ["idle", "walk0", "walk1", "walk2", "walk3"]:
 			jobs.append([way, pose, false])
 			jobs.append([way, pose, true])
@@ -152,6 +173,8 @@ func _load(path: String) -> Node3D:
 		scene.position = Vector3(-feet.get_center().x, 0.0, -feet.get_center().z)
 	var holder := Node3D.new()
 	holder.add_child(scene)
+	if bathe:
+		_bath_parts(scene, holder)
 	return holder
 
 
@@ -174,12 +197,14 @@ func _process(_delta: float) -> bool:
 	img.convert(Image.FORMAT_RGBA8)
 	if not j[2]:
 		img = _outlined(img)
+		if bathe:
+			_water(img)
 		last = img
 	else:
 		img.blend_rect(last, Rect2i(0, 0, W, H), Vector2i.ZERO)
 	img.save_png(_abs("%s/%s_%s%s.png" % [out, j[0], j[1], "_grass" if j[2] else ""]))
 	if jobs.is_empty():
-		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * 10, out])
+		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * (1 if bathe else 10), out])
 		return true
 	_next()
 	return false
@@ -268,3 +293,82 @@ func _pose(pose: String) -> void:
 		arm.rotation_degrees.x = (-18.0 * sin(t) * s) if walking else 0.0
 	# the bob is one whole screen pixel, so the face lands on the same pixels, one row up
 	upper.position.y = (ORTHO / H / cos(deg_to_rad(PITCH))) * roundf(absf(sin(t))) if walking else 0.0
+
+
+# ---- the bathe pose (FigureArt._bathe's layout: the head and bare shoulders over the water, a towel
+# folded on the crown, the water across the picture's bottom rows) ----
+
+const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
+const SINK_PX := 35                 # how far the model is lowered, whole pixels (the face's pixels kept as in
+                                    # the standing pictures): the shoulders' top about 12 px over the water
+const SURFACE := 120                # the water's lit ripple row (FigureArt: FOOT - 1, at four times)
+const SKIN := Color8(250, 207, 172) # her lit skin as the renders show it (the face's most common tones)
+const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
+const BATH_WATER := Color("6fb0aa") # FigureArt.BATH_WATER / BATH_RIPPLE
+const BATH_RIPPLE := Color("a9dcd4")
+
+
+## The bare shoulders under the head and the towel on the crown, and the body below the chin cut off.
+func _bath_parts(scene: Node3D, holder: Node3D) -> void:
+	var sink := SINK_PX * ORTHO / H / cos(deg_to_rad(PITCH))
+	holder.position.y = -sink
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s) as ShaderMaterial
+			if m != null:
+				m.set_shader_parameter("clip_y", CHIN - sink)
+	var top := _top_point(scene, holder)   # the crown: the bun's highest point
+	var shoulders := _part(SphereMesh.new(), SKIN)   # down into the water, under the cut at the chin
+	shoulders.scale = Vector3(1.04, 0.68, 0.6)    # a SphereMesh is 1 across: radii 0.52, 0.34, 0.3
+	shoulders.position = Vector3(0.0, CHIN - 0.40, 0.0)
+	holder.add_child(shoulders)
+	var towel := BoxMesh.new()
+	towel.size = Vector3(0.44, 0.03, 0.26)
+	var t := _part(towel, TOWEL)
+	t.position = top - Vector3(0.0, 0.015, 0.0)
+	holder.add_child(t)
+
+
+## The model's highest vertex, in its holder's space.
+func _top_point(scene: Node3D, holder: Node3D) -> Vector3:
+	var best := Vector3(0.0, -INF, 0.0)
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var n: Node = mi
+		while n != null and n != holder:
+			t = (n as Node3D).transform * t
+			n = n.get_parent()
+		for s in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				var w := t * v
+				if w.y > best.y:
+					best = w
+	return best
+
+
+## A mesh in the two-tone shader in one flat colour, kept from the body's cut.
+func _part(mesh: Mesh, col: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	m.set_shader_parameter("to_light", to_light)
+	m.set_shader_parameter("base", col)
+	mi.material_override = m
+	return mi
+
+
+## The water across the bottom rows, a little wider than the figure over it: its lit ripple, then the
+## water to the bottom.
+func _water(img: Image) -> void:
+	var x0 := W
+	var x1 := -1
+	for y in range(SURFACE - 16, SURFACE):
+		for x in W:
+			if img.get_pixel(x, y).a > 0.5:
+				x0 = mini(x0, x)
+				x1 = maxi(x1, x)
+	if x1 < 0:
+		return
+	img.fill_rect(Rect2i(x0 - 8, SURFACE, x1 - x0 + 17, 4), BATH_RIPPLE)
+	img.fill_rect(Rect2i(x0 - 12, SURFACE + 4, x1 - x0 + 25, H - SURFACE - 4), BATH_WATER)

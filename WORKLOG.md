@@ -10,6 +10,32 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's bathe pose from her 3D model
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the next roadmap task is the other poses in the chibi style. Fumi is the only 3D villager, and
+  her one pose besides standing and walking is the bathe pose: married, she soaks at Kawasemi-yu with
+  the farmer. Until now the game drew it as the old 24 x 32 picture beside her 3D sprites.
+- Done: tools/chibi3d_preview.gd `--pose=bathe` renders it from the same model and camera:
+  - the model lowered 35 whole pixels (her face's pixels stay as in the standing pictures) and cut just
+    under the chin (the shaders' `clip_y`);
+  - bare shoulders added (a skin ellipsoid in her face's most common lit tone) and a folded towel
+    lying on the top of her bun (FigureArt.TOWEL);
+  - the water across the bottom rows as FigureArt._bathe lays it out: the ripple on row 120, the
+    water below, a little wider than the shoulders.
+  - The front picture's irises moved up 1 px like her other front pictures: tools/fumi_eyes_up.py
+    takes `--ref=` (the idle picture the eye boxes are read off) and finds the face up to 40 rows down.
+  - Installed as art/sprites/villager/fumi/{front,back}/bathe/0.png and again as bathe/0/towel.png:
+    on the sento's bath map every villager's key ends in `:towel`.
+- Checked:
+  - Sheet: front (lower left) and back (upper left) beside her idle picture; the face matches the
+    idle's 34 rows lower apart from the moved irises.
+  - In game, `--demo --map=sento_bath@start --day=2 --weather=sunny --time=19:50
+    --flags=married_fumi,spouse=fumi`: she sits in the tub as the 3D figure, the towel on her bun.
+  - test_art_files, test_baths, test_villagers: OK (0 failed). Headless `--quit-after 300 -- --demo`:
+    0 error lines.
+- Left / next: her towel pictures (walking to the tub and out, `idle` / `walk` with `:towel`) are still
+  the code's: a towel-wrapped body needs the model's kimono changed.
+
 ## 2026-12-07 — Fumi's eyes looking up a little
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: in game Fumi seemed to look at the ground (the user). In the renders her irises fill the bottom
