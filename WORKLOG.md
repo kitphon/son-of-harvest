@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's longer steps and brown sandal soles
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, after seeing the softer walk in game: a little longer steps; the sandals' edges read
+  pink where they should be brown.
+- Done: tools/chibi3d_preview.gd `--sole=height,r,g,b` (the feet below it in the sole's brown, the
+  design's (85, 50, 45)), `--tabi-top` (the same paints on the bits of the feet joined to the hem); the
+  feet's pinks sorted into the design's red thong (red over green by 0.42) and white tabi. Sayo: steps
+  0.07 -> 0.10, lift 0.03, `--sole=0.09,0.33,0.2,0.18 --tabi-top=0.13`; her ten pictures re-rendered and
+  installed; PROVENANCE.json, docs/CHIBI3D.md.
+- Checked: the sandals zoomed in front and back, idle and walk (the soles brown all round); the head the
+  same picture as idle moved 1 px in every frame; a before / after GIF; `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`.
+- Left / next: the user's look in game.
+
 ## 2026-12-07 — Sayo's softer walk
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found Sayo's walk odd. Looked at: the feet slid 0.09 model units (about 0.07 of a cell)

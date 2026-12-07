@@ -35,6 +35,10 @@ uniform vec3 soft_radii = vec3(0.6, 0.6, 0.6);
 uniform vec4 whiten_to : source_color = vec4(0.973, 0.757, 0.631, 1.0);
 uniform vec4 feet_key : source_color = vec4(0.0, 0.0, 0.0, 0.0);   // --feet-white: this colour on a foot
 uniform vec4 feet_to : source_color = vec4(0.96, 0.95, 0.95, 1.0);  // is painted as the tabi's white
+uniform float tabi_top = 100.0;    // on the body: the feet's paints only below this (the hem's foot)
+uniform float sole_y = -1.0;        // --sole: a foot below this height is the sandal's sole, in its colour
+uniform vec4 sole_col : source_color = vec4(0.33, 0.2, 0.18, 1.0);
+varying float ly;
 uniform float gait_on = 0.0;        // --gait: the body's own mesh bent with the step (the head never)
 uniform float gait = 0.0;           // the step's phase, 0..TAU over the four walk frames
 uniform vec4 gait_y = vec4(0.15, 0.95, 1.12, 1.24);  // heights: the hem's foot, the hip, the chest, the neck
@@ -42,6 +46,7 @@ uniform vec3 gait_amp = vec3(0.0);  // the hem's swing with the legs, (the sway:
 varying vec3 wn;
 varying vec3 wp;
 void vertex() {
+	ly = VERTEX.y;
 	if (gait_on > 0.0) {
 		vec3 v = VERTEX;
 		// the hem over each leg goes forward and back with it (the +x foot steps forward by sin)
@@ -65,8 +70,13 @@ void fragment() {
 	}
 	vec3 c = base.rgb * texture(tex, UV).rgb;
 	// a foot the scan painted in the kimono's pattern (Sayo's): its tabi white, as the design's
-	if (feet_key.a > 0.0 && length(c - feet_key.rgb) < 0.3) {
-		c = feet_to.rgb;
+	// over the sole: deep reds are the thong, in the design's red; the rest of the pinks the tabi's white
+	if (feet_key.a > 0.0 && ly < tabi_top && c.r - c.g > 0.1) {
+		c = c.r - c.g > 0.42 ? vec3(0.9, 0.33, 0.4) : feet_to.rgb;
+	}
+	// the sandal's sole all round in its brown (the scan painted its edge in the kimono's pink, Sayo's)
+	if (ly < min(sole_y, tabi_top)) {
+		c = sole_col.rgb;
 	}
 	// the bathe pose from a scanned towel body: the towel's white painted as skin (it is on her head)
 	if (whiten > 0.0 && max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)) < 0.12 && c.g > 0.45) {
@@ -157,6 +167,8 @@ var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
 var body_mats := []
 var feet_key := Color(0, 0, 0, 0)
 var cam_right := Vector3.RIGHT
+var sole := Vector4(-1, 0, 0, 0)
+var tabi_top := 100.0
 var bathe_scan := false
 var bathe_scan_scale := 1.0
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
@@ -206,6 +218,12 @@ func _initialize() -> void:
 			# --feet-white=r,g,b (stored sRGB): that colour on the feet (leg_L / leg_R) drawn as white tabi
 			var k := a.substr(13).split(",")
 			feet_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float(), 1.0)
+		elif a.begins_with("--tabi-top="):
+			tabi_top = a.substr(11).to_float()
+		elif a.begins_with("--sole="):
+			# --sole=height,r,g,b (colour stored sRGB): the feet below that height drawn as the sole
+			var k := a.substr(7).split(",")
+			sole = Vector4(k[0].to_float(), k[1].to_float(), k[2].to_float(), k[3].to_float())
 		elif a.begins_with("--gait-y="):
 			var g := a.substr(9).split(",")
 			gait_y = Vector4(g[0].to_float(), g[1].to_float(), g[2].to_float(), g[3].to_float())
@@ -295,8 +313,17 @@ func _load(path: String) -> Node3D:
 			var anc: Node = mi
 			while anc != null and not String(anc.name) in ["leg_L", "leg_R"]:
 				anc = anc.get_parent()
+			if anc == null and mi.name == "body" and sole.x > 0.0:
+				# the scan joined bits of the sandals and tabi to the hem's foot: painted as the feet
+				m.set_shader_parameter("tabi_top", tabi_top)
+				m.set_shader_parameter("feet_key", feet_key)
+				m.set_shader_parameter("sole_y", sole.x)
+				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
 			if anc != null and feet_key.a > 0.0:
 				m.set_shader_parameter("feet_key", feet_key)
+			if anc != null and sole.x > 0.0:
+				m.set_shader_parameter("sole_y", sole.x)
+				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
 			if mi.name == "body":
 				body_mats.append(m)
 				m.set_shader_parameter("gait_y", gait_y)

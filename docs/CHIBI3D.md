@@ -94,6 +94,12 @@ Read it before starting another character in this style. The work log has the de
   - steps 0.07, lift 0.025, arms 9 degrees. Longer steps (0.12-0.16) showed the feet's tops, which the
     scan painted in the kimono's pattern: `--feet-white=<hem colour>` paints that colour on the feet as
     the design's white tabi.
+  - Sayo's steps then a little longer at the user's word: 0.10, lift 0.03.
+  - **The sandals' colours (the user: the sandal's edge read pink, it should be brown):** the scan painted
+    the feet in the kimono's pinks. `--sole=height,r,g,b` draws every foot below that height (0.09) in the
+    sole's brown, `--feet-white` sorts the pinks over it: deep reds (red over green by 0.42) the thong in
+    the design's red, the rest the tabi's white. `--tabi-top=0.13` paints the bits of the feet the scan
+    joined to the hem's foot the same way.
   - `tools/villager3d_px.py --specks` clears lone near-black pinholes below the face.
   - Without `--gait` the old walk (Fumi's and Haru's pictures).
 - **Haru, the third (2026-12-07).** The same steps with:
