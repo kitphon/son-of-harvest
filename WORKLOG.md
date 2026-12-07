@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's feet: no brown stripe across a stepping foot; the thong red (Fumi too)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user (a picture of Sayo's front walk): brown pixels showing in the middle of the feet.
+- Found: in the front walk 5-7 a near-black stripe across the foot stepping out, the scan's thong
+  shadow on the foot (not the body's sandal bits: leaving them out with `--body-clip` changed nothing; a
+  test paint showed it is under the feet's 0.2). The feet paints compared colours as if sRGB, but the
+  shader's colours are linear: near-black texels fell through, and the thong's red was written as a light
+  pink.
+- Done: tools/chibi3d_preview.gd: the feet's near-black painted as the tabi in shade, the thong in the
+  design's red in linear colour (0.85, 0.11, 0.16); `--hem-inside` (the body's near-black low down in the
+  hem's shade, linear 0.03); `--body-clip` (tried, kept as an option). Sayo's and Fumi's kimono pictures
+  re-rendered (`--hem-inside=0.45`) and installed; PROVENANCE.json; docs/CHIBI3D.md.
+- Checked: the feet of all nine front and back frames zoomed beside the old (the stripe gone); the
+  idles' heads 0 px from before; the walk heads the idle's picture moved (0-1 px); `test_villagers`,
+  `test_art_files`: OK (0 failed).
+- Left / next: the user's look.
+
 ## 2026-12-07 — Fumi and Haru walk like Sayo (softer gait, eight frames)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after seeing Fumi's and Haru's walks in game: make both like Sayo's.

@@ -36,6 +36,7 @@ uniform vec4 whiten_to : source_color = vec4(0.973, 0.757, 0.631, 1.0);
 uniform vec4 feet_key : source_color = vec4(0.0, 0.0, 0.0, 0.0);   // --feet-white: this colour on a foot
 uniform vec4 feet_to : source_color = vec4(0.96, 0.95, 0.95, 1.0);  // is painted as the tabi's white
 uniform float tabi_top = 100.0;    // on the body: the feet's paints only below this (the hem's foot)
+uniform float hem_inside = -1.0;   // --hem-inside=h: the body's near-black texels below h in the hem's shade
 uniform float sole_y = -1.0;        // --sole: a foot below this height is the sandal's sole, in its colour
 uniform vec4 sole_col : source_color = vec4(0.33, 0.2, 0.18, 1.0);
 varying float ly;
@@ -71,8 +72,19 @@ void fragment() {
 	vec3 c = base.rgb * texture(tex, UV).rgb;
 	// a foot the scan painted in the kimono's pattern (Sayo's): its tabi white, as the design's
 	// over the sole: deep reds are the thong, in the design's red; the rest of the pinks the tabi's white
-	if (feet_key.a > 0.0 && ly < tabi_top && c.r - c.g > 0.1) {
-		c = c.r - c.g > 0.42 ? vec3(0.9, 0.33, 0.4) : feet_to.rgb;
+	// (in linear colour: the thong is the design's (237, 94, 111); the scan's near-black there, the thong's
+	// shadow, read as a dark stripe across the foot when it stepped out, the user: the tabi in shade)
+	if (feet_key.a > 0.0 && ly < tabi_top) {
+		if (max(c.r, max(c.g, c.b)) < 0.08) {
+			c = feet_to.rgb * 0.72;   // as the tabi in shade
+		} else if (c.r - c.g > 0.1) {
+			c = c.r - c.g > 0.42 ? vec3(0.85, 0.11, 0.16) : feet_to.rgb;
+		}
+	}
+	// the kimono's dark inside, seen through the gap over a foot stepping out (a dark stripe across
+	// Sayo's foot, the user): in a shade of the hem's own colour
+	if (ly < hem_inside && max(c.r, max(c.g, c.b)) < 0.03) {   // linear: near-black only
+		c = feet_key.rgb * 0.62;
 	}
 	// the sandal's sole all round in its brown (the scan painted its edge in the kimono's pink, Sayo's)
 	if (ly < min(sole_y, tabi_top)) {
@@ -170,6 +182,8 @@ var cam_right := Vector3.RIGHT
 var walk_frames := 4     # --frames=8: eight walk pictures a cycle (the user: four looked jerky, Sayo)
 var sole := Vector4(-1, 0, 0, 0)
 var tabi_top := 100.0
+var hem_inside := -1.0
+var body_clip := 0.0     # --body-clip=h: nothing of the body (not the feet) drawn below h
 var bathe_scan := false
 var bathe_scan_scale := 1.0
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
@@ -219,6 +233,10 @@ func _initialize() -> void:
 			# --feet-white=r,g,b (stored sRGB): that colour on the feet (leg_L / leg_R) drawn as white tabi
 			var k := a.substr(13).split(",")
 			feet_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float(), 1.0)
+		elif a.begins_with("--hem-inside="):
+			hem_inside = a.substr(13).to_float()
+		elif a.begins_with("--body-clip="):
+			body_clip = a.substr(12).to_float()
 		elif a.begins_with("--tabi-top="):
 			tabi_top = a.substr(11).to_float()
 		elif a.begins_with("--frames="):
@@ -319,6 +337,12 @@ func _load(path: String) -> Node3D:
 			if anc == null and mi.name == "body" and sole.x > 0.0:
 				# the scan joined bits of the sandals and tabi to the hem's foot: painted as the feet
 				m.set_shader_parameter("tabi_top", tabi_top)
+				if hem_inside > 0.0:
+					m.set_shader_parameter("hem_inside", hem_inside)
+				if body_clip > 0.0:
+					# the bits of the sandals the scan joined to the hem's foot left out: they stayed put
+					# while the feet stepped, a brown patch between them (Sayo's, the user)
+					m.set_shader_parameter("clip_y", body_clip)
 				m.set_shader_parameter("feet_key", feet_key)
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
