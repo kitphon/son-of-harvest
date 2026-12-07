@@ -33,7 +33,7 @@ Read it before starting another character in this style. The work log has the de
 
 - `tools/blender/pixal3d_fix/scan.py` fixes any villager's scan without labels of its own:
   ```
-  HAIR_EVEN=0.1 HAIR_GAIN=2.44,3.04,3.56 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
+  HAIR_EVEN=0 HAIR_GAIN=2.44,3.04,3.56 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/sayo_trellis/raw.glb build/sayo3d sayo 2.484
   ```
   - The last argument is the height: Fumi's 2.385 is 121 px. Size it to the drawn villager's own
@@ -45,21 +45,24 @@ Read it before starting another character in this style. The work log has the de
     caps over the cut holes take that colour too: a test colour showed as streaks in the walk.
   - Centre it on its body (z 0.3-0.6), not its whole box. A flower on one side moved the middle, and the
     feet and arms split unevenly.
-- **Hair colour (HAIR_GAIN=r,g,b).** Pixal3D painted Sayo's hair near black where her design's is a
-  mid brown. Every dark stretch of faces outside the face's skin area is scaled, through a mask drawn in
-  the texture's space. The eyes, brows and lids are small dark islands inside the face; they are left,
-  and the mask never grows into them. Take the gain from the pixel pictures against the design's hair:
-  - **Give it one colour with HAIR_EVEN=0.35.** Scaling texel by texel brought out the scan's uneven
-    painting as blotches, some of them pink (the user). Now every hair texel takes one brown (the
-    hair's median times the gain), with each texel's brightness against the middle raised to 0.35, so
-    only a third of its light and dark is kept.
-  - At 0.35, a darker stepped stripe was still left over the crown and beside the flower (the user).
-    At 0.1 it is gone, and the hair still has its shape from the game's light.
-  - Sayo: 2.44,3.04,3.56 with 0.1 gives a front median of (87, 54, 52) against the design's (88, 54, 52).
-    Raise the gain as HAIR_EVEN falls: the bright texels no longer lift the median.
-  - A lighter hair shows the strand layers painted in the texture, such as the fringe's edge over the
-    crown, as a stepped line. That is the scan's painting, not the light: smoothing the normals did
-    nothing to it.
+- **Hair: one smooth brown, lit as a round head (Sayo, after three rounds with the user).**
+  - **HAIR_GAIN=r,g,b and HAIR_EVEN=0.** Pixal3D painted Sayo's hair near black, unevenly, with a
+    lighter sheen and dark seams between the strands. Every hair texel now takes one brown: the hair's
+    median times the gain. Sayo: 2.44,3.04,3.56 gives (85, 52, 50) against the design's (88, 54, 52).
+  - **Which faces are hair:** every stretch of brown faces up to 0.45 (red not under blue, so not the
+    navy obi), above the knees (not the sandals' soles), and not inside the face's skin area (the eyes,
+    brows and lids, which are left untouched). Leave out the sheen and it stays a lighter patch. The
+    mask is drawn in UV space and grown 2 texels over the seams' dark texels, never into the eyes.
+  - **What failed, in order:**
+    1. Scaling each texel brought out blotches, some of them pink.
+    2. Keeping part of the light and dark (0.35, then 0.1) kept the painted seam lines.
+  - **The light:** `tools/chibi3d_preview.gd --soft-key=<the brown, stored sRGB> --soft=0.4
+    --soft-head=1.85,0.6,0.65,0.6`. Texels of that brown are lit as a smooth round head (the normal runs
+    from the head's middle out), shaded gradually. Under the game's hard two-tone light the scan's own
+    normals left a patch of shade in the dent the flower sits in.
+    - Smoothing the normals along the mesh, even 100 times, does not span that dent.
+    - Averaging them within a radius reaches the shell's inner layers and turns to noise.
+    - The face and the clothes keep the same light as Fumi's.
 - **Turn the scan back if it faces wrong (YAW).** Pixal3D turned Sayo about 25 degrees. Her "down"
   picture then looked straight at the viewer, and her back showed too much face. Test angles beside
   Fumi's pictures. Level sleeves (their pivots' y equal) gave the angle: -24.

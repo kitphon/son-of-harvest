@@ -103,7 +103,9 @@ HAIR_GAIN = os.environ.get("HAIR_GAIN", "")
 if HAIR_GAIN:
     gain_h = np.array([float(v) for v in HAIR_GAIN.split(",")])
     bmh = bmesh.new(); bmh.from_mesh(me); bmh.faces.ensure_lookup_table()
-    darkh = col.max(1) < 0.3
+    # the hair's faces: its brown up to its sheen (a lighter brown; left out at a cut of 0.3, the sheen
+    # kept its own colour as a lighter patch on the crown), red not under blue (not the navy obi)
+    darkh = (col.max(1) < 0.45) & (col[:, 0] >= col[:, 2] - 0.02) & (col[:, 0] - col[:, 2] < 0.3)
     seen = np.zeros(len(col), bool); comps = []
     for f0 in range(len(col)):
         if not darkh[f0] or seen[f0]:
@@ -132,7 +134,8 @@ if HAIR_GAIN:
         m_ = cent[c_]
         mid = m_.mean(0)
         return fx0 < mid[0] < fx1 and fz0 < mid[2] < fz1 and mid[1] < fy and len(c_) < 0.05 * total
-    hair_c = [c for c in comps if not in_face(c)]
+    # and above the knees: the sandals' dark soles are dark stretches too
+    hair_c = [c for c in comps if not in_face(c) and cent[c][:, 2].mean() > HEIGHT * 0.3]
     eye_c = [c for c in comps if in_face(c)]
     hair_faces = [i for c in hair_c for i in c]
     eye_faces = [i for c in eye_c for i in c]
@@ -170,9 +173,12 @@ if HAIR_GAIN:
         g[1:] |= m_[:-1]; g[:-1] |= m_[1:]; g[:, 1:] |= m_[:, :-1]; g[:, :-1] |= m_[:, 1:]
         return g
     eye_g = grow(grow(eye_mk))
+    core = mk & ~eye_g
     mk = grow(grow(mk)) & ~eye_g
     t = px[..., :3]
-    sel = mk & (t.max(-1) < 0.35)
+    # inside the hair's own faces its highlights too (left out, they showed as light streaks once the
+    # rest was one brown); in the grown seam band only the dark texels
+    sel = (core & (t.max(-1) < 0.7)) | (mk & (t.max(-1) < 0.35))
     # one brown for all of it, the scan's own light and dark kept only in part (HAIR_EVEN, the power on
     # each texel's brightness against the hair's middle): scaled texel by texel, the scan's uneven
     # painting came out as blotches, some of them pink (the user)

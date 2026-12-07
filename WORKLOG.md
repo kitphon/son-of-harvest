@@ -10,6 +10,37 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's hair smooth: one brown, lit as a round head
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: still blotchy (after the stripe by the flower was taken out).
+- Found, by marking each hair pixel lit or shaded and painting the keyed texels in debug renders:
+  1. The game's hard two-tone light shaded a patch in the dent the flower sits in. The scan's normals
+     there face away from the light.
+  2. The scan's lighter sheen faces were never part of the hair: brighter than the old "dark" cut of
+     0.3, they kept their own colour as a lighter patch on the crown.
+  3. HAIR_EVEN 0.1 still kept the painted seam lines about 10 % darker.
+- Tried and dropped:
+  - smoothing the normals along the mesh (12 / 40 / 100 times, hair only, the scan's own normals kept
+    elsewhere): it does not span the dent;
+  - averaging them within 0.12: it reached the shell's inner layers and gave noise.
+- Done:
+  - tools/chibi3d_preview.gd `--soft-key` / `--soft` / `--soft-head`: texels of the hair's brown are lit
+    as a smooth round head (the normal from the head's middle out, in world space as it turns), shaded
+    gradually. Everything else keeps the hard two-tone light.
+  - tools/blender/pixal3d_fix/scan.py:
+    - hair = brown faces up to 0.45, red not under blue, above the knees, outside the face's skin area;
+    - its highlights inside its own faces tinted too;
+    - HAIR_EVEN=0: one brown.
+  - Sayo rebuilt and rendered (`--soft-key=0.325,0.203,0.195 --soft=0.4 --soft-head=1.85,0.6,0.65,0.6`)
+    and installed. PROVENANCE.json and docs/CHIBI3D.md updated.
+- Checked:
+  - Pixel dump over the crown: one value (85, 52, 50) where it varied 78-97 before.
+  - Zoomed head front and back: smooth, lit from the upper left.
+  - Hair median front and back (85, 52, 50), against the design's (88, 54, 52).
+  - Eyes: 0 of 49 pixels changed; skin: 0 changed. Faces the same in all 5 frames. Foot line and
+    height unchanged. Facing sheet right in all four ways.
+  - `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)` (below).
+
 ## 2026-12-07 — Sayo's hair: the stripe by the flower taken out
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: on the top of her head near the flower, the hair was still uneven. A darker stepped

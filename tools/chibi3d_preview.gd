@@ -28,6 +28,10 @@ uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
 uniform vec3 shade = vec3(0.80, 0.68, 0.84);
 uniform float clip_y = -100.0;      // nothing drawn below this world height (the bathe pose's body)
 uniform float whiten = 0.0;
+uniform float soft = 0.0;
+uniform vec4 soft_key : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec3 soft_centre = vec3(0.0, 1.8, 0.0);
+uniform vec3 soft_radii = vec3(0.6, 0.6, 0.6);
 uniform vec4 whiten_to : source_color = vec4(0.973, 0.757, 0.631, 1.0);
 varying vec3 wn;
 varying vec3 wp;
@@ -47,6 +51,14 @@ void fragment() {
 	// a scan's shell may have faces wound either way: drawn from both sides, lit by the side seen
 	float d = dot(normalize(wn), to_light) * (FRONT_FACING ? 1.0 : -1.0);
 	ALBEDO = d > 0.0 ? c : c * shade;
+	// --soft-key: texels of one colour (a scan's evened hair) lit as a smooth round head, the normal
+	// taken from the head's middle out to the point (soft_centre, soft_radii), shaded gradually: by
+	// the scan's own lumpy normals the hard edge left patches of shade on Sayo's hair, one in the dent
+	// her flower sits in (the user: blotches), and smoothing them did not span it
+	if (soft > 0.0 && length(c - soft_key.rgb) < 0.45 * length(soft_key.rgb)) {
+		vec3 n = normalize((wp - soft_centre) / (soft_radii * soft_radii));
+		ALBEDO = mix(c * shade, c, smoothstep(-soft, soft, dot(n, to_light)));
+	}
 }
 """
 
@@ -106,6 +118,10 @@ void fragment() {
 var ORTHO := ORTHO_DEFAULT          # --ortho=N: a smaller one draws the figure larger
 var aim := 1.28                     # --aim=N: the height the camera looks at (higher: the figure lower)
 var bathe := false                  # --pose=bathe: sat in a bath, the head and bare shoulders over the water
+var soft_key := Color.BLACK
+var soft := 0.0
+var soft_head := Vector4(1.8, 0.6, 0.6, 0.6)
+var soft_mats := []
 var bathe_scan := false
 var bathe_scan_scale := 1.0
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
@@ -144,6 +160,17 @@ func _initialize() -> void:
 			bathe = true
 		elif a == "--pose=towel":
 			towel = true
+		elif a.begins_with("--soft-key="):
+			# --soft-key=r,g,b (stored sRGB, 0..1) and --soft=N: that colour's texels shaded gradually
+			var k := a.substr(11).split(",")
+			soft_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float())
+		elif a.begins_with("--soft="):
+			soft = a.substr(7).to_float()
+		elif a.begins_with("--soft-head="):
+			# --soft-head=y,rx,ry,rz: the round head the soft hair is lit as (its middle's height over
+			# the feet, its radii)
+			var h := a.substr(12).split(",")
+			soft_head = Vector4(h[0].to_float(), h[1].to_float(), h[2].to_float(), h[3].to_float())
 		elif a.begins_with("--bathe-body="):
 			# --bathe-body=scan[:scale]: the bathe pose's shoulders from the model's own (towel) body,
 			# scaled about the chin, in place of the added rounds (a comparison for the user, 2026-12-07)
@@ -208,6 +235,10 @@ func _load(path: String) -> Node3D:
 			var m := ShaderMaterial.new()
 			m.shader = shader
 			m.set_shader_parameter("to_light", to_light)
+			m.set_shader_parameter("soft", soft)
+			m.set_shader_parameter("soft_key", soft_key)
+			m.set_shader_parameter("soft_radii", Vector3(soft_head.y, soft_head.z, soft_head.w))
+			soft_mats.append(m)
 			if src != null:
 				m.set_shader_parameter("base", src.albedo_color)
 				if src.albedo_texture != null:
@@ -276,6 +307,10 @@ func _process(_delta: float) -> bool:
 func _next() -> void:
 	var j: Array = jobs[0]
 	fig.rotation_degrees.y = WAYS[j[0]]
+	# the soft hair's round head follows the figure as it turns (in world space, like wp)
+	var head := fig.transform * (fig.get_child(0) as Node3D).transform * Vector3(0.0, soft_head.x, 0.0)
+	for m: ShaderMaterial in soft_mats:
+		m.set_shader_parameter("soft_centre", head)
 	for b: Node3D in chest_parts:
 		b.visible = j[0] in ["down", "right", "front"]
 	_pose(j[1])
