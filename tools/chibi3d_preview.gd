@@ -341,10 +341,10 @@ const CHEST_X := 0.13
 const CHEST_Y := -0.32
 const CHEST_Z := 0.25
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
-const SINK_PX := 35                 # how far the model is lowered, whole pixels (the face's pixels kept as in
-                                    # the standing pictures): the shoulders' top about 12 px over the water
-const BATHE_SCALE := 0.6            # sat in the bath she is drawn smaller (the user, three times: too big
-                                    # beside the others): the head about 32 px across, was 53 standing
+const SINK_PX := 39                 # how far the model is lowered, whole pixels (the face's pixels kept as in
+                                    # the standing pictures): the shoulders' top about 9 px over the water
+const BODY_SCALE := 0.6             # the shoulders and chest at 0.6 of the size first made (the user: her body
+                                    # too big; the head stays the size it is standing, 53 px across)
 const SURFACE := 120                # the water's lit ripple row (FigureArt: FOOT - 1, at four times)
 const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
 # the towel lies on the head's crown in front of the bun (the user: on the head, not on the bun), in
@@ -357,12 +357,8 @@ const BATH_RIPPLE := Color("a9dcd4")
 
 ## The bare shoulders under the head and the towel on the crown in front of the bun, and the body below the chin cut off.
 func _bath_parts(scene: Node3D, holder: Node3D) -> void:
-	# the chin's height in the picture: SINK_PX rows under the standing chin at 0.8, and the shoulders
-	# over the water shrinking with her below that (2 rows lower at 0.7, 4 at 0.6)
-	var px := ORTHO / H / cos(deg_to_rad(PITCH))
-	var chin := CHIN - SINK_PX * px - roundf((0.8 - BATHE_SCALE) * 20.0) * px
-	holder.scale = Vector3.ONE * BATHE_SCALE
-	holder.position.y = chin - CHIN * BATHE_SCALE
+	var chin := CHIN - SINK_PX * ORTHO / H / cos(deg_to_rad(PITCH))   # the chin's height in the picture
+	holder.position.y = chin - CHIN
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(s) as ShaderMaterial
@@ -375,8 +371,8 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	skin.shader.code = SKIN_SHADER
 	skin.set_shader_parameter("to_light", to_light)
 	shoulders.material_override = skin
-	shoulders.scale = Vector3(0.84, 0.9, 0.56)    # a SphereMesh is 1 across: radii 0.42, 0.45, 0.28
-	shoulders.position = Vector3(0.0, CHIN - 0.50, 0.0)   # widest about the waterline
+	shoulders.scale = Vector3(0.84, 0.9, 0.56) * BODY_SCALE   # a SphereMesh is 1 across: radii 0.42, 0.45, 0.28
+	shoulders.position = Vector3(0.0, CHIN - 0.50 * BODY_SCALE, 0.0)   # widest about the waterline
 	holder.add_child(shoulders)
 	# her chest (the user): two soft rounds on the front of the shoulders, their lower half under the
 	# water, the same skin with no chin shadow; the shading alone draws them, no lines
@@ -387,8 +383,8 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 		var b := MeshInstance3D.new()
 		b.mesh = SphereMesh.new()
 		b.material_override = chest
-		b.scale = Vector3.ONE * CHEST_R * 2.0
-		b.position = Vector3(side * CHEST_X, CHIN + CHEST_Y, CHEST_Z)
+		b.scale = Vector3.ONE * CHEST_R * 2.0 * BODY_SCALE
+		b.position = Vector3(side * CHEST_X, CHEST_Y, CHEST_Z) * BODY_SCALE + Vector3(0.0, CHIN, 0.0)
 		holder.add_child(b)
 		chest_parts.append(b)
 	var towel := BoxMesh.new()

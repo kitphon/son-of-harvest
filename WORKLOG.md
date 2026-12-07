@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: the head at full size, the body at 60 %
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: "smaller" meant her body, not her head. The three steps before (0.8, 0.7, 0.6) had
+  scaled the whole figure, head and all.
+- Done: tools/chibi3d_preview.gd draws the head at its standing size again (53 px across). Only the
+  bare shoulders and chest are scaled, by BODY_SCALE 0.6, about the chin. The model is lowered 39 px
+  (SINK_PX, was 35) so the smaller shoulders show about 9 px over the water. BATHE_SCALE is gone.
+  - At the head's own size the eyes are where the idle picture has them, 38 rows down, so the irises
+    are moved with fumi_eyes_up.py --ref again.
+- Checked: front and back sheet; in game at `--demo --map=sento_bath@start --day=2 --weather=sunny
+  --time=19:50 --flags=married_fumi,spouse=fumi`: the head as big as when she stands, a narrow body
+  under it. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi at 60 % in the bath
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: try her at 60 % in the bath.
