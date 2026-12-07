@@ -10,6 +10,15 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi at 60 % in the bath
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: try her at 60 % in the bath.
+- Done: tools/chibi3d_preview.gd BATHE_SCALE 0.6 (was 0.7): the head about 32 px across (53 standing),
+  the chin 4 rows under where it sat at 0.8. Re-rendered and installed. fumi_eyes_up.py --find still
+  finds both eyes (now 4-5 px wide) and moves the irises 1 px up.
+- Checked: 0.7 and 0.6 side by side, the face zoomed at 13x; in game at `--demo --map=sento_bath@start
+  --day=2 --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi smaller again in the bath
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: make her smaller still in the bath.

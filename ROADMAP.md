@@ -23,7 +23,7 @@ shoji), a low bamboo lattice fence with rope ties, the seed stand as a roadside 
 a board roof and an indigo noren, and a lidded cedar shipping bin with a straw rope.
 
 ## Next up
-[x] 2026-12-07 Fumi's bathe pose from her 3D model (tools/chibi3d_preview.gd --pose=bathe; front and back, the towel on her head before the bun and drawn at 0.7 size, the shoulders shaded in her face's tones, a lighter neck and a chest, all at the user's word); her towel walk still the code's; see WORKLOG.
+[x] 2026-12-07 Fumi's bathe pose from her 3D model (tools/chibi3d_preview.gd --pose=bathe; front and back, the towel on her head before the bun and drawn at 0.6 size, the shoulders shaded in her face's tones, a lighter neck and a chest, all at the user's word); her towel walk still the code's; see WORKLOG.
 [x] 2026-12-07 Fumi as a 3D chibi from the user's Pixal3D model, its own look kept, a new bun, band and flower (tools/blender/pixal3d_fix/orig.py, tools/chibi3d_preview.gd); passed by the user; see WORKLOG.
 [x] 2026-12-07 Fumi's eyes looking up a little: the irises 1 px up in her front pictures (tools/fumi_eyes_up.py).
 [x] 2026-12-07 Fumi's 3D sprites in the game: the passed model rendered to art/sprites/villager/fumi (front / back, idle / walk), turned about her feet, on the villagers' foot line, in place of the drawn set.
