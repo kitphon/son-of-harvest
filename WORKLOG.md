@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's hair back to the scan's own colour
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: after the fixes the hair lost its layers in front and behind; go back to the version
+  before the hair colour was changed.
+- Done: art/sprites/villager/sayo/{front,back}/{idle/0,walk/0-3}.png and their PROVENANCE.json entries
+  restored from 27a19d3 (the scan's colours as it came, near-black brown with its own shading between the
+  locks). The recolour commits 3f9c95d, 769f6e5, 2ba6d80 and a6d42ba are undone in the art only; the tools'
+  HAIR_GAIN / HAIR_EVEN / --soft-* options stay, unused. docs/CHIBI3D.md says so.
+- Checked: a facing sheet of the four ways (down lower left, right lower right, left upper left, up upper
+  right); `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+- Left / next: a lighter brown that keeps the layers, if the user asks for it again.
+
 ## 2026-12-07 — Sayo's hair smooth: one brown, lit as a round head
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: still blotchy (after the stripe by the flower was taken out).

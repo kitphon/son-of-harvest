@@ -33,7 +33,7 @@ Read it before starting another character in this style. The work log has the de
 
 - `tools/blender/pixal3d_fix/scan.py` fixes any villager's scan without labels of its own:
   ```
-  HAIR_EVEN=0 HAIR_GAIN=2.44,3.04,3.56 YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
+  YAW=-24 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.16 HEM_COLOUR=0.922,0.541,0.639 \
     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/sayo_trellis/raw.glb build/sayo3d sayo 2.484
   ```
   - The last argument is the height: Fumi's 2.385 is 121 px. Size it to the drawn villager's own
@@ -45,7 +45,12 @@ Read it before starting another character in this style. The work log has the de
     caps over the cut holes take that colour too: a test colour showed as streaks in the walk.
   - Centre it on its body (z 0.3-0.6), not its whole box. A flower on one side moved the middle, and the
     feet and arms split unevenly.
-- **Hair: one smooth brown, lit as a round head (Sayo, after three rounds with the user).**
+- **Hair: keep the scan's own colour and shading (the user, 2026-12-07).** Sayo's pictures are back to
+  the scan's colours as it came (commit 27a19d3). The flat recolour below lost the hair's layers: the
+  front locks no longer read apart from the hair behind them. HAIR_GAIN / HAIR_EVEN and `--soft-*` are
+  kept in the tools, unused, as a record of what was tried. A future tint must keep the scan's own light
+  and dark between the locks.
+- **Tried and undone: one smooth brown, lit as a round head (Sayo, three rounds with the user).**
   - **HAIR_GAIN=r,g,b and HAIR_EVEN=0.** Pixal3D painted Sayo's hair near black, unevenly, with a
     lighter sheen and dark seams between the strands. Every hair texel now takes one brown: the hair's
     median times the gain. Sayo: 2.44,3.04,3.56 gives (85, 52, 50) against the design's (88, 54, 52).
