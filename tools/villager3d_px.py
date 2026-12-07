@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -44,17 +44,21 @@ def flecks(img, rows):
 
 def specks(img, top):
     """Lone near-black pixels below the face (row `top` down) with four light neighbours: a pinhole the
-    walk opened between two layers of a scan (Sayo's apron by her sleeve). Each takes its neighbours' mean."""
+    walk opened between two layers of a scan (Sayo's apron by her sleeve); and a lone coloured dot with four
+    white neighbours. Each takes its neighbours' mean."""
     w, h = img.size
     px = img.load()
     out = []
     for y in range(max(1, top), h - 1):
         for x in range(1, w - 1):
             p = px[x, y]
-            if p[3] == 0 or max(p[:3]) >= 60:
+            if p[3] == 0:
                 continue
             nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-            if all(q[3] > 0 and max(q[:3]) >= 150 for q in nb):
+            dark = max(p[:3]) < 60 and all(q[3] > 0 and max(q[:3]) >= 150 for q in nb)
+            # a lone coloured dot on white cloth (the apron, the tabi), Sayo's eight-frame walk
+            dot = min(p[:3]) < 200 and all(q[3] > 0 and min(q[:3]) >= 225 for q in nb)
+            if dark or dot:
                 out.append((x, y, tuple(sum(q[i] for q in nb) // 4 for i in range(3)) + (255,)))
     return out
 
@@ -120,8 +124,10 @@ def main(argv):
             down["back"] = int(a.split("=")[1])
         elif a.startswith("--face-rows="):
             rows = tuple(int(v) for v in a.split("=")[1].split("-"))
+    n = next((int(a.split("=")[1]) for a in argv if a.startswith("--frames=")), 4)
+    poses = [("idle", "idle/0")] + [("walk%d" % i, "walk/%d" % i) for i in range(n)]
     for way, render in (("front", "down"), ("back", "left")):
-        for pose, path in POSES:
+        for pose, path in poses:
             im = Image.open(os.path.join(src, "%s_%s.png" % (render, pose))).convert("RGBA")
             d = down[way]
             o = Image.new("RGBA", im.size, (0, 0, 0, 0))

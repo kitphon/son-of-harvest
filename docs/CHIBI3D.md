@@ -101,6 +101,11 @@ Read it before starting another character in this style. The work log has the de
     the design's red, the rest the tabi's white. `--tabi-top=0.13` paints the bits of the feet the scan
     joined to the hem's foot the same way.
   - `tools/villager3d_px.py --specks` clears lone near-black pinholes below the face.
+  - **Eight walk frames (`--frames=8`, both tools; the user: four looked jerky).** At 3 cells a second
+    four pictures changed only 6 times a second, each a big jump (the step, the 1 px sway, the bob at
+    once). Eight change 12 times a second over the same two steps; the game picks eight for a villager
+    whose files have `walk/7` (Villagers.walk_frames), four for the rest.
+  - `--specks` also clears a lone coloured dot on white cloth (the apron, the tabi).
   - `--tidy-feet=ROW` cuts ragged spurs under the feet (a run of one or two colour pixels with nothing
     under it, again until none is left), drops the ink left touching nothing and inks the new edge (the
     user: stray pixels behind Sayo's sandals in the back walk; Sayo: 112).

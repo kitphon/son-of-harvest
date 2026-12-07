@@ -167,6 +167,7 @@ var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
 var body_mats := []
 var feet_key := Color(0, 0, 0, 0)
 var cam_right := Vector3.RIGHT
+var walk_frames := 4     # --frames=8: eight walk pictures a cycle (the user: four looked jerky, Sayo)
 var sole := Vector4(-1, 0, 0, 0)
 var tabi_top := 100.0
 var bathe_scan := false
@@ -220,6 +221,8 @@ func _initialize() -> void:
 			feet_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float(), 1.0)
 		elif a.begins_with("--tabi-top="):
 			tabi_top = a.substr(11).to_float()
+		elif a.begins_with("--frames="):
+			walk_frames = a.substr(9).to_int()
 		elif a.begins_with("--sole="):
 			# --sole=height,r,g,b (colour stored sRGB): the feet below that height drawn as the sole
 			var k := a.substr(7).split(",")
@@ -273,7 +276,7 @@ func _initialize() -> void:
 		if bathe:
 			jobs.append([way, "bathe", false])
 			continue
-		for pose in ["idle", "walk0", "walk1", "walk2", "walk3"]:
+		for pose in ["idle"] + range(walk_frames).map(func(k): return "walk%d" % k):
 			jobs.append([way, pose, false])
 			if not towel:
 				jobs.append([way, pose, true])
@@ -387,7 +390,7 @@ func _process(_delta: float) -> bool:
 		img.blend_rect(last, Rect2i(0, 0, W, H), Vector2i.ZERO)
 	img.save_png(_abs("%s/%s_%s%s.png" % [out, j[0], j[1], "_grass" if j[2] else ""]))
 	if jobs.is_empty():
-		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * (1 if bathe else 5 if towel else 10), out])
+		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * (1 if bathe else 5 if towel else 2 * (1 + walk_frames)), out])
 		return true
 	_next()
 	return false
@@ -473,7 +476,7 @@ func _pose(pose: String) -> void:
 	var t := 0.0
 	var walking := pose.begins_with("walk")
 	if walking:
-		t = int(pose.substr(4)) / 4.0 * TAU
+		t = int(pose.substr(4)) / float(walk_frames) * TAU
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
 		var leg: Node3D = legs[i]

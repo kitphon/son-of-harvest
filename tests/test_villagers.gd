@@ -36,6 +36,7 @@ func _process(_delta: float) -> bool:
 	if _frame == 1:
 		_town_today()
 		_sprites()
+		_walk_frames()
 		_figures()
 		_start_views()
 	elif _frame == 3:
@@ -49,6 +50,25 @@ func _process(_delta: float) -> bool:
 		print("test_villagers: %s (%d failed)" % ["OK" if failures == 0 else "FAILED", failures])
 		quit(1 if failures else 0)
 	return false
+
+
+## Eight walk pictures for a villager whose drawn files have them (Sayo's from her 3D model), four for
+## the rest; the cycle covers the same ground either way (two steps over 4 * stride cells).
+func _walk_frames() -> void:
+	var was := ArtOverride.root
+	ArtOverride.root = ArtOverride.ROOT   # the drawn files are what decides
+	Villagers.clear_own()
+	check(Villagers.walk_frames("sayo") == 8 and Villagers.walk_frames("tome") == 4,
+		"walk frames: Sayo eight, Tome four (%d, %d)" % [Villagers.walk_frames("sayo"), Villagers.walk_frames("tome")])
+	var st := Villagers.stride()
+	var w := {"id": "sayo", "facing": Vector2i.DOWN, "moving": true, "walked": st * 4.0 * 5.0 / 8.0 + 0.001, "map": "town"}
+	var t := {"id": "tome", "facing": Vector2i.DOWN, "moving": true, "walked": st * 2.0 + 0.001, "map": "town"}
+	check(Villagers.sprite_key(w) == "villager:sayo:front:walk:5" and Villagers.sprite_key(t) == "villager:tome:front:walk:2",
+		"walk frames: by the ground walked (%s, %s)" % [Villagers.sprite_key(w), Villagers.sprite_key(t)])
+	for i in 8:
+		check(ArtOverride.has_file("villager:sayo:back:walk:%d" % i), "walk frames: Sayo's back walk %d drawn" % i)
+	ArtOverride.root = was
+	Villagers.clear_own()
 
 
 func _day_minutes() -> void:

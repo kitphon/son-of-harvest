@@ -10,6 +10,25 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo walks in eight frames (smoother)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the walk looks jerky. At 3 cells a second and 0.5 cells a picture, four pictures
+  changed 6 times a second, each one a big jump (the step, the 1 px sway and the bob all at once).
+- Done:
+  - tools/chibi3d_preview.gd and tools/villager3d_px.py `--frames=N`; Sayo rendered with eight walk
+    pictures (the same gait, the phase in eighths), front and back walk/0-7 installed.
+  - scripts/villagers/villagers.gd `walk_frames(id)`: eight when the drawn files have `walk/7`, else four;
+    the frame by the ground walked over 4 * stride / n cells, so eight change twice as often over the same
+    two steps. tests/test_villagers.gd `_walk_frames`.
+  - villager3d_px.py `--specks` also clears a lone coloured dot on white cloth (a red dot on the apron).
+  - PROVENANCE.json (walk/4-7 added); docs/CHIBI3D.md.
+- Checked: the head the same picture as idle, moved at most 1 px, in all sixteen walk frames; a GIF at
+  the game's rate (12 a second) beside the old four (6 a second); `test_villagers`, `test_art_files`,
+  `test_talk`, `test_baths`, `test_relationships`: OK (0 failed); `test_view2d` failed once on "flat light:
+  the farmer is dressed in it" and passed on two reruns (it also passes on the commit before: not this
+  change); a headless smoke run in the village with no errors.
+- Left / next: the user's look in game; eight frames for Fumi and Haru if wanted.
+
 ## 2026-12-07 — Sayo's sandals: the ragged pixels behind them cut
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user (a picture of her back walk): stray, ragged pixels sticking out behind the sandals.
