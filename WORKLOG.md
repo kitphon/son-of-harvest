@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's arms held in closer
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Sayo's arms stand out too far; can they come in?
+- Done: tools/chibi3d_preview.gd `--arms-in=deg` turns both arm pivots in toward the body at the
+  shoulder (every pose, the walk's swing on top). Sayo's model rebuilt with scan.py as of 27a19d3 into
+  build/sayo3d_orig (without `--arms-in` it gives back her installed pictures: 0 px different in front
+  and back, idle and walk 1); rendered at 8, 14, 20 and 26 degrees; 20 picked (26 laid the sleeves over
+  the apron) and installed in art/sprites/villager/sayo/{front,back}/{idle/0,walk/0-3}.png;
+  PROVENANCE.json, docs/CHIBI3D.md.
+- Checked: the head rows (0-50) 0 px different from before in all ten frames; foot line unchanged
+  (front 125, back 125 idle); the sleeve and hand zoomed at 8x (no gaps or seams); facing as before (only
+  the arms moved); `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+- Left / next: the same option for Haru and the next villagers if theirs read too wide.
+
 ## 2026-12-07 — Haru as a 3D chibi from a scan, the third villager
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: go on (the next villager after Sayo, docs/CHIBI3D.md).

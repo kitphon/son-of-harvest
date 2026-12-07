@@ -76,6 +76,12 @@ Read it before starting another character in this style. The work log has the de
   the sandals' long soles. Keep every walk frame inside row 127.
   - The same script clears the scan's lone paint flecks on the face's skin (one on Sayo's cheek). Use
     `--keep` for a design with freckles, like Fumi's.
+- **Arms held in: `--arms-in=deg`** (tools/chibi3d_preview.gd) turns both arm pivots toward the body at
+  the shoulder in every pose. Sayo's scan held them out too far (the user): 20 degrees, compared beside
+  8, 14 and 26 (26 laid the sleeves over the apron). Her model is rebuilt with scan.py as of 27a19d3
+  (`git show 27a19d3:tools/blender/pixal3d_fix/scan.py`), which without `--arms-in` gives her installed
+  pictures back to the pixel; the later `cloth_hue` rule moves her red-brown sandals' faces, so don't
+  rebuild her with the new one.
 - **Haru, the third (2026-12-07).** The same steps with:
   ```
   YAW=-6 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.24 HEM_COLOUR=0.45,0.6,0.32 FEET_CAP=0.93,0.91,0.9     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/haru_trellis/raw.glb build/haru3d haru 2.50

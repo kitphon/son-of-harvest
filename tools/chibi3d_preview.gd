@@ -144,6 +144,7 @@ var last: Image
 var shader: Shader
 var ink_shader: Shader
 var to_light := Vector3.UP
+var arms_in := 0.0
 
 
 func _initialize() -> void:
@@ -156,6 +157,10 @@ func _initialize() -> void:
 			ORTHO = a.substr(8).to_float()
 		elif a.begins_with("--aim="):
 			aim = a.substr(6).to_float()
+		elif a.begins_with("--arms-in="):
+			# --arms-in=deg: both arms turned in toward the body by that much at the shoulder, in every
+			# pose (Sayo's held out too far, the user 2026-12-07)
+			arms_in = a.substr(10).to_float()
 		elif a == "--pose=bathe":
 			bathe = true
 		elif a == "--pose=towel":
@@ -391,6 +396,7 @@ func _pose(pose: String) -> void:
 		leg.position.y = max(0.0, 0.04 * cos(t) * s) if walking else 0.0
 		var arm: Node3D = arms[i]
 		arm.rotation_degrees.x = (-18.0 * sin(t) * s) if walking else 0.0
+		arm.rotation_degrees.z = -signf(arm.position.x) * arms_in
 	# the bob is one whole screen pixel, so the face lands on the same pixels, one row up
 	upper.position.y = (ORTHO / H / cos(deg_to_rad(PITCH))) * roundf(absf(sin(t))) if walking else 0.0
 	if towel:

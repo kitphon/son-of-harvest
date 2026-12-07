@@ -2034,71 +2034,71 @@
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
   },
   "villager/sayo/back/walk/0.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
   },
   "villager/sayo/back/walk/1.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
   },
   "villager/sayo/back/walk/2.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
   },
   "villager/sayo/back/walk/3.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'left' way"
   },
   "villager/sayo/front/idle/0.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
   },
   "villager/sayo/front/walk/0.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
   },
   "villager/sayo/front/walk/1.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
   },
   "villager/sayo/front/walk/2.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
   },
   "villager/sayo/front/walk/3.png": {
    "date": "2026-12-07",
    "design": "sayo.png (front view: views/sayo_front.png)",
    "engine": "3d",
-   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
-   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26, then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
+   "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user), then tools/villager3d_px.py (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px"
   },
   "villager/shige/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
