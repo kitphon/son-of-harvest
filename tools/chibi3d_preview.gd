@@ -55,7 +55,9 @@ uniform vec4 lit : source_color = vec4(0.988, 0.835, 0.706, 1.0);
 uniform vec4 mid : source_color = vec4(0.973, 0.769, 0.631, 1.0);
 uniform vec4 dark : source_color = vec4(0.933, 0.667, 0.557, 1.0);
 uniform vec4 rim : source_color = vec4(0.835, 0.588, 0.529, 1.0);
-uniform vec4 neck : source_color = vec4(0.882, 0.647, 0.569, 1.0);
+uniform vec4 neck : source_color = vec4(0.957, 0.761, 0.651, 1.0);
+uniform float rim_amount = 0.8;     // the pink toward the edges (none on the chest: it drew rings round it)
+uniform float neck_amount = 0.5;    // the chin's shadow (the user: the neck too dark at 0.85 of a deeper tone)
 uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
 varying vec3 wn;
 varying vec3 lp;
@@ -68,10 +70,10 @@ void fragment() {
 	vec3 c = mix(dark.rgb, mid.rgb, smoothstep(0.25, 0.55, d));
 	c = mix(c, lit.rgb, smoothstep(0.55, 0.85, d));
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	c = mix(c, rim.rgb, smoothstep(0.45, 0.95, edge) * 0.8);
+	c = mix(c, rim.rgb, smoothstep(0.45, 0.95, edge) * rim_amount);
 	// under the chin: the top of the shoulders in the middle, where the neck meets them
 	float under = smoothstep(0.30, 0.42, lp.y) * (1.0 - smoothstep(0.16, 0.30, abs(lp.x)));
-	c = mix(c, neck.rgb, under * 0.85);
+	c = mix(c, neck.rgb, under * neck_amount);
 	ALBEDO = c;
 }
 """
@@ -103,6 +105,8 @@ var fig: Node3D
 var legs := []
 var arms := []
 var upper: Node3D
+var chest_parts := []               # the bathe pose's chest: left out of the back views (from behind its
+                                    # edge showed through the shoulders as a light line)
 var ground: MeshInstance3D
 var jobs := []
 var wait := 0
@@ -245,6 +249,8 @@ func _process(_delta: float) -> bool:
 func _next() -> void:
 	var j: Array = jobs[0]
 	fig.rotation_degrees.y = WAYS[j[0]]
+	for b: Node3D in chest_parts:
+		b.visible = j[0] in ["down", "right", "front"]
 	_pose(j[1])
 	ground.visible = j[2]
 	wait = 4
@@ -330,6 +336,10 @@ func _pose(pose: String) -> void:
 # ---- the bathe pose (FigureArt._bathe's layout: the head and bare shoulders over the water, a towel
 # folded on the crown, the water across the picture's bottom rows) ----
 
+const CHEST_R := 0.13               # the chest's rounds: radius, apart, height under the chin, forward
+const CHEST_X := 0.13
+const CHEST_Y := -0.32
+const CHEST_Z := 0.25
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
 const SINK_PX := 35                 # how far the model is lowered, whole pixels (the face's pixels kept as in
                                     # the standing pictures): the shoulders' top about 12 px over the water
@@ -365,6 +375,19 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	shoulders.scale = Vector3(0.84, 0.9, 0.56)    # a SphereMesh is 1 across: radii 0.42, 0.45, 0.28
 	shoulders.position = Vector3(0.0, CHIN - 0.50, 0.0)   # widest about the waterline
 	holder.add_child(shoulders)
+	# her chest (the user): two soft rounds on the front of the shoulders, their lower half under the
+	# water, the same skin with no chin shadow; the shading alone draws them, no lines
+	var chest := skin.duplicate() as ShaderMaterial
+	chest.set_shader_parameter("neck_amount", 0.0)
+	chest.set_shader_parameter("rim_amount", 0.0)
+	for side in [-1.0, 1.0]:
+		var b := MeshInstance3D.new()
+		b.mesh = SphereMesh.new()
+		b.material_override = chest
+		b.scale = Vector3.ONE * CHEST_R * 2.0
+		b.position = Vector3(side * CHEST_X, CHIN + CHEST_Y, CHEST_Z)
+		holder.add_child(b)
+		chest_parts.append(b)
 	var towel := BoxMesh.new()
 	towel.size = Vector3(0.44, 0.03, 0.26)
 	var t := _part(towel, TOWEL)

@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: a lighter neck and a chest
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: her neck is a little too dark; give her a chest.
+- Done (tools/chibi3d_preview.gd, the bathe pose):
+  - The dark under the chin was the model's own soft chin line (a deep pink, about (205, 125, 118)),
+    which over the kimono reads as the chin's edge, plus the shoulders' chin shadow at 0.85 of a deep
+    tone. That shadow is now lighter, (244, 194, 166), at half strength (`neck_amount`), so the neck
+    reads as skin under the chin line.
+  - Her chest: two soft rounds on the front of the shoulders (CHEST_R 0.13, 0.13 apart each side,
+    0.32 under the chin, 0.25 forward), half under the water, in the same skin with no chin shadow and
+    no pink rim (`rim_amount` 0: the rim drew rings round them). The shading alone shapes them. They are
+    left out of the back views: from behind, an edge showed through the shoulders as a light line.
+  - Re-rendered and installed. The front irises are 1 px up (fumi_eyes_up.py --find).
+- Checked: neck and chest zoomed at 12x, front and back; in game at `--demo --map=sento_bath@start
+  --day=2 --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi's bare shoulders shaded like her face
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the body's detail and shades do not match the head's.
