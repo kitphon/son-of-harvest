@@ -10,6 +10,27 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's eyes looking up a little
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: in game Fumi seemed to look at the ground (the user). In the renders her irises fill the bottom
+  of each eye with the white above, and the game's camera looks down from above.
+- Done: tools/fumi_eyes_up.py moves each iris up 1 px inside its eye in her five front pictures.
+  - An eye pixel takes the iris from the pixel below it. An iris pixel with nothing below turns to that
+    eye's white. Lids, skin and outline stay as they were.
+  - The eyes' boxes are read off the idle picture. Each walk frame's bob is found by matching it to the
+    idle (walk 1 and 3: -1 row). PROVENANCE.json notes the edit.
+  - Tried first and dropped: moving the iris in the model's texture (orig.py). The edit caught the iris's
+    lighter rim and texels from the hair behind, leaving a ghost ring and specks. The model is kept as
+    it was.
+- Checked:
+  - Before / 1 px / 2 px compared at 8x. At 2 px the right iris runs into the lid and the eye looks
+    squashed, so 1 px is used.
+  - The face pixels are the same in idle and every walk frame after the bob: 0 differ.
+  - In game, `--demo --map=sakurazaka@teahouse --time=13:20 --weather=sunny`, frame 60: she looks
+    ahead.
+  - test_art_files: OK (0 failed).
+- Left / next: if the model is rendered again, run tools/fumi_eyes_up.py on the new front pictures.
+
 ## 2026-12-07 — Fumi's 3D sprites in the game
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: art/sprites/villager/fumi/{front,back}/{idle/0,walk/0-3}.png are now the passed 3D model

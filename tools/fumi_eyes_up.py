@@ -1,0 +1,90 @@
+"""Fumi's eyes looking up a little (the user, 2026-12-07): in the 3D model's renders her irises sit at
+the bottom of each eye with the white above, and from the game's camera above she seemed to look at the
+ground. In each front picture (art/sprites/villager/fumi/front/...) each iris is moved up UP pixels
+inside its eye: an eye pixel takes the iris from the pixel UP rows below it, and an iris pixel with no
+iris below it turns to the eye's white. Only the eye's white and iris pixels change: the lid lines, the
+skin and the outline stay. The eyes' boxes are read off the idle picture (tools/chibi3d_preview.gd
+--ortho=2.55 --aim=1.26, moved down 1 px); the walk frames' face is found by matching it to the idle's.
+
+  python -I tools/fumi_eyes_up.py [--up=1] <front picture> ...   (edits the pictures in place)
+"""
+import sys
+from PIL import Image
+
+# (x0, y0, x1, y1) inclusive, in the idle picture: the white and iris of each eye, lids outside
+EYES = [(30, 57, 36, 63), (47, 61, 53, 66)]
+FACE = (26, 50, 60, 70)        # the area matched to find a walk frame's face against the idle's
+
+
+def lum(p):
+    return (p[0] + p[1] + p[2]) / 3
+
+
+def sat(p):
+    return max(p[:3]) - min(p[:3])
+
+
+def is_iris(p):
+    return p[3] > 0 and lum(p) < 25
+
+
+def is_white(p):
+    return p[3] > 0 and lum(p) > 100 and sat(p) < 25
+
+
+def face_offset(img, ref):
+    """The rows the face stands above (minus) or below the idle picture's: the walk's bob."""
+    best = None
+    for dy in (-2, -1, 0, 1, 2):
+        diff = 0
+        for y in range(FACE[1], FACE[3]):
+            for x in range(FACE[0], FACE[2]):
+                if img.getpixel((x, y + dy)) != ref.getpixel((x, y)):
+                    diff += 1
+        if best is None or diff < best[0]:
+            best = (diff, dy)
+    return best[1], best[0]
+
+
+def eyes_up(img, dy, up):
+    src = img.copy()
+    changed = 0
+    for x0, y0, x1, y1 in EYES:
+        y0 += dy; y1 += dy
+        box = [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
+        eye = {q for q in box if is_iris(src.getpixel(q)) or is_white(src.getpixel(q))}
+        whites = sorted((src.getpixel(q) for q in eye if is_white(src.getpixel(q))), key=lum)
+        white = whites[len(whites) * 3 // 4]       # a well-lit white of this eye
+        for (x, y) in eye:
+            below = (x, y + up)
+            if below in eye and is_iris(src.getpixel(below)):
+                new = src.getpixel(below)
+            elif is_iris(src.getpixel((x, y))):
+                new = white
+            else:
+                continue
+            if new != src.getpixel((x, y)):
+                img.putpixel((x, y), new)
+                changed += 1
+    return changed
+
+
+def main():
+    up = 1
+    paths = []
+    for a in sys.argv[1:]:
+        if a.startswith("--up="):
+            up = int(a[5:])
+        else:
+            paths.append(a)
+    ref = Image.open(next(p for p in paths if "idle" in p)).convert("RGBA")
+    for p in paths:
+        img = Image.open(p).convert("RGBA")
+        dy, miss = face_offset(img, ref)
+        n = eyes_up(img, dy, up)
+        img.save(p)
+        print("%s: face %+d rows (%d px differ from the idle's), %d eye pixels changed" % (p, dy, miss, n))
+
+
+if __name__ == "__main__":
+    main()
