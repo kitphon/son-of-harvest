@@ -24,7 +24,8 @@ This file is for any coding agent. Claude Code also reads CLAUDE.md, which impor
 1. Read the top entries of WORKLOG.md (the last work, its results, anything **In progress**).
 2. Read ROADMAP.md → "Next up" for the task to take.
 3. Read docs/DESIGN.md (Thai) for the rules of the system you are touching.
-4. For anything about the look (art, models, light, camera), read docs/ART_DIRECTION.md.
+4. For anything about the look (art, models, light, camera), read docs/ART_DIRECTION.md. For a
+   villager made from a 3D model (Fumi's way), read docs/CHIBI3D.md first.
 5. For any English text the player sees, follow docs/STYLE_EN.md.
 
 ## Run and check

@@ -1,5 +1,7 @@
 # Art pipeline: drawn pictures in place of the code's
 
+A villager made from a 3D model instead of drawn (Fumi, 2026-12-07): docs/CHIBI3D.md.
+
 Every picture in the game is drawn by code today (`scripts/art/placeholder_art.gd` and the
 `*_art.gd` files it calls). This is the way in for real art, hand-drawn or made with an image
 generator (ComfyUI), one picture at a time. Started 2026-12-01 at the user's word.

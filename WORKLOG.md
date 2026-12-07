@@ -10,6 +10,38 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi's towel design for a scan, and the 3D chibi notes (In progress)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the towel body built from simple shapes is not consistent with the scanned kimono
+  model. They chose to make it the way the kimono one was made: a design picture first, then their own
+  image-to-3D run. They also asked for what we learned to be written down, so the next characters come
+  out as consistent as Fumi.
+- Done:
+  - tools/comfy_design_edit.py: edits a design picture with Qwen-Image-Edit-2509 on the user's ComfyUI.
+    It runs the workflow comfy_batch.py uses, with a prompt of our own and no pixel clean-up. Only our
+    jobs are queued.
+  - Fumi in a bath towel from her concept (build/concepts/villagers/fumi.png): three full sheets (seeds
+    1847444997-9) and front views from views/fumi_towel_front_*. The prompt changes only the clothes:
+    a white towel from under the arms to above the knees, bare shoulders, arms and legs, barefoot, the
+    tray and sandals gone. The face, hair, bun, red band, flower and proportions are kept. The user
+    picked front 1 (seed 1209870686), copied to build/concepts/villagers/views/fumi_towel_front.png
+    (build/ is git-ignored).
+  - docs/CHIBI3D.md: the whole Fumi pipeline. It covers the scan fixes (keep the scan's look, weld the
+    seams, simple remade parts), the render settings, the eyes, the bathe pose as the user settled it
+    (and the shapes they rejected), the lesson that simple shapes on a scanned head do not match, the way
+    to make another outfit, and the checks before showing a picture. AGENTS.md (before doing anything,
+    step 4) and docs/ART_PIPELINE.md point to it.
+- Checked: the designs looked over beside the concept (face, eyes, hair, bun, band, flower the same;
+  the three views in place). Nothing in the game changed in this commit.
+- **In progress / next:**
+  1. The user runs Pixal3D / TRELLIS.2 on build/concepts/villagers/views/fumi_towel_front.png and puts
+     the model at build/fumi_towel_trellis/raw.glb. This is their step: the model is not on the agents'
+     list.
+  2. In Blender: keep the passed head of build/fumi_orig/fumi.glb (bun, band, flower) and take the towel
+     body from the new scan. Weld it, split the arms and legs for the walk, and match the neck.
+  3. Render `idle` / `walk` with `:towel` in place of the capsule body now in the game, then redo the
+     bathe pose's shoulders from that body (docs/CHIBI3D.md).
+
 ## 2026-12-07 — Fumi in a bath towel from her 3D model (standing and walking)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: do Fumi's towel walk next. On the sento's bath map everyone goes wrapped in a towel
