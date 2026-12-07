@@ -59,6 +59,8 @@ uniform vec4 neck : source_color = vec4(0.957, 0.761, 0.651, 1.0);
 uniform float rim_amount = 0.8;     // the pink toward the edges (none on the chest: it drew rings round it)
 uniform float neck_amount = 0.5;    // the chin's shadow (the user: the neck too dark at 0.85 of a deeper tone)
 uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
+uniform float soften = 0.0;         // the normal bent this far toward up, the rim faded as much: a part lit
+                                    // like the shoulders' top beside it, with no seam where it meets them
 varying vec3 wn;
 varying vec3 lp;
 void vertex() {
@@ -66,11 +68,11 @@ void vertex() {
 	lp = VERTEX;
 }
 void fragment() {
-	float d = dot(normalize(wn), to_light) * 0.5 + 0.5;
+	float d = dot(normalize(mix(normalize(wn), vec3(0.0, 1.0, 0.0), soften)), to_light) * 0.5 + 0.5;
 	vec3 c = mix(dark.rgb, mid.rgb, smoothstep(0.25, 0.55, d));
 	c = mix(c, lit.rgb, smoothstep(0.55, 0.85, d));
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	c = mix(c, rim.rgb, smoothstep(0.45, 0.95, edge) * rim_amount);
+	c = mix(c, rim.rgb, smoothstep(0.45, 0.95, edge) * rim_amount * (1.0 - soften));
 	// under the chin: the top of the shoulders in the middle, where the neck meets them
 	float under = smoothstep(0.30, 0.42, lp.y) * (1.0 - smoothstep(0.16, 0.30, abs(lp.x)));
 	c = mix(c, neck.rgb, under * neck_amount);
@@ -336,16 +338,24 @@ func _pose(pose: String) -> void:
 # ---- the bathe pose (FigureArt._bathe's layout: the head and bare shoulders over the water, a towel
 # folded on the crown, the water across the picture's bottom rows) ----
 
-const CHEST_R := 0.15               # the chest's rounds: radius, apart, height under the chin, forward; only
-const CHEST_X := 0.12               # a little out of the body, so they read soft (further out, with the creases
-const CHEST_Y := -0.57              # between, they read as a muscled chest: the user)
-const CHEST_Z := 0.12
-const NECK_R := 0.08                # the neck's radius under the chin (was 0.11: the user, slimmer and more
-                                    # delicate), flaring at its foot into the shoulders (NECK_FLARE)
-const NECK_FLARE := 2.8
-const BODY_DROP := 0.75             # the body's middle under the chin (before BODY_SCALE): its top 0.3 under it, the slim neck between
+const CHEST_R := 0.13               # the chest's rounds: radius, apart, height under the chin, forward
+const CHEST_X := 0.13
+const CHEST_Y := -0.40
+const CHEST_Z := 0.25
+const CHEST_SOFTEN := 0.5           # their light bent toward the shoulders' (their edges drew stripes down from the
+                                    # neck, read as muscles: the user)
+const NECK_R := 0.11                # the neck's radius under the chin
+# the neck's shading soft (the user: soft and delicate, not muscled): its foot flaring into the shoulders
+# (no crease where they meet), a faint pink rim (a full one drew dark lines down its sides), and only a
+# faint chin shadow round its foot on the shoulders (half strength ringed it like a muscle)
+const NECK_FLARE := 1.6
+const NECK_RIM := 0.15
+const NECK_SOFTEN := 0.6            # its light bent toward the shoulders' (the cylinder's sides drew light and dark stripes)
+const SHOULDER_NECK := 0.15
+const SHOULDER_RY := 0.2            # the shoulders' half-height (before BODY_SCALE): flat, sloping out
+const SHOULDER_DROP := 0.38         # the shoulders' middle under the chin (before BODY_SCALE)
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
-const SINK_PX := 32                 # how far the model is lowered, whole pixels (the face's pixels kept as in
+const SINK_PX := 34                 # how far the model is lowered, whole pixels (the face's pixels kept as in
                                     # the standing pictures): the shoulders' top about 10 px over the water
 const BODY_SCALE := 0.8             # the shoulders and chest at 0.8 of the size first made (the user: her body
                                     # too big, then 0.6 too small; the head stays its standing size, 53 px)
@@ -375,20 +385,22 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	skin.shader.code = SKIN_SHADER
 	skin.set_shader_parameter("to_light", to_light)
 	shoulders.material_override = skin
-	# one smooth round body (pieces put together read as muscles: the user) set low enough under the chin
-	# for a slim neck to show between (one round straight under the chin read as a thick neck and big
-	# arms: the user)
-	shoulders.scale = Vector3(0.72, 0.9, 0.5) * BODY_SCALE   # a SphereMesh is 1 across: radii 0.36, 0.45, 0.25
-	shoulders.position = Vector3(0.0, CHIN - BODY_DROP * BODY_SCALE, 0.0)
+	# a slim neck down from the chin, then flat shoulders sloping out from it, their round foot over the
+	# water (the user's pick, 2026-12-07, after a straight body, one round body set low and a long neck
+	# were tried: the last "a long-necked ghost")
+	shoulders.scale = Vector3(0.84, SHOULDER_RY * 2.0, 0.5) * BODY_SCALE   # a SphereMesh is 1 across
+	skin.set_shader_parameter("neck_amount", SHOULDER_NECK)
+	shoulders.position = Vector3(0.0, CHIN - SHOULDER_DROP * BODY_SCALE, 0.0)
 	holder.add_child(shoulders)
 	var neck_mat := skin.duplicate() as ShaderMaterial
 	neck_mat.set_shader_parameter("neck_amount", 0.0)
-	neck_mat.set_shader_parameter("rim_amount", 0.25)   # soft: a full rim drew dark lines down its sides
+	neck_mat.set_shader_parameter("rim_amount", NECK_RIM)
+	neck_mat.set_shader_parameter("soften", NECK_SOFTEN)
 	var neck := MeshInstance3D.new()
 	var nm := CylinderMesh.new()
 	nm.top_radius = NECK_R
 	nm.bottom_radius = NECK_R * NECK_FLARE
-	nm.height = BODY_DROP * BODY_SCALE
+	nm.height = SHOULDER_DROP * BODY_SCALE + 0.1
 	neck.mesh = nm
 	neck.material_override = neck_mat
 	neck.position = Vector3(0.0, CHIN - nm.height * 0.5 + 0.08, 0.02)
@@ -398,6 +410,7 @@ func _bath_parts(scene: Node3D, holder: Node3D) -> void:
 	var chest := skin.duplicate() as ShaderMaterial
 	chest.set_shader_parameter("neck_amount", 0.0)
 	chest.set_shader_parameter("rim_amount", 0.0)
+	chest.set_shader_parameter("soften", CHEST_SOFTEN)
 	for side in [-1.0, 1.0]:
 		var b := MeshInstance3D.new()
 		b.mesh = SphereMesh.new()

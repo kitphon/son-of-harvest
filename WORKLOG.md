@@ -10,6 +10,25 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi in the bath: back to the flat shoulders, the neck's shading soft
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the slimmer neck was far worse, "a long-necked ghost". Go back to the shape in their
+  picture (the flat sloping shoulders of the first slim-neck try, before the straight body was added),
+  with the shading at the neck soft and delicate, not muscled.
+- Done (tools/chibi3d_preview.gd, the bathe pose):
+  - the shape as in that picture: the neck NECK_R 0.11, the flat shoulder cap 0.42 wide and 0.2 high
+    set 0.38 under the chin, its round foot over the water, the model lowered 34 px. The one low round
+    body, BODY_DROP and the long neck are gone.
+  - The stripes down from the neck came from the chest's edges, not the neck: a render without the
+    chest was smooth there. The chest sits lower (CHEST_Y -0.40, was -0.32), and its light is bent
+    toward the shoulders' (`soften` 0.5, a new SKIN_SHADER uniform that bends the normal toward up and
+    fades the rim), so it reads as a soft round, not a muscle.
+  - The neck: its foot flares into the shoulders (NECK_FLARE 1.6), a faint rim (0.15), its light softened
+    the same way (0.6). The chin shadow on the shoulders is down to 0.15.
+- Checked: the user's picture's shape and the new one side by side; renders with no chest and with no
+  neck to find the stripes; the neck zoomed at 14x; in game at `--demo --map=sento_bath@start --day=2
+  --weather=sunny --time=19:50 --flags=married_fumi,spouse=fumi`. test_art_files: OK (0 failed); test_baths: OK (0 failed);
+
 ## 2026-12-07 — Fumi in the bath: a slimmer, softer neck
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the skin at her neck smoother and softer, the neck smaller and more delicate, a
