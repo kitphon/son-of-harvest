@@ -58,6 +58,8 @@ func _walk_frames() -> void:
 	var was := ArtOverride.root
 	ArtOverride.root = ArtOverride.ROOT   # the drawn files are what decides
 	Villagers.clear_own()
+	check(Villagers.walk_frames("fumi", true) == 8 and Villagers.walk_frames("haru") == 8,
+		"walk frames: Fumi in her towel and Haru eight too")
 	check(Villagers.walk_frames("sayo") == 8 and Villagers.walk_frames("tome") == 4,
 		"walk frames: Sayo eight, Tome four (%d, %d)" % [Villagers.walk_frames("sayo"), Villagers.walk_frames("tome")])
 	var st := Villagers.stride()

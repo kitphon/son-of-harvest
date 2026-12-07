@@ -10,6 +10,26 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Fumi and Haru walk like Sayo (softer gait, eight frames)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, after seeing Fumi's and Haru's walks in game: make both like Sayo's.
+- Done:
+  - Fumi's kimono and towel walks and Haru's re-rendered with `--frames=8` and the softer gait (hem swing,
+    a 1 px sway, steps 0.10 / lift 0.03, arms 9 degrees); Fumi's feet in the design's white tabi, red
+    thong and brown sole (`--feet-white --sole --tabi-top`, as Sayo's); every steps' commands in
+    docs/CHIBI3D.md and PROVENANCE.json (walk/4-7 added, the towel's too).
+  - First checked the old steps still make the installed pictures: Fumi's kimono and towel 0 px
+    different in all ten.
+  - tools/fumi_eyes_up.py finds the face moved across as well as up (the sway).
+  - tools/chibi3d_preview.gd: the long hair's lag spares a dark green.
+  - scripts/villagers/villagers.gd `walk_frames(id, towel)`: the towel's own pictures decide in a towel.
+    tests/test_villagers.gd checks Fumi in her towel and Haru take eight.
+- Checked: the head the same picture as idle, moved, in all sixteen walk frames of each (Fumi and the
+  towel 0 px, Haru 0-1 px: the cheek fleck cleared where it moved); the idles' heads 0 px from before
+  (only the feet changed); feet zoomed in four walk frames each way; a GIF of all four at the game's
+  rate; `test_villagers`, `test_art_files`, `test_baths`, `test_talk`, `test_relationships`: OK (0 failed).
+- Left / next: the user's look in game.
+
 ## 2026-12-07 — Sayo walks in eight frames (smoother)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the walk looks jerky. At 3 cells a second and 0.5 cells a picture, four pictures

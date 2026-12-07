@@ -55,7 +55,7 @@ void vertex() {
 		v.z += gait_amp.x * sin(gait) * side * hem;
 		// long dark hair below the neck swings a little after the body (not the navy obi: red not under blue)
 		vec3 c = textureLod(tex, UV, 0.0).rgb;
-		if (max(c.r, max(c.g, c.b)) < 0.33 && c.r >= c.b) {
+		if (max(c.r, max(c.g, c.b)) < 0.33 && c.r >= c.b && c.g <= c.r + 0.04) {   // not a dark green (Haru's kimono)
 			float hang = smoothstep(gait_y.w, gait_y.z, v.y);
 			v.x -= gait_amp.z * cos(gait - 1.1) * hang;
 		}

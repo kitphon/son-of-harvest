@@ -106,6 +106,15 @@ Read it before starting another character in this style. The work log has the de
     once). Eight change 12 times a second over the same two steps; the game picks eight for a villager
     whose files have `walk/7` (Villagers.walk_frames), four for the rest.
   - `--specks` also clears a lone coloured dot on white cloth (the apron, the tabi).
+  - **Fumi and Haru the same (the user).** Fumi: `--frames=8 --gait=0.08,1,0.05,0.10,0.03,9
+    --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13`, then
+    `villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112` and
+    `tools/fumi_eyes_up.py --ref=<the front idle as made>` on the front pictures (it now finds the face
+    moved across by the sway too). Her towel walk from build/fumi_towel/fumi_towel.glb the same with no
+    hem swing (`--gait=0,1,0,...`); the game takes eight for the towel when `walk/7/towel.png` is there
+    (Villagers.walk_frames(id, towel)). Haru: `--gait-y=0.24,0.6,1.12,1.24` (no apron; the hem from her
+    socks), no feet paints (her design's straw sandals came out right). The long hair's lag spares a
+    dark green (Haru's kimono's shade read as hair).
   - `--tidy-feet=ROW` cuts ragged spurs under the feet (a run of one or two colour pixels with nothing
     under it, again until none is left), drops the ink left touching nothing and inks the new edge (the
     user: stray pixels behind Sayo's sandals in the back walk; Sayo: 112).

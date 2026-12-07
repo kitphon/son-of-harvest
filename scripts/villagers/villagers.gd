@@ -543,7 +543,7 @@ static func sprite_key(w: Dictionary) -> String:
 	var p := pose(w)
 	var frame := 0
 	if p == "walk":
-		var n := walk_frames(str(w.id))
+		var n := walk_frames(str(w.id), in_towel(w))
 		frame = int(w.walked / (stride() * 4.0 / n)) % n
 	elif p == "work":
 		frame = work_frame(w.worked)
@@ -568,10 +568,10 @@ static func sprite_key(w: Dictionary) -> String:
 ## How many walk pictures a cycle villager `id` has: eight when a drawn file has the eighth (Sayo's from
 ## her 3D model: four read as jerky, the user 2026-12-07), else four. The cycle still covers two steps
 ## over the same ground (4 * stride cells), so eight pictures change twice as often.
-static func walk_frames(id: String) -> int:
-	var key := "walk8:" + id
+static func walk_frames(id: String, towel := false) -> int:
+	var key := "walk8:%s:%s" % [id, towel]
 	if not _own.has(key):
-		_own[key] = ArtOverride.has_file("villager:%s:front:walk:7" % id)
+		_own[key] = ArtOverride.has_file("villager:%s:front:walk:7%s" % [id, ":towel" if towel else ""])
 	return 8 if _own[key] else 4
 
 

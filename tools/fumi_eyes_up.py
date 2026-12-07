@@ -37,17 +37,20 @@ def is_white(p):
 
 
 def face_offset(img, ref):
-    """The rows the face stands above (minus) or below the idle picture's: the walk's bob."""
+    """Where the face stands against the idle picture's: (columns, rows, pixels differing). The walk's
+    bob moves it up, the softer walk's sway (tools/chibi3d_preview.gd --gait) a pixel across, the bathe
+    pose sinks it 35 rows."""
     best = None
-    for dy in range(-2, 41):         # the walk's bob, or the bathe pose's sinking (35 rows)
-        diff = 0
-        for y in range(FACE[1], FACE[3]):
-            for x in range(FACE[0], FACE[2]):
-                if img.getpixel((x, y + dy)) != ref.getpixel((x, y)):
-                    diff += 1
-        if best is None or diff < best[0]:
-            best = (diff, dy)
-    return best[1], best[0]
+    for dy in range(-2, 41):
+        for dx in (-2, -1, 0, 1, 2):
+            diff = 0
+            for y in range(FACE[1], FACE[3]):
+                for x in range(FACE[0], FACE[2]):
+                    if img.getpixel((x + dx, y + dy)) != ref.getpixel((x, y)):
+                        diff += 1
+            if best is None or diff < best[0]:
+                best = (diff, dx, dy)
+    return best[1], best[2], best[0]
 
 
 def find_eyes(img):
@@ -82,11 +85,11 @@ def find_eyes(img):
     return sorted(boxes)
 
 
-def eyes_up(img, dy, up, boxes=EYES):
+def eyes_up(img, dy, up, boxes=EYES, dx=0):
     src = img.copy()
     changed = 0
     for x0, y0, x1, y1 in boxes:
-        y0 += dy; y1 += dy
+        y0 += dy; y1 += dy; x0 += dx; x1 += dx
         box = [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
         eye = {q for q in box if is_iris(src.getpixel(q)) or is_white(src.getpixel(q))}
         whites = sorted((src.getpixel(q) for q in eye if is_white(src.getpixel(q))), key=lum)
@@ -130,10 +133,10 @@ def main():
     ref = Image.open(ref_path or next(p for p in paths if "idle" in p)).convert("RGBA")
     for p in paths:
         img = Image.open(p).convert("RGBA")
-        dy, miss = face_offset(img, ref)
-        n = eyes_up(img, dy, up)
+        dx, dy, miss = face_offset(img, ref)
+        n = eyes_up(img, dy, up, dx=dx)
         img.save(p)
-        print("%s: face %+d rows (%d px differ from the idle's), %d eye pixels changed" % (p, dy, miss, n))
+        print("%s: face %+d columns %+d rows (%d px differ from the idle's), %d eye pixels changed" % (p, dx, dy, miss, n))
 
 
 if __name__ == "__main__":
