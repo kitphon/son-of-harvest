@@ -218,7 +218,7 @@ if ARM_TOP > 0 and BODY_HALF > 0:
     # face in the clothes' own hue is a sleeve's shaded inside, not hair: left on the body it showed as
     # a dark patch where the sleeve swung off it (Haru's green sleeves)
     hair_like = dark
-    if CLOTH:
+    if CLOTH and os.environ.get("SLEEVE_INSIDE", "1") != "0":     # 0: Sayo's (her hair's brown is near her pink's hue)
         _c = np.array([float(v) for v in CLOTH.split(",")])
         _raw = (col @ _c) / (np.linalg.norm(col, axis=1) * np.linalg.norm(_c) + 1e-9) > 0.97
         hair_like = dark & ~(cloth_hue(_c) | _raw)
@@ -231,7 +231,9 @@ if FEET_TOP > 0:
         # the kimono's own hem stays on the body (moved with a foot it showed as specks: Fumi's towel),
         # its dark underside too (Haru's)
         c = np.array([float(v) for v in CLOTH.split(",")])
-        m &= (np.linalg.norm(col - c, axis=1) > 0.22) & ~cloth_hue(c)
+        # FEET_HUE_BRIGHT: only faces at least that bright count by hue (Sayo's dark red-brown sandals
+        # are near her pink's hue; her shaded pink hem pieces went with the feet and showed in the walk)
+        m &= (np.linalg.norm(col - c, axis=1) > 0.22) & ~(cloth_hue(c) & (col.max(1) >= float(os.environ.get("FEET_HUE_BRIGHT", "0"))))
     fx = float(np.median(cent[m, 0])) if m.any() else 0.0    # between the feet
     grp[m & (cent[:, 0] > fx)] = 3
     grp[m & (cent[:, 0] <= fx)] = 4

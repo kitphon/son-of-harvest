@@ -33,9 +33,29 @@ uniform vec4 soft_key : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec3 soft_centre = vec3(0.0, 1.8, 0.0);
 uniform vec3 soft_radii = vec3(0.6, 0.6, 0.6);
 uniform vec4 whiten_to : source_color = vec4(0.973, 0.757, 0.631, 1.0);
+uniform vec4 feet_key : source_color = vec4(0.0, 0.0, 0.0, 0.0);   // --feet-white: this colour on a foot
+uniform vec4 feet_to : source_color = vec4(0.96, 0.95, 0.95, 1.0);  // is painted as the tabi's white
+uniform float gait_on = 0.0;        // --gait: the body's own mesh bent with the step (the head never)
+uniform float gait = 0.0;           // the step's phase, 0..TAU over the four walk frames
+uniform vec4 gait_y = vec4(0.15, 0.95, 1.12, 1.24);  // heights: the hem's foot, the hip, the chest, the neck
+uniform vec3 gait_amp = vec3(0.0);  // the hem's swing with the legs, (the sway: _pose), the long hair's lag
 varying vec3 wn;
 varying vec3 wp;
 void vertex() {
+	if (gait_on > 0.0) {
+		vec3 v = VERTEX;
+		// the hem over each leg goes forward and back with it (the +x foot steps forward by sin)
+		float side = clamp(v.x / 0.22, -1.0, 1.0);
+		float hem = 1.0 - smoothstep(gait_y.x, gait_y.y, v.y);
+		v.z += gait_amp.x * sin(gait) * side * hem;
+		// long dark hair below the neck swings a little after the body (not the navy obi: red not under blue)
+		vec3 c = textureLod(tex, UV, 0.0).rgb;
+		if (max(c.r, max(c.g, c.b)) < 0.33 && c.r >= c.b) {
+			float hang = smoothstep(gait_y.w, gait_y.z, v.y);
+			v.x -= gait_amp.z * cos(gait - 1.1) * hang;
+		}
+		VERTEX = v;
+	}
 	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -44,6 +64,10 @@ void fragment() {
 		discard;
 	}
 	vec3 c = base.rgb * texture(tex, UV).rgb;
+	// a foot the scan painted in the kimono's pattern (Sayo's): its tabi white, as the design's
+	if (feet_key.a > 0.0 && length(c - feet_key.rgb) < 0.3) {
+		c = feet_to.rgb;
+	}
 	// the bathe pose from a scanned towel body: the towel's white painted as skin (it is on her head)
 	if (whiten > 0.0 && max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)) < 0.12 && c.g > 0.45) {
 		c = whiten_to.rgb;
@@ -122,6 +146,17 @@ var soft_key := Color.BLACK
 var soft := 0.0
 var soft_head := Vector4(1.8, 0.6, 0.6, 0.6)
 var soft_mats := []
+# --gait=hem,sway,hair,step,lift,arm: a softer walk (the user: Sayo's walk looked odd, 2026-12-07): the
+# hem swinging with the legs, the hips swaying, long hair after them, longer and higher steps, a smaller
+# arm swing. Without it the old walk (Fumi's, Haru's pictures): steps 0.09 / 0.04, arms 18 degrees.
+var gait_amp := Vector3.ZERO
+var gait_step := 0.09
+var gait_lift := 0.04
+var gait_arm := 18.0
+var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
+var body_mats := []
+var feet_key := Color(0, 0, 0, 0)
+var cam_right := Vector3.RIGHT
 var bathe_scan := false
 var bathe_scan_scale := 1.0
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
@@ -161,6 +196,19 @@ func _initialize() -> void:
 			# --arms-in=deg: both arms turned in toward the body by that much at the shoulder, in every
 			# pose (Sayo's held out too far, the user 2026-12-07)
 			arms_in = a.substr(10).to_float()
+		elif a.begins_with("--gait="):
+			var g := a.substr(7).split(",")
+			gait_amp = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
+			gait_step = g[3].to_float()
+			gait_lift = g[4].to_float()
+			gait_arm = g[5].to_float()
+		elif a.begins_with("--feet-white="):
+			# --feet-white=r,g,b (stored sRGB): that colour on the feet (leg_L / leg_R) drawn as white tabi
+			var k := a.substr(13).split(",")
+			feet_key = Color(k[0].to_float(), k[1].to_float(), k[2].to_float(), 1.0)
+		elif a.begins_with("--gait-y="):
+			var g := a.substr(9).split(",")
+			gait_y = Vector4(g[0].to_float(), g[1].to_float(), g[2].to_float(), g[3].to_float())
 		elif a == "--pose=bathe":
 			bathe = true
 		elif a == "--pose=towel":
@@ -244,6 +292,15 @@ func _load(path: String) -> Node3D:
 			m.set_shader_parameter("soft_key", soft_key)
 			m.set_shader_parameter("soft_radii", Vector3(soft_head.y, soft_head.z, soft_head.w))
 			soft_mats.append(m)
+			var anc: Node = mi
+			while anc != null and not String(anc.name) in ["leg_L", "leg_R"]:
+				anc = anc.get_parent()
+			if anc != null and feet_key.a > 0.0:
+				m.set_shader_parameter("feet_key", feet_key)
+			if mi.name == "body":
+				body_mats.append(m)
+				m.set_shader_parameter("gait_y", gait_y)
+				m.set_shader_parameter("gait_amp", gait_amp)
 			if src != null:
 				m.set_shader_parameter("base", src.albedo_color)
 				if src.albedo_texture != null:
@@ -353,6 +410,7 @@ func _stage() -> void:
 	sv.add_child(cam)
 	# the light from the picture's upper left and toward the eye
 	var b := cam.transform.basis
+	cam_right = b.x
 	to_light = (-b.x * 0.55 + Vector3.UP * 0.75 + b.z * 0.55).normalized()
 	var sun := DirectionalLight3D.new()
 	sun.light_energy = 1.0
@@ -392,13 +450,22 @@ func _pose(pose: String) -> void:
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
 		var leg: Node3D = legs[i]
-		leg.position.z = (0.09 * sin(t) * s) if walking else 0.0
-		leg.position.y = max(0.0, 0.04 * cos(t) * s) if walking else 0.0
+		leg.position.z = (gait_step * sin(t) * s) if walking else 0.0
+		leg.position.y = max(0.0, gait_lift * cos(t) * s) if walking else 0.0
 		var arm: Node3D = arms[i]
-		arm.rotation_degrees.x = (-18.0 * sin(t) * s) if walking else 0.0
+		arm.rotation_degrees.x = (-gait_arm * sin(t) * s) if walking else 0.0
 		arm.rotation_degrees.z = -signf(arm.position.x) * arms_in
+	for m: ShaderMaterial in body_mats:
+		m.set_shader_parameter("gait_on", 1.0 if walking and gait_amp != Vector3.ZERO else 0.0)
+		m.set_shader_parameter("gait", t)
 	# the bob is one whole screen pixel, so the face lands on the same pixels, one row up
-	upper.position.y = (ORTHO / H / cos(deg_to_rad(PITCH))) * roundf(absf(sin(t))) if walking else 0.0
+	upper.position = Vector3(0.0, (ORTHO / H / cos(deg_to_rad(PITCH))) * roundf(absf(sin(t))) if walking else 0.0, 0.0)
+	# the sway onto the standing foot (the one going back): the whole body over the feet moved across the
+	# picture by whole pixels (gait_amp.y of them), so the face is the same picture, only moved, and
+	# nothing opens between the body and the sleeves (bending the mesh left dark specks there)
+	if walking and gait_amp.y != 0.0:
+		var px := -roundf(cos(t)) * gait_amp.y * ORTHO / H
+		upper.position += fig.basis.inverse() * cam_right * px
 	if towel:
 		towel_upper.position.y = upper.position.y
 		for i in 2:

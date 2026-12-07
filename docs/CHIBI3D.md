@@ -82,6 +82,20 @@ Read it before starting another character in this style. The work log has the de
   (`git show 27a19d3:tools/blender/pixal3d_fix/scan.py`), which without `--arms-in` gives her installed
   pictures back to the pixel; the later `cloth_hue` rule moves her red-brown sandals' faces, so don't
   rebuild her with the new one.
+- **A softer walk: `--gait=hem,sway,hair,step,lift,arm`** (tools/chibi3d_preview.gd; the user: Sayo's walk
+  looked odd). The old walk slid the feet 0.09 and swung the arms 18 degrees with the body still, so she
+  seemed to glide on the ground. Sayo's: `--gait=0.08,1,0.05,0.07,0.025,9 --gait-y=0.15,0.45,1.12,1.24`:
+  - the hem over each leg swings with it (the body mesh bent in the vertex shader below `gait-y`'s hip,
+    0.45: from 0.95 it bent the apron and opened pinholes by it);
+  - the sway onto the standing foot moves the whole body over the feet across the picture by whole pixels
+    (1), so the face is the same picture, moved; bending the body for it opened dark specks between the
+    body and the sleeves;
+  - long dark hair below the neck swings a little after it (0.05);
+  - steps 0.07, lift 0.025, arms 9 degrees. Longer steps (0.12-0.16) showed the feet's tops, which the
+    scan painted in the kimono's pattern: `--feet-white=<hem colour>` paints that colour on the feet as
+    the design's white tabi.
+  - `tools/villager3d_px.py --specks` clears lone near-black pinholes below the face.
+  - Without `--gait` the old walk (Fumi's and Haru's pictures).
 - **Haru, the third (2026-12-07).** The same steps with:
   ```
   YAW=-6 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.24 HEM_COLOUR=0.45,0.6,0.32 FEET_CAP=0.93,0.91,0.9     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/haru_trellis/raw.glb build/haru3d haru 2.50

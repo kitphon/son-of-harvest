@@ -10,6 +10,27 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Sayo's softer walk
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found Sayo's walk odd. Looked at: the feet slid 0.09 model units (about 0.07 of a cell)
+  while she moves a cell a step, under a hem to her ankles, so she seemed to glide; the body, hem and
+  hair stood still; the arms swung 18 degrees like marching.
+- Done:
+  - tools/chibi3d_preview.gd `--gait`, `--gait-y`, `--feet-white`: the hem swings with the legs (the body
+    mesh bent below the knees), a 1 px sway of the whole body over the feet onto the standing foot (whole
+    pixels: the face the same picture, moved), the long hair swinging after it, longer and lifted steps,
+    arms 9 degrees; the scan's pink on the feet painted as the design's white tabi.
+  - tools/villager3d_px.py `--specks`: lone near-black pinholes below the face cleared.
+  - tools/blender/pixal3d_fix/scan.py: `SLEEVE_INSIDE=0` and `FEET_HUE_BRIGHT` to keep the hue rules off a
+    model they misjudge (tried on Sayo and dropped: her model stays the 27a19d3 build).
+  - Sayo's ten pictures re-rendered and installed; PROVENANCE.json; docs/CHIBI3D.md.
+- Tried and dropped: steps 0.12-0.16 (the feet's pattern-painted tops), the sway and the hem bend made
+  by bending the mesh from the hip (pinholes by the sleeves and apron).
+- Checked: the head the same picture as idle in every frame, moved 1 px (0-1 px different after the
+  move); lone dark specks: 0-1 per frame below the face; feet and the hem zoomed; a before / after GIF;
+  `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+- Left / next: the user's look; the same walk for Fumi and Haru if wanted.
+
 ## 2026-12-07 — Sayo's arms held in closer
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Sayo's arms stand out too far; can they come in?
