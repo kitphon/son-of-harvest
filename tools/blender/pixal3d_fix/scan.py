@@ -201,18 +201,37 @@ if HAIR_GAIN:
             n.image = toned
     print("hair texels tinted", int(sel.sum()))
 CLOTH = os.environ.get("HEM_COLOUR", "")                  # the hem's colour, r,g,b in 0..1 (the kimono's)
+
+
+def cloth_hue(c):
+    """Faces in the clothes' own hue at any brightness (a shaded inside, a hem's dark underside): their
+    colour off grey points the way the hem's does. Grey, white and black have no hue and never match."""
+    ch = (col - col.mean(1, keepdims=True)) / (col.max(1, keepdims=True) + 1e-3)   # by brightness
+    cc = c - c.mean()
+    n = np.linalg.norm(ch, axis=1)
+    return (n > 0.08) & ((ch @ cc) / (n * np.linalg.norm(cc) + 1e-9) > float(os.environ.get("CLOTH_COS", "0.9")))
+
+
 grp = np.zeros(len(cent), np.int32)
 if ARM_TOP > 0 and BODY_HALF > 0:
-    # the sleeves and the hands, out past the body's sides, never the hair hanging beside them
-    m = (cent[:, 2] > ARM_BOT) & (cent[:, 2] < ARM_TOP) & (np.abs(cent[:, 0]) > BODY_HALF) & ~dark
+    # the sleeves and the hands, out past the body's sides, never the hair hanging beside them. A dark
+    # face in the clothes' own hue is a sleeve's shaded inside, not hair: left on the body it showed as
+    # a dark patch where the sleeve swung off it (Haru's green sleeves)
+    hair_like = dark
+    if CLOTH:
+        _c = np.array([float(v) for v in CLOTH.split(",")])
+        _raw = (col @ _c) / (np.linalg.norm(col, axis=1) * np.linalg.norm(_c) + 1e-9) > 0.97
+        hair_like = dark & ~(cloth_hue(_c) | _raw)
+    m = (cent[:, 2] > ARM_BOT) & (cent[:, 2] < ARM_TOP) & (np.abs(cent[:, 0]) > BODY_HALF) & ~hair_like
     grp[m & (cent[:, 0] > 0)] = 1
     grp[m & (cent[:, 0] < 0)] = 2
 if FEET_TOP > 0:
     m = cent[:, 2] < FEET_TOP
     if CLOTH:
-        # the kimono's own hem stays on the body (moved with a foot it showed as specks: Fumi's towel)
+        # the kimono's own hem stays on the body (moved with a foot it showed as specks: Fumi's towel),
+        # its dark underside too (Haru's)
         c = np.array([float(v) for v in CLOTH.split(",")])
-        m &= np.linalg.norm(col - c, axis=1) > 0.22
+        m &= (np.linalg.norm(col - c, axis=1) > 0.22) & ~cloth_hue(c)
     fx = float(np.median(cent[m, 0])) if m.any() else 0.0    # between the feet
     grp[m & (cent[:, 0] > fx)] = 3
     grp[m & (cent[:, 0] <= fx)] = 4
@@ -226,6 +245,16 @@ _cc = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in _cc]
 cap.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*_cc, 1.0)
 me.materials.append(cap)
 cap_i = len(me.materials) - 1
+# FEET_CAP r,g,b (stored sRGB): the caps where the feet are cut off, on the feet and the body, in the
+# feet's own colour when the cut runs through them (Haru's white socks: a green cap showed on them)
+feet_i = cap_i
+if os.environ.get("FEET_CAP"):
+    fcap = bpy.data.materials.new("feet_cap")
+    _fc = [float(v) for v in os.environ["FEET_CAP"].split(",")]
+    _fc = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in _fc]
+    fcap.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*_fc, 1.0)
+    me.materials.append(fcap)
+    feet_i = len(me.materials) - 1
 
 
 def split(group, name):
@@ -235,7 +264,7 @@ def split(group, name):
     loose(bm)
     res = bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
     for f in res["faces"]:
-        f.material_index = cap_i
+        f.material_index = feet_i if f.calc_center_median().z < FEET_TOP + 0.04 else cap_i
     m2 = bpy.data.meshes.new(name); bm.to_mesh(m2); bm.free()
     for mt in ob.data.materials:
         m2.materials.append(mt)

@@ -10,6 +10,27 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-07 — Haru as a 3D chibi from a scan, the third villager
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: go on (the next villager after Sayo, docs/CHIBI3D.md).
+- Done:
+  - The design's front view with a stray plant at its right edge painted out
+    (build/haru3d/haru_front_clean.png); the user's Pixal3D workflow run by the agent on it (texture
+    2048; the queue was empty) -> build/haru_trellis/raw.glb.
+  - tools/blender/pixal3d_fix/scan.py: `cloth_hue` (a face in the clothes' own hue at any brightness):
+    the sleeves' dark insides go with the arms (left on the body they showed as a dark patch in the back
+    walk), the hem's dark underside stays on the body; `FEET_CAP` colours the caps where the feet are
+    cut. Haru: YAW=-6 (sleeves' pivots level), FEET_TOP=0.24 through her white socks with white caps
+    (0.2 showed a green cap on the socks, 0.3 a dark strip under the hem), height 2.50.
+  - art/sprites/villager/haru/{front,back}/{idle/0,walk/0-3}.png from tools/chibi3d_preview.gd and
+    tools/villager3d_px.py (no shift: both ways on row 125; no flecks in the end); PROVENANCE.json.
+    The scan's own colours kept (the user's word on Sayo's hair).
+- Checked: a facing sheet (down lower left, right lower right, left upper left, up upper right) and all
+  ten frames at 3x; the face 0 px different across the walk (2-3 sleeve-edge pixels at the shoulder);
+  feet zoomed in four walk frames (no green or dark seams); in game `--demo --map=kaminoda --time=8:30
+  --talk=haru`; `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+- Left / next: the other villagers, one by one; Sayo's towel and bathe pictures.
+
 ## 2026-12-07 — Sayo's hair back to the scan's own colour
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: after the fixes the hair lost its layers in front and behind; go back to the version

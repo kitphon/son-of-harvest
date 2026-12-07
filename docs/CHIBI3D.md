@@ -76,6 +76,23 @@ Read it before starting another character in this style. The work log has the de
   the sandals' long soles. Keep every walk frame inside row 127.
   - The same script clears the scan's lone paint flecks on the face's skin (one on Sayo's cheek). Use
     `--keep` for a design with freckles, like Fumi's.
+- **Haru, the third (2026-12-07).** The same steps with:
+  ```
+  YAW=-6 BODY_HALF=0.36 ARM_BOT=0.55 ARM_TOP=1.22 FEET_TOP=0.24 HEM_COLOUR=0.45,0.6,0.32 FEET_CAP=0.93,0.91,0.9     blender -b --factory-startup --python tools/blender/pixal3d_fix/scan.py -- build/haru_trellis/raw.glb build/haru3d haru 2.50
+  ```
+  - Paint out anything beside the figure in the design before the scan (a plant at Haru's right edge:
+    build/haru3d/haru_front_clean.png).
+  - YAW from the sleeves' pivots: their y 0.13 / 0.03 at 0, level at -6.
+  - **A sleeve's shaded inside goes with the sleeve.** The hair test (dark faces stay on the body) also
+    kept the sleeves' dark green insides on the body; in the walk they showed as a dark patch where the
+    sleeve swung off. scan.py now leaves a dark face with the arm when it is in the clothes' own hue
+    (`cloth_hue`: its colour off grey, by brightness, points the hem's way; or its raw colour lies along
+    the hem's).
+  - **Cut the feet through the socks, not at the hem.** Cut at 0.2, the body's cap showed green on the
+    socks; at 0.3, the hem's dark underside went with the feet as a dark strip. At 0.24, with the caps
+    there in the socks' white (`FEET_CAP`), no seam shows. The hem's dark underside also stays on the
+    body by `cloth_hue`.
+  - No foot shift: front and back both stood on row 125. Her face is the same in every frame (0 px).
 - Measuring likeness against a scan:
   - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
     sweeping yaw and pitch.
