@@ -343,8 +343,8 @@ const CHEST_Z := 0.25
 const CHIN := 1.24                  # the model's height just under the chin: nothing of it drawn below
 const SINK_PX := 35                 # how far the model is lowered, whole pixels (the face's pixels kept as in
                                     # the standing pictures): the shoulders' top about 12 px over the water
-const BATHE_SCALE := 0.8            # sat in the bath she is drawn smaller (the user: too big beside the
-                                    # others): the head 42 px across, was 53; her chin kept on the same row
+const BATHE_SCALE := 0.7            # sat in the bath she is drawn smaller (the user, twice: too big beside
+                                    # the others): the head about 37 px across, was 53 standing
 const SURFACE := 120                # the water's lit ripple row (FigureArt: FOOT - 1, at four times)
 const TOWEL := Color("f2f0ea")      # FigureArt.TOWEL
 # the towel lies on the head's crown in front of the bun (the user: on the head, not on the bun), in
@@ -357,7 +357,10 @@ const BATH_RIPPLE := Color("a9dcd4")
 
 ## The bare shoulders under the head and the towel on the crown in front of the bun, and the body below the chin cut off.
 func _bath_parts(scene: Node3D, holder: Node3D) -> void:
-	var chin := CHIN - SINK_PX * ORTHO / H / cos(deg_to_rad(PITCH))   # the chin's height in the picture
+	# the chin's height in the picture: SINK_PX rows under the standing chin at 0.8, and the shoulders
+	# over the water shrinking with her below that (2 rows lower at 0.7)
+	var px := ORTHO / H / cos(deg_to_rad(PITCH))
+	var chin := CHIN - SINK_PX * px - roundf((0.8 - BATHE_SCALE) * 20.0) * px
 	holder.scale = Vector3.ONE * BATHE_SCALE
 	holder.position.y = chin - CHIN * BATHE_SCALE
 	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
