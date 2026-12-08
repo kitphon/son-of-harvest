@@ -154,6 +154,26 @@ Read it before starting another character in this style. The work log has the de
     there in the socks' white (`FEET_CAP`), no seam shows. The hem's dark underside also stays on the
     body by `cloth_hue`.
   - No foot shift: front and back both stood on row 125. Her face is the same in every frame (0 px).
+  - **Her arms turned in 20 degrees (`--arms-in=20`, the user: held out too far)**, as Sayo's, picked from
+    12 / 20 / 28. Turning them in left scraps of the sleeves' insides by the hands: `villager3d_px.py
+    --islands` clears bits standing apart from the figure (up to 12 pixels) and colour scraps held only by
+    the ink round them (up to 3), then the ink left touching nothing.
+  - **Her feet modelled, not the scan's (`--feet-model`, the user: the feet a mess).** What was tried, in
+    order, and turned down by the user:
+    1. the scan's feet painted flat by their shape (`--sandal`, `--sandal-v`: sock, toes, strap, sole by
+       height and place along the foot): still patchy, the strap not the design's V;
+    2. the feet drawn in 2D over the render, first by rules on each foot's own pixels (`--foot-marks` gives
+       the masks), then from a hand-made pixel picture of a foot: the strap read wrong, the shape boxy,
+       and a picture drawn facing the viewer did not turn with her (the facing must come from 3D);
+    3. modelled feet with the strap's ends in the air (a broken strap), then too thick, then over the
+       sole's rim, then standing up the far edge of the foot by the hem (seen from her left, no strap may
+       show on the far corner).
+    Kept: in place of each scan foot (hidden; its box gives the size) an oval sole (0.045 high), a
+    half-dome of sock over the heel and instep and the ankle up under the hem, a lower half-dome of bare
+    toes at the front, and a strap 0.03 thick from the toe post: on the near side (+x) an arch down to
+    the sole's top inside its rim, on the far side over the instep and into the sock. Built after the
+    figure is centred on the scan's feet (built before, it moved the whole picture). The body's own bits
+    of the feet below 0.24 that are not the hem's green are left out. The user: "acceptable".
 - Measuring likeness against a scan:
   - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
     sweeping yaw and pitch.

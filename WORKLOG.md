@@ -10,6 +10,28 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-08 — Haru's feet modelled and her arms turned in 20 degrees
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Haru's feet and sandals look a mess; later: she holds her arms out too far.
+- Done:
+  - tools/chibi3d_preview.gd `--feet-model`: each scan foot replaced by modelled parts on the leg (oval
+    sole, sock half-dome and ankle, toes, a thin V strap from the toe post: into the sole on the near
+    side, over the instep into the sock on the far side), so they step with the legs and turn with her.
+    Tried on the way and kept as options, unused: `--sandal` / `--sandal-v` (the scan's feet painted flat
+    by shape), `--foot-marks` (each foot in a flat colour, masks); a 2D foot drawer (tools/draw_feet.py)
+    was turned down and removed (it did not turn with her). docs/CHIBI3D.md lists the rounds.
+  - `--arms-in=20` (the user's pick of 12 / 20 / 28); tools/villager3d_px.py `--islands` clears the
+    sleeve scraps the turn leaves by her hands; `--feet-majority` (lone pixels on painted feet) kept as
+    an option.
+  - art/sprites/villager/haru/{front,back}/{idle/0,walk/0-7}.png re-rendered and installed;
+    PROVENANCE.json.
+- Checked: every frame's feet beside the old ones and close-ups, shown to the user over the rounds
+  ("acceptable"); the arms at three angles shown, 20 chosen; a facing sheet of the four ways (down lower
+  left, right lower right, left upper left, up upper right) and all sixteen walk frames; rows 0-56 (the
+  head) 0 px different from before; `test_villagers`, `test_art_files`: OK (0 failed).
+- Left / next: Shino's 3D model (her Pixal3D run is done: build/shino_trellis/raw.glb), then the fix in
+  Blender and her sprites.
+
 ## 2026-12-07 — Fumi's feet: no pink against the sole, the pink band kept
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, on Fumi's feet in game: pink pixels showing through into her shoes. The first try

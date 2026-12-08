@@ -132,6 +132,95 @@ def pink_off_sole(img, top):
     return out
 
 
+def feet_majority(img, top):
+    """Lone pixels on flat-painted feet, from row `top` down (Haru's --sandal: the scan's lumpy faces lit
+    two-tone and the body's bits of the feet left single sock or shade pixels in the toes, the user: a
+    mess): a pixel no 4-neighbour shares its colour with takes its neighbours' most common colour (the
+    ink and the clear left alone), twice over. Returns the pixels changed."""
+    w, h = img.size
+    px = img.load()
+    out = []
+    for _ in range(2):
+        ch = []
+        for y in range(top, h - 1):
+            for x in range(1, w - 1):
+                p = px[x, y]
+                if p[3] == 0 or p[:3] == INK:
+                    continue
+                nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                if any(q == p for q in nb):
+                    continue
+                cols = [q for q in nb if q[3] and q[:3] != INK]
+                if len(cols) < 2:
+                    continue
+                best = max(cols, key=cols.count)
+                if cols.count(best) >= 2:
+                    ch.append((x, y, best))
+        for x, y, c in ch:
+            px[x, y] = c
+        out += [(x, y) for x, y, _ in ch]
+    return out
+
+
+def islands(img, most=12):
+    """Small bits standing apart from the figure (8-way, at most `most` pixels): a scrap of a sleeve's
+    inside left behind when the arm turns in (Haru's --arms-in). Cleared. Returns the pixels cleared."""
+    w, h = img.size
+    px = img.load()
+    seen = set()
+    out = []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0 or (x, y) in seen:
+                continue
+            comp, todo = [], [(x, y)]
+            seen.add((x, y))
+            while todo:
+                a, b = todo.pop()
+                comp.append((a, b))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        q = (a + dx, b + dy)
+                        if 0 <= q[0] < w and 0 <= q[1] < h and q not in seen and px[q][3]:
+                            seen.add(q)
+                            todo.append(q)
+            if len(comp) <= most:
+                out += comp
+    for q in out:
+        px[q] = (0, 0, 0, 0)
+    # a scrap joined to the figure only by the ink round it: a few colour pixels with nothing but ink
+    # and clear round them, then the ink left touching no colour
+    col = lambda q: px[q][3] and px[q][:3] != INK
+    seen = set()
+    for y in range(h):
+        for x in range(w):
+            if not col((x, y)) or (x, y) in seen:
+                continue
+            comp, todo = [], [(x, y)]
+            seen.add((x, y))
+            while todo:
+                a, b = todo.pop()
+                comp.append((a, b))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        q = (a + dx, b + dy)
+                        if 0 <= q[0] < w and 0 <= q[1] < h and q not in seen and col(q):
+                            seen.add(q)
+                            todo.append(q)
+            if len(comp) <= 3:
+                for q in comp:
+                    px[q] = (0, 0, 0, 0)
+                out += comp
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] and px[x, y][:3] == INK and not any(
+                    0 <= x + dx < w and 0 <= y + dy < h and col((x + dx, y + dy))
+                    for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                px[x, y] = (0, 0, 0, 0)
+                out.append((x, y))
+    return out
+
+
 def main(argv):
     src, dst = argv[0], argv[1]
     down = {"front": 0, "back": 0}
@@ -163,6 +252,11 @@ def main(argv):
             for a in argv:
                 if a.startswith("--pink-off-sole="):
                     print("  pink off the sole", len(pink_off_sole(o, int(a.split("=")[1]))))
+            for a in argv:
+                if a.startswith("--feet-majority="):
+                    print("  feet majority", len(feet_majority(o, int(a.split("=")[1]))))
+            if "--islands" in argv:
+                print("  islands", len(islands(o)))
             for x, y, c in fl:
                 o.putpixel((x, y), c)
             print("%s %s: down %d, %d flecks %s" % (way, path, d, len(fl), [(x, y) for x, y, _ in fl][:12]))

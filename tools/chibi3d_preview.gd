@@ -41,6 +41,17 @@ uniform vec3 thong = vec3(0.0);       // --thong=to,from,lift: the straps drawn 
 uniform float thong_dir = 1.0;        // which way along z the toes point
 varying vec3 lp;
 uniform float thong_pink = 0.0;
+// --sandal=toe_from,toe_top,strap_from,strap_to (with --sole): a foot drawn in flat parts by its shape, not
+// the scan's paint (Haru's: the user, her feet a mess): the sole below sole_y, the bare toes at the front
+// (u from toe_from, up to toe_top over the sole), the strap across them (u strap_from..strap_to), the
+// rest the sock's white
+uniform vec4 sandal = vec4(0.0);
+uniform vec3 sandal_v = vec3(0.0);   // --sandal-v=post,side,width: the strap a V as the design's (the user)
+uniform float sandal_body = 0.0;
+uniform vec3 foot_mark = vec3(-1.0);   // --foot-marks: each foot one flat colour (masks for drawing the feet by hand)   // on the body: its bits of the feet below tabi_top (not the hem's green) the sock
+uniform vec4 toe_col : source_color = vec4(0.96, 0.75, 0.66, 1.0);
+uniform vec4 strap_col : source_color = vec4(0.72, 0.53, 0.3, 1.0);
+uniform vec4 sock_col : source_color = vec4(0.93, 0.91, 0.9, 1.0);
 uniform vec3 thong_col = vec3(0.85, 0.11, 0.16);
 uniform float hem_inside = -1.0;   // --hem-inside=h: the body's near-black texels below h in the hem's shade
 uniform float sole_y = -1.0;        // --sole: a foot below this height is the sandal's sole, in its colour
@@ -81,7 +92,28 @@ void fragment() {
 	// over the sole: deep reds are the thong, in the design's red; the rest of the pinks the tabi's white
 	// (in linear colour: the thong is the design's (237, 94, 111); the scan's near-black there, the thong's
 	// shadow, read as a dark stripe across the foot when it stepped out, the user: the tabi in shade)
-	if (thong.x > 0.0 && feet_key.a > 0.0 && ly < tabi_top) {
+	if (sandal_body > 0.0 && ly < tabi_top && !(c.g > c.r * 1.15 && c.g > c.b * 1.15)) {
+		// the scan's bits of the feet left on the body: specks of sock over the toes, so left out
+		discard;
+	} else if (sandal.y > 0.0 && foot_box.y > foot_box.x) {
+		float u = (lp.z - foot_box.z) / (foot_box.w - foot_box.z);
+		u = thong_dir > 0.0 ? u : 1.0 - u;                       // 0 the heel, 1 the toe
+		c = sock_col.rgb;
+		if (sandal_v.z > 0.0) {
+			// --sandal-v: the toe post at the foot's front middle (post of its length), the two straps
+			// back from it to the foot's sides (side of its length); the toes ahead of the V, low, are
+			// bare; the strap over them and the sock behind
+			float v = (lp.x - foot_box.x) / (foot_box.y - foot_box.x);
+			float line = sandal_v.x - (sandal_v.x - sandal_v.y) * min(abs(v - 0.5) * 2.0, 1.0);
+			if (abs(u - line) < sandal_v.z && ly > sole_y) {
+				c = strap_col.rgb;
+			} else if (u > line && ly < sole_y + sandal.y) {
+				c = toe_col.rgb;
+			}
+		} else if (u >= sandal.x && ly < sole_y + sandal.y) {
+			c = (u >= sandal.z && u <= sandal.w) ? strap_col.rgb : toe_col.rgb;
+		}
+	} else if (thong.x > 0.0 && feet_key.a > 0.0 && ly < tabi_top) {
 		// --thong: the scan's thong was scattered red dots (bright red they read as a mess, the user):
 		// the whole foot the tabi's white, and the straps drawn on it, the same place in every frame
 		c = feet_to.rgb;
@@ -120,6 +152,13 @@ void fragment() {
 	// a scan's shell may have faces wound either way: drawn from both sides, lit by the side seen
 	float d = dot(normalize(wn), to_light) * (FRONT_FACING ? 1.0 : -1.0);
 	ALBEDO = d > 0.0 ? c : c * shade;
+	// --sandal: the painted feet in one light, the scan's lumpy faces left two-tone specks on them
+	if (sandal.y > 0.0 && foot_box.y > foot_box.x) {
+		ALBEDO = c;
+	}
+	if (foot_mark.r >= 0.0) {
+		ALBEDO = foot_mark;
+	}
 	// --soft-key: texels of one colour (a scan's evened hair) lit as a smooth round head, the normal
 	// taken from the head's middle out to the point (soft_centre, soft_radii), shaded gradually: by
 	// the scan's own lumpy normals the hard edge left patches of shade on Sayo's hair, one in the dent
@@ -207,6 +246,10 @@ var sole := Vector4(-1, 0, 0, 0)
 var tabi_top := 100.0
 var hem_inside := -1.0
 var thong_v := Vector3.ZERO
+var sandal_v := Vector3.ZERO   # --sandal-v=post,side,width
+var feet_model := false   # --feet-model: the scan's feet replaced by modelled sock, toes, V strap and sole
+var foot_marks := false   # --foot-marks: leg_L red, leg_R blue, flat
+var sandal := Vector4.ZERO   # --sandal=toe_from,toe_top,strap_from,strap_to
 var thong_pink := false   # --thong-pink: the feet's reds and their near-black the first light pink
 var thong_dir := 1.0
 var body_clip := 0.0     # --body-clip=h: nothing of the body (not the feet) drawn below h
@@ -276,6 +319,16 @@ func _initialize() -> void:
 			tabi_top = a.substr(11).to_float()
 		elif a.begins_with("--frames="):
 			walk_frames = a.substr(9).to_int()
+		elif a == "--feet-model":
+			feet_model = true
+		elif a == "--foot-marks":
+			foot_marks = true
+		elif a.begins_with("--sandal-v="):
+			var k := a.substr(11).split(",")
+			sandal_v = Vector3(k[0].to_float(), k[1].to_float(), k[2].to_float())
+		elif a.begins_with("--sandal="):
+			var k := a.substr(9).split(",")
+			sandal = Vector4(k[0].to_float(), k[1].to_float(), k[2].to_float(), k[3].to_float())
 		elif a.begins_with("--sole="):
 			# --sole=height,r,g,b (colour stored sRGB): the feet below that height drawn as the sole
 			var k := a.substr(7).split(",")
@@ -379,6 +432,8 @@ func _load(path: String) -> Node3D:
 					# while the feet stepped, a brown patch between them (Sayo's, the user)
 					m.set_shader_parameter("clip_y", body_clip)
 				m.set_shader_parameter("feet_key", feet_key)
+				if sandal != Vector4.ZERO or feet_model:
+					m.set_shader_parameter("sandal_body", 1.0)
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
 			if anc != null and feet_key.a > 0.0:
@@ -391,6 +446,14 @@ func _load(path: String) -> Node3D:
 					m.set_shader_parameter("foot_box", Vector4(box.position.x, box.end.x, box.position.z, box.end.z))
 					m.set_shader_parameter("thong", thong_v)
 					m.set_shader_parameter("thong_dir", thong_dir)
+			if anc != null and foot_marks:
+				m.set_shader_parameter("foot_mark", Vector3(1, 0, 0) if String(anc.name) == "leg_L" else Vector3(0, 0, 1))
+			if anc != null and sandal != Vector4.ZERO:
+				var fb := mi.get_aabb()
+				m.set_shader_parameter("foot_box", Vector4(fb.position.x, fb.end.x, fb.position.z, fb.end.z))
+				m.set_shader_parameter("sandal", sandal)
+				m.set_shader_parameter("sandal_v", sandal_v)
+				m.set_shader_parameter("thong_dir", thong_dir)
 			if anc != null and sole.x > 0.0:
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
@@ -421,6 +484,10 @@ func _load(path: String) -> Node3D:
 			first = false
 	if not first:
 		scene.position = Vector3(-feet.get_center().x, 0.0, -feet.get_center().z)
+	# after the turn's centre is taken from the scan's feet, so the figure stands where it did
+	if feet_model:
+		for leg: Node3D in legs:
+			_model_foot(leg)
 	var holder := Node3D.new()
 	holder.add_child(scene)
 	if bathe:
@@ -428,6 +495,102 @@ func _load(path: String) -> Node3D:
 	elif towel:
 		_towel_parts(scene, holder)
 	return holder
+
+
+## --feet-model: a foot made of simple shapes in place of the scan's (Haru's: the scan's feet were lumps
+## painted in patches, the user: a mess; drawn over in 2D they no longer turned with her, the user): an
+## oval sole, the sock over the heel and the ankle, the bare toes at the front, a V strap from the toe post
+## back to the sole's sides, as her design. Built in the leg's own space on the scan foot's box, so it
+## steps with the leg and turns with the figure. The toes point +z (the figure's front).
+const FOOT_SOCK := Color8(238, 235, 232)
+const FOOT_SKIN := Color8(246, 196, 170)
+const FOOT_STRAP := Color8(196, 146, 84)
+const FOOT_SOLE := Color8(104, 66, 46)
+
+
+func _model_foot(leg: Node3D) -> void:
+	var mi := leg as MeshInstance3D
+	var box: AABB = mi.get_aabb() if mi != null and mi.mesh != null else AABB(Vector3(-0.13, 0, -0.18), Vector3(0.26, 0.27, 0.37))
+	for c: MeshInstance3D in leg.find_children("*", "MeshInstance3D", true, false):
+		c.visible = false
+	if mi != null:
+		mi.mesh = null
+	var w := box.size.x
+	var l := box.size.z
+	var cx := box.get_center().x
+	var cz := box.get_center().z
+	var sole_h := 0.045
+	# the sole: a flat oval, the full foot's length
+	_foot_part(leg, _cyl(0.5, 0.5, 1.0), Vector3(cx, sole_h * 0.5, cz), Vector3(w * 0.92, sole_h, l * 0.98), FOOT_SOLE)
+	# the bare toes: a low half-dome at the front, on the sole
+	_foot_part(leg, _sphere(true), Vector3(cx, sole_h, cz + l * 0.24), Vector3(w * 0.74, 0.12, l * 0.44), FOOT_SKIN)
+	# the sock: the heel and instep a half-dome, then the ankle up under the hem
+	_foot_part(leg, _sphere(true), Vector3(cx, sole_h, cz - l * 0.1), Vector3(w * 0.84, 0.24, l * 0.62), FOOT_SOCK)
+	_foot_part(leg, _cyl(0.5, 0.5, 1.0), Vector3(cx, 0.2, cz - l * 0.12), Vector3(w * 0.66, 0.32, w * 0.66), FOOT_SOCK)
+	# the strap: a V from the toe post (front, between the big toe and the next) up over the foot's sides
+	# and down into the sole there (the user: ends left in the air read as a broken strap), thin
+	var post := Vector3(cx - w * 0.04, sole_h + 0.03, cz + l * 0.45)
+	for side in [-1.0, 1.0]:
+		# each side an arch over the foot: a curve from the post to the sole's edge, lifted in the middle
+		# its foot on the sole's top, inside the rim (the user: strap pixels over the sole)
+		var foot_of := Vector3(cx + side * w * 0.38, sole_h + 0.016, cz + l * 0.0)
+		var lift := Vector3(cx + side * w * 0.3, sole_h + 0.085, cz + l * 0.16)
+		if side < 0.0:
+			# the far side (-x, away from the camera in the front picture): over the instep's top and
+			# down into the sock there, hidden; along the foot's edge it stood up by the hem as a stray
+			# strap end (the user: seen from the left, no strap on the far corner)
+			foot_of = Vector3(cx - w * 0.22, sole_h + 0.02, cz + l * 0.02)
+			lift = Vector3(cx - w * 0.1, sole_h + 0.1, cz + l * 0.2)
+		var prev := post
+		for k in range(1, 7):
+			var t := k / 6.0
+			var q := post.lerp(lift, t).lerp(lift.lerp(foot_of, t), t)
+			_strap(leg, prev, q, k < 6)
+			prev = q
+
+
+## One straight piece of strap from a to b, thin.
+func _strap(leg: Node3D, a: Vector3, b: Vector3, overlap := true) -> void:
+	var along := b - a
+	var up := Vector3.UP if absf(along.normalized().y) < 0.95 else Vector3.FORWARD
+	var bas := Basis.looking_at(along.normalized(), up)
+	var part := _foot_part(leg, BoxMesh.new(), Vector3.ZERO, Vector3.ONE, FOOT_STRAP)
+	# pieces overlap at their joints; the last stops at its end, on the sole, not past it
+	var extra := 0.024 if overlap else 0.0
+	part.transform = Transform3D(bas * Basis.from_scale(Vector3(0.03, 0.03, along.length() + extra)), (a + b) * 0.5 - along.normalized() * extra * 0.25 * (0.0 if overlap else 1.0))
+
+
+func _cyl(top: float, bottom: float, height: float) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = top
+	c.bottom_radius = bottom
+	c.height = height
+	c.radial_segments = 24
+	return c
+
+
+func _sphere(half := false) -> SphereMesh:
+	var sp := SphereMesh.new()
+	sp.radius = 0.5
+	sp.height = 0.5 if half else 1.0
+	sp.is_hemisphere = half
+	sp.radial_segments = 24
+	sp.rings = 12
+	return sp
+
+
+func _foot_part(leg: Node3D, mesh: Mesh, at: Vector3, size: Vector3, col: Color) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.position = at
+	part.scale = size
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	m.set_shader_parameter("to_light", to_light)
+	m.set_shader_parameter("base", col)
+	part.material_override = m
+	leg.add_child(part)
+	return part
 
 
 ## A mesh's box in `top`'s space (the nodes are not in the tree yet: the transforms multiplied up).
