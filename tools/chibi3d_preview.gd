@@ -48,6 +48,15 @@ uniform float thong_pink = 0.0;
 uniform vec4 sandal = vec4(0.0);
 uniform vec3 sandal_v = vec3(0.0);   // --sandal-v=post,side,width: the strap a V as the design's (the user)
 uniform float sandal_body = 0.0;
+// --body-warm=lo,hi,r,g,b: on the body between those heights, warm texels (red over blue) in the kimono's
+// colour (Shino's: the scan's skin-brown under the sleeves showed by her hand as the arm swung)
+uniform vec2 warm_band = vec2(-1.0);
+// --hands-flat=skin r,g,b,dye r,g,b (stored sRGB): on the arms, the hand's skin one colour and the dyed
+// fingertips another (Shino's: the scan's hands were blotched with the indigo, the user: a mess)
+uniform float hands_flat = 0.0;
+uniform vec4 hand_skin : source_color = vec4(0.96, 0.78, 0.7, 1.0);
+uniform vec4 hand_dye : source_color = vec4(0.16, 0.27, 0.78, 1.0);
+uniform vec4 warm_to : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec3 foot_mark = vec3(-1.0);   // --foot-marks: each foot one flat colour (masks for drawing the feet by hand)   // on the body: its bits of the feet below tabi_top (not the hem's green) the sock
 uniform vec4 toe_col : source_color = vec4(0.96, 0.75, 0.66, 1.0);
 uniform vec4 strap_col : source_color = vec4(0.72, 0.53, 0.3, 1.0);
@@ -92,6 +101,16 @@ void fragment() {
 	// over the sole: deep reds are the thong, in the design's red; the rest of the pinks the tabi's white
 	// (in linear colour: the thong is the design's (237, 94, 111); the scan's near-black there, the thong's
 	// shadow, read as a dark stripe across the foot when it stepped out, the user: the tabi in shade)
+	if (hands_flat > 0.0) {
+		if (c.r > 0.3 && c.r > c.b) {
+			c = hand_skin.rgb;
+		} else if (c.b > 0.25 && c.b > c.r * 2.0) {
+			c = hand_dye.rgb;
+		}
+	}
+	if (ly > warm_band.x && ly < warm_band.y && c.r > c.b + 0.02) {
+		c = warm_to.rgb;
+	}
 	if (sandal_body > 0.0 && ly < tabi_top && !(c.g > c.r * 1.15 && c.g > c.b * 1.15)) {
 		// the scan's bits of the feet left on the body: specks of sock over the toes, so left out
 		discard;
@@ -247,6 +266,8 @@ var tabi_top := 100.0
 var hem_inside := -1.0
 var thong_v := Vector3.ZERO
 var sandal_v := Vector3.ZERO   # --sandal-v=post,side,width
+var hands_flat := []   # --hands-flat=r,g,b,r,g,b: skin, dye
+var body_warm := []   # --body-warm=lo,hi,r,g,b
 var feet_model := false   # --feet-model: the scan's feet replaced by modelled sock, toes, V strap and sole
 var foot_marks := false   # --foot-marks: leg_L red, leg_R blue, flat
 var sandal := Vector4.ZERO   # --sandal=toe_from,toe_top,strap_from,strap_to
@@ -319,6 +340,10 @@ func _initialize() -> void:
 			tabi_top = a.substr(11).to_float()
 		elif a.begins_with("--frames="):
 			walk_frames = a.substr(9).to_int()
+		elif a.begins_with("--hands-flat="):
+			hands_flat = Array(a.substr(13).split(",")).map(func(v): return float(v))
+		elif a.begins_with("--body-warm="):
+			body_warm = Array(a.substr(12).split(",")).map(func(v): return float(v))
 		elif a == "--feet-model":
 			feet_model = true
 		elif a == "--foot-marks":
@@ -457,6 +482,17 @@ func _load(path: String) -> Node3D:
 			if anc != null and sole.x > 0.0:
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
+			if hands_flat.size() == 6:
+				var arm_anc: Node = mi
+				while arm_anc != null and not String(arm_anc.name) in ["arm_L", "arm_R"]:
+					arm_anc = arm_anc.get_parent()
+				if arm_anc != null:
+					m.set_shader_parameter("hands_flat", 1.0)
+					m.set_shader_parameter("hand_skin", Color(hands_flat[0], hands_flat[1], hands_flat[2]))
+					m.set_shader_parameter("hand_dye", Color(hands_flat[3], hands_flat[4], hands_flat[5]))
+			if mi.name == "body" and body_warm.size() == 5:
+				m.set_shader_parameter("warm_band", Vector2(body_warm[0], body_warm[1]))
+				m.set_shader_parameter("warm_to", Color(body_warm[2], body_warm[3], body_warm[4]))
 			if mi.name == "body":
 				body_mats.append(m)
 				m.set_shader_parameter("gait_y", gait_y)

@@ -10,6 +10,25 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-08 — Shino as a 3D chibi from a scan, the fourth villager
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: go on (the next villager, docs/CHIBI3D.md); then on the arms and hands.
+- Done:
+  - The user's Pixal3D workflow run by the agent on her front view (texture 2048; the queue was empty)
+    -> build/shino_trellis/raw.glb; fixed by scan.py (YAW=12, height 2.36: her bun inside the picture).
+  - tools/chibi3d_preview.gd `--body-warm` (warm texels on the body by the hands in the kimono's
+    colour) and `--hands-flat` (the arms' skin and dye one colour each); tools/villager3d_px.py
+    `--blue-in-skin` (blue pixels inside a hand to skin).
+  - art/sprites/villager/shino/{front,back}/{idle/0,walk/0-7}.png from the render (eight walk frames, the
+    softer gait, the arms in 20 degrees), in place of the drawn set; PROVENANCE.json.
+- Shown to the user and changed at their word: the arms in 20 degrees (of 0 / 10 / 20), the hands
+  cleaned, then the indigo taken off the fingers.
+- Checked: a facing sheet (down lower left, right lower right, left upper left, up upper right); the
+  face in all nine front frames zoomed (the same eyes, nose and mouth); the walk sheet; size beside
+  Sayo, Fumi and Haru; the bun inside the picture in every frame (top row 2), the feet on row 125;
+  `test_villagers`, `test_art_files`: OK (0 failed); a headless run of `--demo --map=town` with no errors.
+- Left / next: the other villagers, one by one; Sayo's towel and bathe pictures.
+
 ## 2026-12-08 — Haru's feet modelled and her arms turned in 20 degrees
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Haru's feet and sandals look a mess; later: she holds her arms out too far.

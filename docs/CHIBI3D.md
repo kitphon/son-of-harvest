@@ -174,6 +174,18 @@ Read it before starting another character in this style. The work log has the de
     the sole's top inside its rim, on the far side over the instep and into the sock. Built after the
     figure is centred on the scan's feet (built before, it moved the whole picture). The body's own bits
     of the feet below 0.24 that are not the hem's green are left out. The user: "acceptable".
+- **Shino, the fourth (2026-12-08).** The same steps (build/shino3d/run.sh) with:
+  - `YAW=12`: at 0 her left eye sat on the face's edge under the bangs and the front read one-eyed; 18
+    and 24 looked straight at the viewer (wrong for down); 12 shows both eyes, facing lower left.
+  - Height 2.36, not 2.50: her bun stood out of the picture's top (2.40 still cut it on row 0); her
+    head is 53 px wide against Haru's 57. Feet on row 125: `--front-down=2 --back-down=1`.
+  - `--arms-in=20` from the start. Only the sleeves' ends and the hands split off as the arms.
+  - `--body-warm=0.3,1.0,<navy>`: the scan's skin-brown on the body under the sleeves showed by her hand
+    as the arm swung; warm texels there take the kimono's navy.
+  - The hands (the user: a mess, then: take the blue off them): `--hands-flat=<skin>,<skin>` paints the
+    arms' skin and the design's indigo-dyed fingertips one skin colour (the face's, (250, 196, 177));
+    `villager3d_px.py --blue-in-skin=80` turns the blue pixels left inside a hand (three or four skin
+    neighbours) to skin.
 - Measuring likeness against a scan:
   - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
     sweeping yaw and pitch.

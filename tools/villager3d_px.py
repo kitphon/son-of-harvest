@@ -221,6 +221,32 @@ def islands(img, most=12):
     return out
 
 
+def blue_in_skin(img, top):
+    """Blue pixels inside a hand from row `top` down (Shino's dyed fingertips, the user: take the blue off
+    her hands): a pixel bluer than red with three or four skin neighbours (four ways) takes their mean,
+    again until none is left. Returns the pixels changed."""
+    w, h = img.size
+    px = img.load()
+    skin = lambda p: p[3] and p[0] >= 200 and p[0] - p[2] >= 30
+    out = []
+    while True:
+        ch = []
+        for y in range(top, h - 1):
+            for x in range(1, w - 1):
+                p = px[x, y]
+                if not p[3] or p[:3] == INK or p[2] <= p[0]:
+                    continue
+                nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                sk = [q for q in nb if skin(q)]
+                if len(sk) >= 3:
+                    ch.append((x, y, tuple(sum(q[i] for q in sk) // len(sk) for i in range(3)) + (255,)))
+        if not ch:
+            return out
+        for x, y, c in ch:
+            px[x, y] = c
+        out += [(x, y) for x, y, _ in ch]
+
+
 def main(argv):
     src, dst = argv[0], argv[1]
     down = {"front": 0, "back": 0}
@@ -255,6 +281,9 @@ def main(argv):
             for a in argv:
                 if a.startswith("--feet-majority="):
                     print("  feet majority", len(feet_majority(o, int(a.split("=")[1]))))
+            for a in argv:
+                if a.startswith("--blue-in-skin="):
+                    print("  blue in skin", len(blue_in_skin(o, int(a.split("=")[1]))))
             if "--islands" in argv:
                 print("  islands", len(islands(o)))
             for x, y, c in fl:

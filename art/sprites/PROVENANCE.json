@@ -2489,133 +2489,130 @@
    "vae": "qwen_image_vae.safetensors"
   },
   "villager/shino/back/idle/0.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_back.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "ground_shadow_removed": "2026-12-03: the pale shadow under the feet taken off (light, soft pixels in the bottom rows reached from the empty ground, nothing solid under them)",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "mirrored": true,
-   "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter back view, facing upper left, idle, frame 1 of 1, full body, plain background",
-   "seed": 31,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
   },
   "villager/shino/back/walk/0.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_back.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "ground_shadow_removed": "2026-12-03: the pale shadow under the feet taken off (light, soft pixels in the bottom rows reached from the empty ground, nothing solid under them)",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "mirrored": true,
-   "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter back view, facing upper left, walk, frame 1 of 4, full body, plain background",
-   "seed": 31,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
   },
   "villager/shino/back/walk/1.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_back.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "ground_shadow_removed": "2026-12-03: the pale shadow under the feet taken off (light, soft pixels in the bottom rows reached from the empty ground, nothing solid under them)",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "mirrored": true,
-   "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter back view, facing upper left, walk, frame 2 of 4, full body, plain background",
-   "seed": 31,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
   },
   "villager/shino/back/walk/2.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_back.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "ground_shadow_removed": "2026-12-03: the pale shadow under the feet taken off (light, soft pixels in the bottom rows reached from the empty ground, nothing solid under them)",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "mirrored": true,
-   "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter back view, facing upper left, walk, frame 3 of 4, full body, plain background",
-   "seed": 31,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
   },
   "villager/shino/back/walk/3.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_back.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "mirrored": true,
-   "prompt": "BACK VIEW, like the back view in picture 2: the character has turned away from the viewer, walking away toward the top left of the picture. We see the back of the head (only hair, no eyes, no nose, no mouth, no cheek), the back of the clothes and the backs of the legs. The face is hidden by the head. Same pixel art style as a front sprite: crisp pixels, a dark outline, no smooth 3D shading. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter back view, facing upper left, walk, frame 4 of 4, full body, plain background",
-   "seed": 31,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
+  },
+  "villager/shino/back/walk/4.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
+  },
+  "villager/shino/back/walk/5.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
+  },
+  "villager/shino/back/walk/6.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
+  },
+  "villager/shino/back/walk/7.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'left' way"
   },
   "villager/shino/front/idle/0.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_front.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter front view, facing lower left, idle, frame 1 of 1, full body, plain background",
-   "seed": 29,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
   },
   "villager/shino/front/walk/0.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_front.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter front view, facing lower left, walk, frame 1 of 4, full body, plain background",
-   "seed": 29,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
   },
   "villager/shino/front/walk/1.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_front.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter front view, facing lower left, walk, frame 2 of 4, full body, plain background",
-   "seed": 29,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
   },
   "villager/shino/front/walk/2.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_front.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter front view, facing lower left, walk, frame 3 of 4, full body, plain background",
-   "seed": 29,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
   },
   "villager/shino/front/walk/3.png": {
-   "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
-   "date": "2026-12-02",
-   "design": "shino_front.png",
-   "engine": "qwen",
-   "ground": "magenta",
-   "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
-   "prompt": "The character faces the viewer's lower left, the face seen. Picture 1 is the pose and the size: keep exactly its pose, body proportions, facing direction and where the feet stand, the whole figure inside the frame. Picture 2 is the character design: draw that same character (a graceful young woman who dyes cloth with indigo, dark hair in a bun with a light-blue comb, a deep indigo kimono, indigo-stained fingertips, holding a folded length of indigo cloth.) in the pose of picture 1, with the same hair, clothes, colours and the thing they carry. Draw it as a clean, high quality pixel art game sprite: crisp pixels, a limited palette, a dark outline, soft shading lit from the upper left, a plain flat solid magenta (#FF00FF) background, the same magenta between the legs and under the arms, no text, no shadow on the ground. pixel art, villager shino, three-quarter front view, facing lower left, walk, frame 4 of 4, full body, plain background",
-   "seed": 29,
-   "unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
-   "vae": "qwen_image_vae.safetensors"
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
+  },
+  "villager/shino/front/walk/4.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
+  },
+  "villager/shino/front/walk/5.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
+  },
+  "villager/shino/front/walk/6.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
+  },
+  "villager/shino/front/walk/7.png": {
+   "date": "2026-12-08",
+   "design": "shino.png (front view: views/shino_front.png)",
+   "engine": "3d",
+   "model": "build/shino3d/shino.glb by tools/blender/pixal3d_fix/scan.py (YAW=12, BODY_HALF=0.36, ARM_BOT=0.55, ARM_TOP=1.22, FEET_TOP=0.2, HEM_COLOUR=0.17,0.22,0.42, height 2.36: her bun inside the picture): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on the front view, the scan as it came, turned 12 degrees so both eyes show facing lower left, centred on the body, the sleeves' ends with the hands and the feet split for the walk",
+   "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --arms-in=20 --body-warm=0.3,1.0,0.17,0.22,0.42 --hands-flat=0.98,0.77,0.69,0.98,0.77,0.69 (the arms turned in 20 degrees, as Sayo's and Haru's, the user; the scan's skin-brown on the body by the hands in the kimono's navy; the hands one skin colour, the design's dyed fingertips taken off at the user's word), then tools/villager3d_px.py --front-down=2 --back-down=1 --frames=8 --specks --tidy-feet=112 --islands --blue-in-skin=80 (blue pixels left inside the hands in skin); its 'down' way"
   },
   "villager/tome/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
