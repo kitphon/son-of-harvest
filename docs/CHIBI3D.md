@@ -186,6 +186,27 @@ Read it before starting another character in this style. The work log has the de
     arms' skin and the design's indigo-dyed fingertips one skin colour (the face's, (250, 196, 177));
     `villager3d_px.py --blue-in-skin=80` turns the blue pixels left inside a hand (three or four skin
     neighbours) to skin.
+  - Redone 2026-12-09 from the source picture (the user: take the blue off the hands in the design
+    itself, then arms at her sides like someone standing normally, then Pixal3D again). Turning the
+    old scan's arms in further at render time sank the sleeves into the body from about 35 degrees.
+    - The design edited twice with Qwen-Image-Edit-2509 (tools/comfy_design_edit.py): the indigo off
+      the fingers, then the arms hanging straight at her sides with a little gap from the body (the gap
+      keeps the arms apart from the body in the scan). Pixal3D on that view (raw_armsdown.glb). A second
+      run with other sampler seeds made a taller bun that would not fit and lost its shape when pulled
+      in; the first was kept.
+    - scan.py `BODY_HALF=0.29 ARM_BOT=0.45` (the arms now lie close to the body and reach lower),
+      `YAW=30` (lower left), and two new steps: `HEAD_TILT=10,1.25` (the head turned back about the neck,
+      eased in over the 0.12 below it: the fringe hid her eyes from the game's high camera) and
+      `BUN=cx,cy,cz,r,hx,hy,hz,s,dx,dy,dz` (a bun shrunk about a point by s and moved: her round bun stood
+      out behind, two heads from behind and past the picture's side; 0.7 about its own middle and moved
+      up and forward onto the head kept it round).
+    - Rendered `--arms-in=0 --aim=1.32` (the bun inside the top, the feet on row 126);
+      `villager3d_px.py --back-down=-1` (a negative value lifts) and `--obi-blue=60-100,2672c8,93` (the
+      scan's teal obi in the blue of the set before, shaded by each pixel's blue).
+    - The eyes: the design's look inward (the whites on the outer sides), so the scan's read uneven to
+      the user. Drawn eyes were tried (`--eyes`, with `--smile` / a drawn mouth): a big dark pair read as
+      "dazed"; of four (the scan's, that pair, two with whites on one side) the user picked the scan's
+      own. `--eyes` and `--smile` stay in the tool, unused.
 - Measuring likeness against a scan:
   - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
     sweeping yaw and pitch.

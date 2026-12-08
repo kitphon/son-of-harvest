@@ -10,6 +10,34 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-09 — Shino redone from her design with the arms at her sides
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: take the blue off her hands in the source picture and run Pixal3D again; then: edit
+  the source so her arms hang at her sides like someone standing normally.
+- Done:
+  - Her front view edited with Qwen-Image-Edit-2509 on the user's ComfyUI (run by the agent, queue
+    empty): the indigo off the fingers, then the arms down at her sides. The user's Pixal3D workflow on
+    it (texture 2048) -> build/shino_trellis/raw_armsdown.glb. An earlier run on the arms-out edit was
+    stopped (the agent's own job) once the user asked for the arms down; a second arms-down run with
+    other seeds was tried and not used (a taller bun that lost its shape when pulled in).
+  - tools/blender/pixal3d_fix/scan.py: `HEAD_TILT` (the head turned back about the neck, eased in) and
+    `BUN` (a bun shrunk and moved, eased out at its edge).
+  - tools/villager3d_px.py: `--obi-blue` (a teal sash back to a given blue, keeping its shading),
+    `--eyes` / `--smile` (drawn eyes and mouth; tried, not used), a negative `--back-down` lifts.
+  - art/sprites/villager/shino/{front,back}/{idle/0,walk/0-7}.png from the new model (YAW 30, head
+    tilted back 10 degrees, the bun 0.7 and moved onto the head, arms not turned); PROVENANCE.json;
+    docs/CHIBI3D.md.
+- Shown to the user and changed at their word: render-time arm turns of 20-65 degrees (the sleeves
+  sank into the body from 35); the design's arms-down picks; the eyes: drawn ones read "dazed", the user
+  picked the scan's own of four.
+- Checked: a facing sheet (down lower left, right lower right, left upper left, up upper right); the
+  face in all nine front frames zoomed (the same eyes, nose and mouth); the bun inside the picture
+  (top row 2-3), the front feet on row 126, the back on 126; `test_art_files`, `test_villagers`: OK
+  (0 failed); a headless `--demo --map=town` run with no errors; a frame of her at her vats in Minamino
+  (`--demo --map=minamino --time=15:00 --weather=sunny --talk=shino`).
+- Left / next: a small dark-blue patch at her near hand in some walk frames (the sleeve's inside); the
+  other villagers; Sayo's towel and bathe pictures.
+
 ## 2026-12-08 — Shino as a 3D chibi from a scan, the fourth villager
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: go on (the next villager, docs/CHIBI3D.md); then on the arms and hands.

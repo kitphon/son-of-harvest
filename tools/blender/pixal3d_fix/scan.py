@@ -59,6 +59,36 @@ m = (co[:, 2] > 0.3) & (co[:, 2] < 0.6)
 mid = Vector((float(co[m, 0].min() + co[m, 0].max()) / 2, float(co[m, 1].min() + co[m, 1].max()) / 2, 0.0))
 me.transform(Matrix.Translation(-mid))
 print("centred on the body by", tuple(round(v, 3) for v in mid))
+# HEAD_TILT=deg,neck_z: the head turned back (positive) about the neck, the turn eased in over the
+# 0.12 below the neck so the collar does not tear (Shino's arms-down scan bowed her head: her fringe
+# hid her eyes from the game's high camera)
+if os.environ.get("HEAD_TILT"):
+    _ht = [float(v) for v in os.environ["HEAD_TILT"].split(",")]
+    _ang, _nz = math.radians(_ht[0]), _ht[1]
+    _ny = float(np.mean([v.co.y for v in me.vertices if abs(v.co.z - _nz) < 0.03] or [0.0]))
+    for v in me.vertices:
+        w = min(1.0, max(0.0, (v.co.z - (_nz - 0.12)) / 0.12))
+        if w <= 0.0:
+            continue
+        a = _ang * w
+        y, z = v.co.y - _ny, v.co.z - _nz
+        v.co.y = _ny + y * math.cos(a) + z * math.sin(a)
+        v.co.z = _nz - y * math.sin(a) + z * math.cos(a)
+    print("head tilted by", _ht[0])
+# BUN=cx,cy,cz,r,hx,hy,hz,s[,dx,dy,dz]: a hair bun pulled in toward the head's middle (hx,hy,hz) by s
+# (0..1, 1 keeps it) and moved by (dx,dy,dz): the vertices within r of the bun's middle fully, easing
+# out to none at 1.5 r (Shino's arms-down scan grew a tall bun standing out behind: past the
+# picture's top and its side, two heads from behind)
+if os.environ.get("BUN"):
+    _b = [float(v) for v in os.environ["BUN"].split(",")]
+    _bc, _r, _hc, _s = Vector(_b[0:3]), _b[3], Vector(_b[4:7]), _b[7]
+    _mv = Vector(_b[8:11]) if len(_b) >= 11 else Vector((0.0, 0.0, 0.0))
+    for v in me.vertices:
+        d = (v.co - _bc).length
+        w = 1.0 if d <= _r else max(0.0, 1.0 - (d - _r) / (0.5 * _r))
+        if w > 0.0:
+            v.co = v.co.lerp(_hc + (v.co - _hc) * _s + _mv, w)
+    print("bun pulled in by", _s)
 co = np.array([v.co[:] for v in me.vertices])
 cent = np.array([p.center[:] for p in me.polygons])
 # the width profile: the half-width of the faces near the middle line (|y - the body's middle| small),

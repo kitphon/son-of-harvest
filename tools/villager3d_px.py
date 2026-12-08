@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -247,6 +247,172 @@ def blue_in_skin(img, top):
         out += [(x, y) for x, y, _ in ch]
 
 
+def smile(img, top, bottom):
+    """A mouth that came out as two dark dots three apart with skin between (Shino's arms-down scan: read
+    as a nose, the user's design has a small smile): the two skin pixels under the gap take the dots'
+    colour, a smile's curve. Rows `top` to `bottom`. Returns the pixels changed."""
+    px = img.load()
+    skin = lambda p: p[3] and p[0] >= 200 and p[0] - p[2] >= 30
+    dark = lambda p: p[3] and max(p[:3]) < 0x50
+    out = []
+    for y in range(top, bottom):
+        for x in range(1, img.size[0] - 4):
+            if dark(px[x, y]) and dark(px[x + 3, y]) and all(skin(px[x + i, y]) for i in (1, 2))                     and all(skin(px[x + i, y + 1]) for i in (0, 1, 2, 3)):
+                c = tuple((px[x, y][i] + px[x + 3, y][i]) // 2 for i in range(3)) + (255,)
+                sk = px[x + 1, y]
+                soft = tuple((2 * sk[i] + c[i]) // 3 for i in range(3)) + (255,)
+                px[x, y] = soft
+                px[x + 3, y] = soft
+                for i in (1, 2):
+                    px[x + i, y + 1] = c
+                    out.append((x + i, y + 1))
+    return out
+
+
+def obi_blue(img, top, bottom, target, peak):
+    """A sash that came out teal (Shino's arms-down scan: her design's obi is a clear blue): pixels in
+    rows `top` to `bottom` with green well over red (0x28) and blue over green take `target`, scaled by
+    their blue over `peak` (the brightest sash pixel's blue), so its shading stays. Returns the count."""
+    px = img.load()
+    n = 0
+    for y in range(top, min(bottom, img.size[1])):
+        for x in range(img.size[0]):
+            p = px[x, y]
+            if p[3] and p[2] > p[1] and p[1] - p[0] >= 0x28:
+                f = min(1.0, p[2] / peak)
+                px[x, y] = tuple(min(255, int(c * f)) for c in target) + (255,)
+                n += 1
+    return n
+
+
+EYE = ["..KKKKK.",
+       ".KDDDDDK",
+       "KDDDDWWD",
+       "DDDDDWWD",
+       "DDDDDDDD",
+       "DDDDDDDD",
+       "DLDDDDDD",
+       "DDLDDDDD",
+       ".DDDDDD."]
+EYE_COL = {"K": (0x14, 0x0c, 0x10), "D": (0x2e, 0x1c, 0x20), "W": (0xff, 0xff, 0xff), "L": (0x8a, 0x62, 0x5e)}
+
+
+def eyes(img, top, bottom):
+    """The scanned eyes taken out and two drawn ones put in their place (Shino's design looks inward,
+    the whites on the outer sides: the user found the eyes lopsided, 2026-12-09): the two largest dark
+    blobs in rows `top` to `bottom` are the eyes; their dark, white and grey pixels (and the whites
+    beside them) take the skin round them, then EYE is drawn centred on each, the same in both, the
+    highlight on the same side. Returns the eyes' centres."""
+    px = img.load()
+    w, h = img.size
+    dark = lambda p: p[3] and max(p[:3]) < 0x40
+    skin = lambda p: p[3] and p[0] >= 200 and p[0] - p[2] >= 30
+    seen, blobs = set(), []
+    for y in range(top, bottom):
+        for x in range(w):
+            if (x, y) in seen or not dark(px[x, y]):
+                continue
+            st, comp = [(x, y)], []
+            seen.add((x, y))
+            while st:
+                cx, cy = st.pop()
+                comp.append((cx, cy))
+                for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                    if top <= ny < bottom and 0 <= nx < w and (nx, ny) not in seen and dark(px[nx, ny]):
+                        seen.add((nx, ny))
+                        st.append((nx, ny))
+            # an eye has skin (or its white) round most of it; the hair's dark lies against more hair
+            cs = set(comp)
+            ring = {(cx + dx, cy + dy) for cx, cy in comp for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} - cs
+            ring = [q for q in ring if 0 <= q[0] < w and 0 <= q[1] < h]
+            light = sum(1 for q in ring if px[q][3] and max(px[q][:3]) >= 0x60)
+            if 12 <= len(comp) <= 90 and ring and light >= 0.6 * len(ring):
+                blobs.append(comp)
+    blobs = sorted(blobs, key=len, reverse=True)[:2]
+    boxes = []
+    for comp in blobs:
+        x0, x1 = min(c[0] for c in comp), max(c[0] for c in comp)
+        y0, y1 = min(c[1] for c in comp), max(c[1] for c in comp)
+        boxes.append((comp, x0, x1, y0, y1))
+    # both drawn at one height (the scan's two eyes sat a pixel or two apart: lopsided)
+    ey = (sum(b[3] + b[4] + 1 for b in boxes) // 2 // max(1, len(boxes))) if boxes else 0
+    out = []
+    for comp, x0, x1, y0, y1 in boxes:
+        bx0, bx1, by0, by1 = x0 - 4, x1 + 4, y0 - 4, y1 + 2
+        sk = [px[x, y] for y in range(by0, by1 + 1) for x in range(bx0, bx1 + 1)
+              if 0 <= x < w and 0 <= y < h and skin(px[x, y])]
+        if not sk:
+            continue
+        mean = tuple(sum(q[i] for q in sk) // len(sk) for i in range(3)) + (255,)
+        inside = lambda x, y: bx0 <= x <= bx1 and by0 <= y <= by1 and 0 <= x < w and 0 <= y < h
+        # the eye, its white and lid, the brow's grey: every pale or grey pixel in the box, and every
+        # dark patch in it that does not run out of the box (the hair does)
+        for y in range(by0 - 3, by1 + 1):
+            for x in range(bx0, bx1 + 1):
+                if 0 <= x < w and 0 <= y < h:
+                    q = px[x, y]
+                    if q[3] and not skin(q) and not dark(q) and (y >= by0 or abs(q[0] - q[2]) < 0x28):
+                        px[x, y] = mean
+        done = set()
+        for y in range(by0, by1 + 1):
+            for x in range(bx0, bx1 + 1):
+                if not inside(x, y) or (x, y) in done or not dark(px[x, y]):
+                    continue
+                st, cc, edge = [(x, y)], [], False
+                done.add((x, y))
+                while st:
+                    cx, cy = st.pop()
+                    cc.append((cx, cy))
+                    for nx, ny in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                        if not inside(nx, ny):
+                            if 0 <= nx < w and 0 <= ny < h and dark(px[nx, ny]):
+                                edge = True
+                            continue
+                        if (nx, ny) not in done and dark(px[nx, ny]):
+                            done.add((nx, ny))
+                            st.append((nx, ny))
+                if not edge:
+                    for q in cc:
+                        px[q] = mean
+        cx = (x0 + x1 + 1) // 2
+        ox, oy = cx - len(EYE[0]) // 2, ey - len(EYE) // 2
+        for j, row in enumerate(EYE):
+            for i, ch in enumerate(row):
+                if ch in EYE_COL:
+                    px[ox + i, oy + j] = EYE_COL[ch] + (255,)
+        out.append((cx, ey))
+    return out
+
+
+MOUTH = ["S..S",
+         ".DD."]
+
+
+def mouth(img, top, bottom, left, right):
+    """The scan's mouth (a few dark pixels, uneven) taken out between columns `left` and `right`, rows
+    `top` to `bottom`, and MOUTH drawn at their middle: a small smile, the same in every frame. D is
+    the darkest of them, S half-way between it and the skin. Returns where it went."""
+    px = img.load()
+    skin = lambda p: p[3] and p[0] >= 200 and p[0] - p[2] >= 30
+    pts = [(x, y) for y in range(top, bottom) for x in range(left, right)
+           if px[x, y][3] and max(px[x, y][:3]) < 0x50]
+    if not pts:
+        return None
+    sk = [px[x, y] for y in range(top, bottom) for x in range(left, right) if skin(px[x, y])]
+    mean = tuple(sum(q[i] for q in sk) // len(sk) for i in range(3)) + (255,)
+    d = min((px[q] for q in pts), key=lambda c: sum(c[:3]))
+    for q in pts:
+        px[q] = mean
+    cx = round(sum(q[0] for q in pts) / len(pts))
+    cy = min(q[1] for q in pts)
+    col = {"D": d, "S": tuple((2 * mean[i] + d[i]) // 3 for i in range(3)) + (255,)}
+    for j, row in enumerate(MOUTH):
+        for i, ch in enumerate(row):
+            if ch in col:
+                px[cx - 2 + i, cy + j] = col[ch]
+    return (cx, cy)
+
+
 def main(argv):
     src, dst = argv[0], argv[1]
     down = {"front": 0, "back": 0}
@@ -288,6 +454,23 @@ def main(argv):
                 print("  islands", len(islands(o)))
             for x, y, c in fl:
                 o.putpixel((x, y), c)
+            for a in argv:
+                if a.startswith("--obi-blue="):
+                    v = a.split("=")[1].split(",")
+                    t, b = (int(u) for u in v[0].split("-"))
+                    print("  obi blue", obi_blue(o, t, b, tuple(int(v[1][i:i + 2], 16) for i in (0, 2, 4)), int(v[2], 16)))
+            for a in argv:
+                if a.startswith("--eyes=") and way == "front":
+                    t, b = (int(u) for u in a.split("=")[1].split("-"))
+                    ec = eyes(o, t, b)
+                    print("  eyes", ec)
+                    if len(ec) == 2:
+                        l, r = sorted(c[0] for c in ec)
+                        print("  mouth", mouth(o, ec[0][1] + 4, ec[0][1] + 11, l + 3, r - 2))
+            for a in argv:
+                if a.startswith("--smile=") and way == "front":
+                    t, b = (int(v) for v in a.split("=")[1].split("-"))
+                    print("  smile", smile(o, t, b))
             print("%s %s: down %d, %d flecks %s" % (way, path, d, len(fl), [(x, y) for x, y, _ in fl][:12]))
             if not dry:
                 p = os.path.join(dst, way, path + ".png")
