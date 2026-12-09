@@ -10,6 +10,30 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-09 — Shino: facing, sandals, the loop cut off her back, eyes, hem, mouth
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, one fix after another: the right foot chipped and blue on the feet; in the game she
+  faced the wrong way in every direction; a brown dot in her back hair; a brown "lock of hair" on her
+  back (a cord loop the model made up): cut it off, don't paint over it; eyes changed by a pixel or
+  two; pixels sticking out of the hem's edge; more of a smile, then less, then a mouth rosy like Sayo's.
+- Done: scan.py `CUT=` (faces cut off the body in a box) and the model at `YAW=8` (lower left, as
+  Fumi; 30 faced lower right), height 2.30; chibi3d_preview.gd `--feet-colours`, `--hem-blue`,
+  `--ankle`, `--patch` (the loop's shadow keyed), plus `--knot` and `--obi-wrap` (tried, unused);
+  villager3d_px.py `--hair-dots`, `--fill-key`, `--obi-gaps`, `--eye-shine`, `--hem-jags`,
+  `--mouth-smile=A-B[,RRGGBB]`, plus `--back-brown`, `--brow-off`, `--eye-rims` (tried, undone by the
+  user, unused). art/sprites/villager/shino/{front,back}/{idle/0,walk/0-7}.png; PROVENANCE.json (the
+  whole recipe); docs/CHIBI3D.md.
+- Shown and turned down on the way: the loop painted navy in the pixels (a flat strip of obi behind);
+  an obi band painted all round her body ("worse"); the grey mark over her right eye taken off and the
+  eyes' outer white rims taken off (both undone); a four-pixel smiling curve (too much, three times).
+- Checked: facing sheets beside Fumi's (down lower left, right lower right, left upper left, up upper
+  right); every frame's face zoomed (the catch-light and mouth in the same place on the face in all
+  nine front frames); the back's loop area pixel by pixel (no brown or key left, the obi's edge whole);
+  the front frames unchanged by the back's fixes; her walk filmed in Minamino (`--demo
+  --map=minamino@5,8 --time=14:10`, `--time=11:45`); `test_art_files`, `test_villagers`: OK (0 failed);
+  a headless `--demo --map=town` run with no errors.
+- Left / next: Haru's eyes (the user's next ask); the other villagers with `--ss=4`.
+
 ## 2026-12-09 — Shino's hands skin, not navy
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the character's hands are blue.

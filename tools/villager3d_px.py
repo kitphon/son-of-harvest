@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -61,6 +61,314 @@ def specks(img, top):
             if dark or dot:
                 out.append((x, y, tuple(sum(q[i] for q in nb) // 4 for i in range(3)) + (255,)))
     return out
+
+
+def hair_dots(img, a, b):
+    """Lone light pixels in dark hair, rows a..b of a back picture (the user: a brown dot in the middle of
+    Shino's hair from behind, a speck of scalp or skin texture through the scan's hair): a pixel at least
+    60 brighter than each of its four neighbours, which are all dark (below 80), takes their mean. Back
+    pictures only: in front the eyes' highlights are just such dots."""
+    w, h = img.size
+    px = img.load()
+    out = []
+    for y in range(max(1, a), min(h - 1, b + 1)):
+        for x in range(1, w - 1):
+            p = px[x, y]
+            if p[3] == 0:
+                continue
+            nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if all(q[3] > 0 and max(q[:3]) < 80 and max(p[:3]) - max(q[:3]) >= 60 for q in nb):
+                out.append((x, y, tuple(sum(q[i] for q in nb) // 4 for i in range(3)) + (255,)))
+    return out
+
+
+def back_brown(img, a, b):
+    """Brown in rows a..b of a back picture (the user: a brown loop on Shino's back above the obi, a cord
+    knot the image-to-3D model made up; her design shows the front only): a pixel at least as red as it is
+    green and blue (the cloth is navy, far bluer) and darker than 150 (skin is lighter) takes the mean of the nearest cloth pixels left
+    and right of it on its row."""
+    w, h = img.size
+    px = img.load()
+
+    def brown(p):
+        # brown, and the loop's grey-brown rim (r about b, never navy's blue well over red)
+        return p[3] > 0 and p[:3] != INK and p[0] < 150 and p[0] >= p[1] and p[0] + 2 >= p[2]
+
+    out = []
+    for y in range(max(0, a), min(h, b + 1)):
+        for x in range(w):
+            if not brown(px[x, y]):
+                continue
+            side = []
+            for step in (-1, 1):
+                i = x + step
+                while 0 <= i < w and (brown(px[i, y]) or px[i, y][:3] == INK) and px[i, y][3] > 0:
+                    i += step
+                if 0 <= i < w and px[i, y][3] > 0:
+                    side.append(px[i, y])
+            if side:
+                out.append((x, y, tuple(sum(q[k] for q in side) // len(side) for k in range(3)) + (255,)))
+    return out
+
+
+def obi_gaps(img, a, b):
+    """A short run (up to four) of navy in the obi, rows a..b of a back picture, with the obi's blue right
+    beside it on both sides: the foot of Shino's cord loop, painted out to navy on the model (--knot),
+    notched the obi's top edge. Each takes the mean of the two blues beside the run (the cord's grey is not
+    navy, so it stays)."""
+    w, h = img.size
+    px = img.load()
+
+    def blue(p):
+        return p[3] > 0 and p[2] >= 0x60 and p[2] > p[0] * 2.5 and p[2] > p[1] * 1.3
+
+    def navy(p):
+        return p[3] > 0 and p[2] < 0x90 and p[2] > p[0] * 2
+
+    out = []
+    for y in range(max(0, a), min(h, b + 1)):
+        for x in range(1, w - 1):
+            # a lone speck of another colour with the obi's blue all round it (the loop's root)
+            if not blue(px[x, y]) and all(blue(px[x + dx, y + dy]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                out.append((x, y, tuple(sum(q[k] for q in nb) // 4 for k in range(3)) + (255,)))
+        x = 1
+        while x < w - 1:
+            if navy(px[x, y]) and blue(px[x - 1, y]):
+                e = x
+                while e < w and navy(px[e, y]):
+                    e += 1
+                if e < w and e - x <= 4 and blue(px[e, y]):
+                    l, r = px[x - 1, y], px[e, y]
+                    c = tuple((l[k] + r[k]) // 2 for k in range(3)) + (255,)
+                    out += [(i, y, c) for i in range(x, e)]
+                x = e
+            x += 1
+    return out
+
+
+def brow_off(img, a, b):
+    """The grey mark over the far eye, rows a..b of a front picture (the user: Shino's grey specks above her
+    right eye, a brow or strand of the scan's painted face, six pixels): greys a touch green and blue
+    (g and b over r) between 0x30 and 0x70 take the skin round them, from the edge in. Returns the pixels."""
+    w, h = img.size
+    px = img.load()
+
+    def mark(p):
+        return (p[3] > 0 and max(p[:3]) - min(p[:3]) < 0x18 and 0x30 <= p[0] < 0x70
+                and p[1] >= p[0] + 3 and p[2] >= p[0] + 3)
+
+    def skin(p):
+        return p[3] > 0 and p[0] > 0xc8 and p[0] > p[2] + 0x18
+
+    todo = {(x, y) for y in range(max(1, a), min(h - 1, b + 1)) for x in range(1, w - 1) if mark(px[x, y])}
+    out = []
+    while todo:
+        done = {}
+        for x, y in todo:
+            nb = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                  if (dx or dy) and (x + dx, y + dy) not in todo and skin(px[x + dx, y + dy])]
+            if len(nb) >= 2:
+                done[(x, y)] = tuple(sum(q[k] for q in nb) // len(nb) for k in range(3)) + (255,)
+        if not done:
+            break
+        for (x, y), c in done.items():
+            px[x, y] = c
+            out.append((x, y))
+        todo -= set(done)
+    return out
+
+
+def eye_rims(img, a, b):
+    """The white and grey rim on each eye's outer side, rows a..b of a front picture (the user: Shino's
+    eyes' outer white and grey edge taken off): the two eyes are the near-black blobs there, the left one's
+    outer side its left, the right one's its right; on each row the white or grey run from the black out
+    to the skin takes the skin's colour just past it. Returns the pixels."""
+    w, h = img.size
+    px = img.load()
+
+    def black(p):
+        # the eyes' black is warm (red over blue); the hair's dark is cool
+        return p[3] > 0 and p[:3] != INK and max(p[:3]) < 0x20 and p[0] >= p[2]
+
+    def rim(p):
+        return p[3] > 0 and p[:3] != INK and max(p[:3]) - min(p[:3]) < 0x20 and p[0] >= 0x30
+
+    def skin(p):
+        return p[3] > 0 and p[0] > 0xc8 and p[0] > p[2] + 0x18
+
+    rows = range(max(0, a), min(h, b + 1))
+    pts = [(x, y) for y in rows for x in range(w) if black(px[x, y])]
+    if not pts:
+        return []
+    # the two eyes: split at the widest gap in the black's columns
+    cols = sorted({x for x, _ in pts})
+    gap = max(range(1, len(cols)), key=lambda i: cols[i] - cols[i - 1])
+    mid = (cols[gap - 1] + cols[gap]) / 2
+    out = []
+    for y in rows:
+        left = [x for x, yy in pts if yy == y and x < mid]
+        right = [x for x, yy in pts if yy == y and x > mid]
+        for xs, step in ((left, -1), (right, 1)):
+            if not xs:
+                continue
+            x = (min(xs) if step < 0 else max(xs)) + step
+            run = []
+            while 0 <= x < w and rim(px[x, y]):
+                run.append(x)
+                x += step
+            if run and 0 <= x < w and skin(px[x, y]):
+                c = px[x, y]
+                out += [(i, y, c) for i in run]
+    for x, y, c in out:
+        px[x, y] = c
+    return [(x, y) for x, y, _ in out]
+
+
+def eye_shine(img, a, b, colour=(248, 246, 244, 255)):
+    """A catch-light in each eye, rows a..b of a front picture (the user: a sparkle in Shino's eyes, one or
+    two pixels): the eyes are the warm near-black blobs there (the hair's dark is cool); in each, the
+    top-left-most black pixel with black above, left and below it (so the light sits inside the black, a
+    pixel in from its upper left edge, the light being from the upper left) and the one under it are lit.
+    Returns the pixels."""
+    w, h = img.size
+    px = img.load()
+
+    def black(x, y):
+        p = px[x, y]
+        return p[3] > 0 and p[:3] != INK and max(p[:3]) < 0x20 and p[0] >= p[2]
+
+    rows = range(max(1, a), min(h - 2, b + 1))
+    pts = [(x, y) for y in rows for x in range(1, w - 1) if black(x, y)]
+    if not pts:
+        return []
+    cols = sorted({x for x, _ in pts})
+    gap = max(range(1, len(cols)), key=lambda i: cols[i] - cols[i - 1])
+    mid = (cols[gap - 1] + cols[gap]) / 2
+    out = []
+    for side in (lambda x: x < mid, lambda x: x > mid):
+        eye = [(x, y) for x, y in pts if side(x)]
+        if not eye:
+            continue
+        x0 = min(x for x, _ in eye); y0 = min(y for _, y in eye)
+        inner = [(x, y) for x, y in eye if black(x - 1, y) and black(x, y - 1) and black(x, y + 1)
+                 and black(x, y + 2)]
+        if not inner:
+            continue
+        x, y = min(inner, key=lambda q: (q[0] - x0) + (q[1] - y0))
+        out += [(x, y), (x, y + 1)]
+    for x, y in out:
+        px[x, y] = colour
+    return out
+
+
+def hem_jags(img, a, b):
+    """Bumps one or two rows long on the figure's outline, rows a..b (the user: pixels sticking out of the
+    edge of Shino's hem in the walk): on each side, a run of rows whose outer edge stands out past the rows
+    just above and below it is cut back to the further of those two, its new edge in ink. Returns the
+    rows trimmed."""
+    w, h = img.size
+    px = img.load()
+    out = []
+    for side in (1, -1):
+        def edge(y):
+            xs = [x for x in range(w) if px[x, y][3] > 0]
+            return (max(xs) if side > 0 else min(xs)) if xs else None
+        y = a
+        while y <= b:
+            e = edge(y)
+            if e is None:
+                y += 1
+                continue
+            for n in (1, 2):
+                above, below = edge(y - 1), edge(y + n)
+                run = [edge(y + k) for k in range(n)]
+                if above is None or below is None or None in run:
+                    continue
+                lim = max(above, below) if side > 0 else min(above, below)
+                if all((r - lim) * side >= 1 for r in run):
+                    for k in range(n):
+                        yy = y + k
+                        x = run[k]
+                        while (x - lim) * side > 0:
+                            px[x, yy] = (0, 0, 0, 0)
+                            x -= side
+                        px[lim, yy] = INK + (255,)
+                        out.append((side, yy))
+                    break
+            y += 1
+    return out
+
+
+def mouth_smile(img, a, b, colour=None):
+    """A smile from the mouth's two dark dots, rows a..b of a front picture (the user: Shino smiling more;
+    her design's mouth a small dark curve): the dots are the near-black pixels with skin round them below the
+    eyes (the eyes' black has black beside it); the upper-left one is the anchor and the mouth becomes a
+    level two-pixel line (1, 1), (2, 1) from it (corners up smiled too much), in the dots' colour softened
+    toward the skin above, the old dots taken back to skin first. Returns the pixels."""
+    w, h = img.size
+    px = img.load()
+
+    def dark(p):
+        return p[3] > 0 and p[:3] != INK and max(p[:3]) < 0x30
+
+    def skin(p):
+        return p[3] > 0 and p[0] > 0xc8 and p[0] > p[2] + 0x18
+
+    dots = [(x, y) for y in range(max(1, a), min(h - 1, b + 1)) for x in range(1, w - 1)
+            if dark(px[x, y]) and sum(skin(px[x + dx, y + dy]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 3]
+    if not dots:
+        return []
+    x0, y0 = min(dots, key=lambda q: (q[1], q[0]))
+    ink = px[x0, y0] if colour is None else colour
+    for x, y in dots:
+        nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if skin(px[x + dx, y + dy])]
+        px[x, y] = tuple(sum(q[k] for q in nb) // len(nb) for k in range(3)) + (255,)
+    # a small closed mouth (the user, three times: the curve smiled too much, then still, then still): only
+    # the two-pixel line, a little lighter than the dots' dark, no corners turned up
+    out = []
+    for dx, dy, t in ((1, 1, 0.3 if colour is None else 0.0), (2, 1, 0.3 if colour is None else 0.0)):
+        x, y = x0 + dx, y0 + dy
+        sk = px[x, y - 1]
+        px[x, y] = tuple(int(ink[k] * (1 - t) + sk[k] * t) for k in range(3)) + (255,)
+        out.append((x, y))
+    return out
+
+
+def fill_key(img):
+    """Magenta (red and blue well over green) is a key painted on the model where something was taken off
+    (chibi3d_preview.gd --patch): each such pixel takes the mean of its cloth neighbours (eight ways: navy,
+    not the obi's blue, the hair's grey or the ink), from the edge in, until none is left, so the hole takes
+    the cloth's colours round it. Returns how many."""
+    w, h = img.size
+    px = img.load()
+
+    def key(p):
+        return p[3] > 0 and p[0] > 0x50 and p[2] > 0x50 and p[1] * 2 < min(p[0], p[2])
+
+    def cloth(p):
+        return p[3] > 0 and p[:3] != INK and p[2] < 0x70 and p[2] > p[0] * 2 and p[2] > p[1] * 1.4
+
+    todo = {(x, y) for y in range(h) for x in range(w) if key(px[x, y])}
+    # the cut's rim facing away, near black, at the key's edge: filled with it
+    todo |= {(x, y) for y in range(1, h - 1) for x in range(1, w - 1) if px[x, y][3] > 0 and px[x, y][:3] != INK
+             and max(px[x, y][:3]) < 0x38
+             and sum((x + dx, y + dy) in todo for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2}
+    n = len(todo)
+    while todo:
+        done = {}
+        for x, y in todo:
+            nb = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy)
+                  and 0 <= x + dx < w and 0 <= y + dy < h and (x + dx, y + dy) not in todo
+                  and cloth(px[x + dx, y + dy])]
+            if len(nb) >= 2:
+                done[(x, y)] = tuple(sum(q[k] for q in nb) // len(nb) for k in range(3)) + (255,)
+        if not done:
+            break
+        for (x, y), c in done.items():
+            px[x, y] = c
+        todo -= set(done)
+    return n
 
 
 INK = (48, 26, 32)
@@ -434,9 +742,42 @@ def main(argv):
             d = down[way]
             o = Image.new("RGBA", im.size, (0, 0, 0, 0))
             o.paste(im.crop((0, 0, im.width, im.height - d)), (0, d))
+            for a in argv:
+                if a.startswith("--brow-off=") and way == "front":
+                    ra, rb = (int(v) for v in a.split("=")[1].split("-"))
+                    print("  brow off", brow_off(o, ra, rb))
+            for a in argv:
+                if a.startswith("--eye-rims=") and way == "front":
+                    ra, rb = (int(v) for v in a.split("=")[1].split("-"))
+                    print("  eye rims", eye_rims(o, ra, rb))
+            for a in argv:
+                if a.startswith("--eye-shine=") and way == "front":
+                    ra, rb = (int(v) for v in a.split("=")[1].split("-"))
+                    print("  eye shine", eye_shine(o, ra, rb))
+            for a in argv:
+                if a.startswith("--mouth-smile=") and way == "front":
+                    # --mouth-smile=A-B[,RRGGBB]: the colour the mouth is drawn in (the user: rosy like Sayo's)
+                    v = a.split("=")[1].split(",")
+                    ra, rb = (int(u) for u in v[0].split("-"))
+                    col = tuple(int(v[1][i:i + 2], 16) for i in (0, 2, 4)) + (255,) if len(v) > 1 else None
+                    print("  mouth smile", mouth_smile(o, ra, rb, col))
+            if "--fill-key" in argv:
+                print("  key filled", fill_key(o))
             fl = [] if keep else flecks(o, rows)
             if "--specks" in argv:
                 fl += specks(o, rows[1])
+            for a in argv:
+                if a.startswith("--hair-dots=") and way == "back":
+                    ha, hb = (int(v) for v in a.split("=")[1].split("-"))
+                    hd = hair_dots(o, ha, hb)
+                    print("  hair dots", hd)
+                    fl += hd
+                if a.startswith("--obi-gaps=") and way == "back":
+                    ga, gb = (int(v) for v in a.split("=")[1].split("-"))
+                    fl += obi_gaps(o, ga, gb)
+                if a.startswith("--back-brown=") and way == "back":
+                    ba, bb = (int(v) for v in a.split("=")[1].split("-"))
+                    fl += back_brown(o, ba, bb)
             for a in argv:
                 if a.startswith("--tidy-feet="):
                     t = tidy_feet(o, int(a.split("=")[1]))
@@ -471,6 +812,10 @@ def main(argv):
                 if a.startswith("--smile=") and way == "front":
                     t, b = (int(v) for v in a.split("=")[1].split("-"))
                     print("  smile", smile(o, t, b))
+            for a in argv:
+                if a.startswith("--hem-jags="):
+                    ja, jb = (int(v) for v in a.split("=")[1].split("-"))
+                    print("  hem jags", hem_jags(o, ja, jb))
             print("%s %s: down %d, %d flecks %s" % (way, path, d, len(fl), [(x, y) for x, y, _ in fl][:12]))
             if not dry:
                 p = os.path.join(dst, way, path + ".png")

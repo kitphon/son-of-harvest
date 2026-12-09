@@ -48,15 +48,36 @@ uniform float thong_pink = 0.0;
 uniform vec4 sandal = vec4(0.0);
 uniform vec3 sandal_v = vec3(0.0);   // --sandal-v=post,side,width: the strap a V as the design's (the user)
 uniform float sandal_body = 0.0;
+uniform float hem_blue = 0.0;   // --hem-blue: with --feet-model, the body's blue below tabi_top kept as the hem (Shino's navy; Haru's green always)
 // --body-warm=lo,hi,r,g,b: on the body between those heights, warm texels (red over blue) in the kimono's
 // colour (Shino's: the scan's skin-brown under the sleeves showed by her hand as the arm swung)
 uniform vec2 warm_band = vec2(-1.0);
 // --hands-flat=skin r,g,b,dye r,g,b (stored sRGB): on the arms, the hand's skin one colour and the dyed
 // fingertips another (Shino's: the scan's hands were blotched with the indigo, the user: a mess)
 uniform float hands_flat = 0.0;
+// --obi-wrap=lo,hi,r,g,b[,clo,chi,cr,cg,cb[,half]]: on the body between those heights the obi painted all the way
+// round, a flat ring, so it curves round her as the camera looks down (the user: Shino's obi from behind
+// a flat strip, not wrapped round her: the scan painted it on her front only); the cord a ring in it
+uniform vec4 obi_band = vec4(-1.0);
+uniform vec3 obi_col = vec3(0.15, 0.45, 0.78);
+uniform vec3 cord_col = vec3(0.3, 0.29, 0.31);
+uniform float obi_half = 100.0;   // the ring only this far either side of the middle (not the sleeves' insides the body kept)
 uniform vec4 hand_skin : source_color = vec4(0.96, 0.78, 0.7, 1.0);
 uniform vec4 hand_dye : source_color = vec4(0.16, 0.27, 0.78, 1.0);
 uniform vec4 warm_to : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// --knot=lo,hi,r,g,b: a second band like --body-warm, its warm texels the kimono's colour: the brown cord
+// loop the image-to-3D model put on Shino's back above the obi (the user: take it off), painted out on the
+// model so the cloth keeps its light and shade
+uniform vec2 knot_band = vec2(-1.0);
+// --patch=xlo,xhi,ylo,yhi,zlo,zhi,r,g,b,lum: in that box of the body's own space, texels darker than lum
+// (linear) painted that colour: the dark shadow the model painted under Shino's cord loop, left on the
+// cloth once the loop was cut off the mesh (scan.py CUT); a key colour (magenta) there is filled from the
+// cloth round it in the pixel picture (villager3d_px.py --fill-key), so it keeps the cloth's shading
+uniform vec3 patch_lo = vec3(1.0);
+uniform vec3 patch_hi = vec3(-1.0);
+uniform vec4 patch_to : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float patch_lum = 0.0;
+uniform vec4 knot_to : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec3 foot_mark = vec3(-1.0);   // --foot-marks: each foot one flat colour (masks for drawing the feet by hand)   // on the body: its bits of the feet below tabi_top (not the hem's green) the sock
 uniform vec4 toe_col : source_color = vec4(0.96, 0.75, 0.66, 1.0);
 uniform vec4 strap_col : source_color = vec4(0.72, 0.53, 0.3, 1.0);
@@ -111,7 +132,18 @@ void fragment() {
 	if (ly > warm_band.x && ly < warm_band.y && c.r > c.b + 0.02) {
 		c = warm_to.rgb;
 	}
-	if (sandal_body > 0.0 && ly < tabi_top && !(c.g > c.r * 1.15 && c.g > c.b * 1.15)) {
+	if (all(greaterThan(lp, patch_lo)) && all(lessThan(lp, patch_hi))
+			&& dot(c, vec3(0.3, 0.5, 0.2)) < patch_lum) {
+		c = patch_to.rgb;
+	}
+	if (ly > knot_band.x && ly < knot_band.y && c.r > c.b + 0.02) {
+		c = knot_to.rgb;
+	}
+	if (obi_band.y > obi_band.x && ly > obi_band.x && ly < obi_band.y && abs(lp.x) < obi_half) {
+		c = (ly > obi_band.z && ly < obi_band.w) ? cord_col : obi_col;
+	}
+	if (sandal_body > 0.0 && ly < tabi_top && !(c.g > c.r * 1.15 && c.g > c.b * 1.15)
+			&& !(hem_blue > 0.0 && c.b > c.r * 1.3 && c.b >= c.g)) {
 		// the scan's bits of the feet left on the body: specks of sock over the toes, so left out
 		discard;
 	} else if (sandal.y > 0.0 && foot_box.y > foot_box.x) {
@@ -268,6 +300,9 @@ var thong_v := Vector3.ZERO
 var sandal_v := Vector3.ZERO   # --sandal-v=post,side,width
 var hands_flat := []   # --hands-flat=r,g,b,r,g,b: skin, dye
 var body_warm := []   # --body-warm=lo,hi,r,g,b
+var knot := []        # --knot=lo,hi,r,g,b
+var patch := []       # --patch=xlo,xhi,ylo,yhi,zlo,zhi,r,g,b,lum
+var obi_wrap := []    # --obi-wrap=lo,hi,r,g,b[,clo,chi,cr,cg,cb[,half]]
 var feet_model := false   # --feet-model: the scan's feet replaced by modelled sock, toes, V strap and sole
 var foot_marks := false   # --foot-marks: leg_L red, leg_R blue, flat
 var sandal := Vector4.ZERO   # --sandal=toe_from,toe_top,strap_from,strap_to
@@ -345,10 +380,26 @@ func _initialize() -> void:
 			walk_frames = a.substr(9).to_int()
 		elif a.begins_with("--hands-flat="):
 			hands_flat = Array(a.substr(13).split(",")).map(func(v): return float(v))
+		elif a.begins_with("--obi-wrap="):
+			obi_wrap = Array(a.substr(11).split(",")).map(func(v): return float(v))
+		elif a.begins_with("--patch="):
+			patch = Array(a.substr(8).split(",")).map(func(v): return float(v))
+		elif a.begins_with("--knot="):
+			knot = Array(a.substr(7).split(",")).map(func(v): return float(v))
 		elif a.begins_with("--body-warm="):
 			body_warm = Array(a.substr(12).split(",")).map(func(v): return float(v))
 		elif a == "--feet-model":
 			feet_model = true
+		elif a.begins_with("--ankle="):
+			ankle_top = a.substr(8).to_float()
+		elif a == "--hem-blue":
+			hem_blue = true
+		elif a.begins_with("--feet-colours="):
+			var fc := a.substr(15).split(",")
+			FOOT_SOCK = Color.html(fc[0])
+			FOOT_SKIN = Color.html(fc[1])
+			FOOT_STRAP = Color.html(fc[2])
+			FOOT_SOLE = Color.html(fc[3])
 		elif a == "--foot-marks":
 			foot_marks = true
 		elif a.begins_with("--sandal-v="):
@@ -462,6 +513,8 @@ func _load(path: String) -> Node3D:
 				m.set_shader_parameter("feet_key", feet_key)
 				if sandal != Vector4.ZERO or feet_model:
 					m.set_shader_parameter("sandal_body", 1.0)
+					if hem_blue:
+						m.set_shader_parameter("hem_blue", 1.0)
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
 			if anc != null and feet_key.a > 0.0:
@@ -493,9 +546,26 @@ func _load(path: String) -> Node3D:
 					m.set_shader_parameter("hands_flat", 1.0)
 					m.set_shader_parameter("hand_skin", Color(hands_flat[0], hands_flat[1], hands_flat[2]))
 					m.set_shader_parameter("hand_dye", Color(hands_flat[3], hands_flat[4], hands_flat[5]))
+			if mi.name == "body" and patch.size() == 10:
+				m.set_shader_parameter("patch_lo", Vector3(patch[0], patch[2], patch[4]))
+				m.set_shader_parameter("patch_hi", Vector3(patch[1], patch[3], patch[5]))
+				m.set_shader_parameter("patch_to", Color(patch[6], patch[7], patch[8]))
+				m.set_shader_parameter("patch_lum", patch[9])
+			if mi.name == "body" and knot.size() == 5:
+				m.set_shader_parameter("knot_band", Vector2(knot[0], knot[1]))
+				m.set_shader_parameter("knot_to", Color(knot[2], knot[3], knot[4]))
 			if mi.name == "body" and body_warm.size() == 5:
 				m.set_shader_parameter("warm_band", Vector2(body_warm[0], body_warm[1]))
 				m.set_shader_parameter("warm_to", Color(body_warm[2], body_warm[3], body_warm[4]))
+			if mi.name == "body" and obi_wrap.size() >= 5:
+				var cl: float = obi_wrap[5] if obi_wrap.size() >= 10 else -1.0
+				var ch: float = obi_wrap[6] if obi_wrap.size() >= 10 else -1.0
+				m.set_shader_parameter("obi_band", Vector4(obi_wrap[0], obi_wrap[1], cl, ch))
+				m.set_shader_parameter("obi_col", Vector3(obi_wrap[2], obi_wrap[3], obi_wrap[4]))
+				if obi_wrap.size() >= 10:
+					m.set_shader_parameter("cord_col", Vector3(obi_wrap[7], obi_wrap[8], obi_wrap[9]))
+				if obi_wrap.size() >= 11:
+					m.set_shader_parameter("obi_half", obi_wrap[10])
 			if mi.name == "body":
 				body_mats.append(m)
 				m.set_shader_parameter("gait_y", gait_y)
@@ -541,10 +611,14 @@ func _load(path: String) -> Node3D:
 ## oval sole, the sock over the heel and the ankle, the bare toes at the front, a V strap from the toe post
 ## back to the sole's sides, as her design. Built in the leg's own space on the scan foot's box, so it
 ## steps with the leg and turns with the figure. The toes point +z (the figure's front).
-const FOOT_SOCK := Color8(238, 235, 232)
-const FOOT_SKIN := Color8(246, 196, 170)
-const FOOT_STRAP := Color8(196, 146, 84)
-const FOOT_SOLE := Color8(104, 66, 46)
+# Haru's: tabi white, a light strap. --feet-colours=sock,toes,strap,sole (hex) for another design (Shino's:
+# bare feet, the sock in skin, a dark brown strap like her sole)
+var FOOT_SOCK := Color8(238, 235, 232)
+var FOOT_SKIN := Color8(246, 196, 170)
+var FOOT_STRAP := Color8(196, 146, 84)
+var FOOT_SOLE := Color8(104, 66, 46)
+var hem_blue := false
+var ankle_top := 0.36   # --ankle=h: the ankle's top (Haru's 0.36 under her hem; Shino's hem is shorter: it showed through as she stepped)
 
 
 func _model_foot(leg: Node3D) -> void:
@@ -565,7 +639,7 @@ func _model_foot(leg: Node3D) -> void:
 	_foot_part(leg, _sphere(true), Vector3(cx, sole_h, cz + l * 0.24), Vector3(w * 0.74, 0.12, l * 0.44), FOOT_SKIN)
 	# the sock: the heel and instep a half-dome, then the ankle up under the hem
 	_foot_part(leg, _sphere(true), Vector3(cx, sole_h, cz - l * 0.1), Vector3(w * 0.84, 0.24, l * 0.62), FOOT_SOCK)
-	_foot_part(leg, _cyl(0.5, 0.5, 1.0), Vector3(cx, 0.2, cz - l * 0.12), Vector3(w * 0.66, 0.32, w * 0.66), FOOT_SOCK)
+	_foot_part(leg, _cyl(0.5, 0.5, 1.0), Vector3(cx, (0.04 + ankle_top) * 0.5, cz - l * 0.12), Vector3(w * 0.66, ankle_top - 0.04, w * 0.66), FOOT_SOCK)
 	# the strap: a V from the toe post (front, between the big toe and the next) up over the foot's sides
 	# and down into the sole there (the user: ends left in the air read as a broken strap), thin
 	var post := Vector3(cx - w * 0.04, sole_h + 0.03, cz + l * 0.45)

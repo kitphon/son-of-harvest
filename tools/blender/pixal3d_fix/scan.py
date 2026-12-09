@@ -318,6 +318,18 @@ for mesh_ob, nm in ((arm_l, "arm_L"), (arm_r, "arm_R")):
     piv.parent = upper
     mesh_ob.data.transform(Matrix.Translation(-piv.location))
     mesh_ob.parent = piv
+# CUT=xlo,xhi,ylo,yhi,zlo,zhi[;...]: the body's faces whose middles lie in a box cut away, a lump the
+# image-to-3D model made up standing off the cloth (Shino's brown cord loop on her back above the obi, the
+# user: cut it off rather than paint it over); boxes in the final model's place (+y her back)
+if os.environ.get("CUT"):
+    bmc = bmesh.new(); bmc.from_mesh(body.data)
+    for box in os.environ["CUT"].split(";"):
+        b6 = [float(v) for v in box.split(",")]
+        gone = [f for f in bmc.faces if b6[0] < f.calc_center_median().x < b6[1]
+                and b6[2] < f.calc_center_median().y < b6[3] and b6[4] < f.calc_center_median().z < b6[5]]
+        print("cut", len(gone), "faces in", box)
+        bmesh.ops.delete(bmc, geom=gone, context="FACES")
+    bmc.to_mesh(body.data); bmc.free(); body.data.update()
 bpy.context.view_layer.update()
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.join(out, ident + ".glb"), export_format="GLB", export_yup=True)

@@ -219,6 +219,35 @@ Read it before starting another character in this style. The work log has the de
       not the arm, and `--body-warm` in the kimono's navy (needed for the arms-out scan) painted it. Now
       `--body-warm=0.3,0.8,<skin>`: the body's warm texels up to 0.8 in the hands' skin colour (up to 1.0
       it took the obi's brown cord too).
+    - 2026-12-09, the rest of the user's fixes (the recipe in PROVENANCE.json):
+      - Facing: at `YAW=30` her front picture faced lower right, so every facing in the game was wrong
+        (the user). `YAW=8` faces lower left like Fumi's; the BUN point and move turned with it. Always
+        put a new villager's facing sheet beside Fumi's before showing it.
+      - Feet: the scan's were chipped and had navy hem bits between them. Modelled sandals
+        (`--feet-model`) in her design's colours, new `--feet-colours=sock,toes,strap,sole` (bare feet:
+        sock and toes both skin), `--hem-blue` (the body's navy below tabi_top kept as the hem; Haru's
+        green was always kept), `--ankle=0.22` (higher, it showed through the hem as skin). Height
+        2.30 and `--aim=1.25` so the sandals fit above row 128 and the bun below row 0.
+      - A brown dot in her back hair (a speck of scalp): `villager3d_px.py --hair-dots=20-64`, back
+        pictures only (in front the eyes' highlights are such dots).
+      - A brown cord loop the model made up on her back above the obi. Painting it navy in the pixels
+        left a flat patch (and the back of the obi, a short strip in the render, then looked flat: the
+        user); a band of obi painted all round the body (`--obi-wrap`) was "worse". Kept: scan.py
+        `CUT=xlo,xhi,ylo,yhi,zlo,zhi` cuts the lump off the mesh (+y is her back in scan.py's space; the
+        cloth under it stays, no hole); the dark shadow painted under it is keyed magenta by
+        `chibi3d_preview.gd --patch=box,1,0,1,lum` and filled from the navy cloth round it by
+        `villager3d_px.py --fill-key`; `--obi-gaps=78-86` mends the obi's top edge where the loop's foot
+        notched it. `--knot`, `--obi-wrap` and `--back-brown` (painting the loop out) stay in the tools,
+        unused.
+      - Eyes, at the 1-2 pixel level the user asked for: `--eye-shine=48-60` puts a two-pixel catch-light
+        in each eye's black, a pixel in from its upper left. Taking the grey mark over the right eye off
+        (`--brow-off`) and the eyes' outer white rims (`--eye-rims`) were undone by the user; both stay
+        in the tool, unused.
+      - The hem's one-pixel jags in the walk: `--hem-jags=94-112` cuts a bump one or two rows long back
+        to the rows round it and inks the new edge.
+      - Mouth: `--mouth-smile=57-63,d06562` turns the scan's two dots into a level two-pixel line in
+        Sayo's rosy red. A four-pixel curve with the corners up smiled too much, and still did faded
+        twice; the scan's near-black read out of place beside Sayo's and Haru's rosy mouths (the user).
 - Measuring likeness against a scan:
   - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
     sweeping yaw and pitch.
