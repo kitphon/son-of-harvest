@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-09 — Shino's hands skin, not navy
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the character's hands are blue.
+- Found: her near hand was solid kimono navy (2b386a) in every front frame. In the arms-down scan that
+  hand stays with the body, not the arm, and `--body-warm=0.3,1.0,<navy>` (set for the arms-out scan,
+  whose skin-brown showed on the body by the hands) painted it.
+- Done: re-rendered with `--body-warm=0.3,0.8,0.98,0.77,0.69` (the body's warm texels up to 0.8 in the
+  hands' skin colour; up to 1.0 it caught the obi's brown cord); otherwise as the last commit.
+  art/sprites/villager/shino/{front,back}/{idle/0,walk/0-7}.png; PROVENANCE.json; docs/CHIBI3D.md.
+- Checked: the change against the set before only in rows 79-108 (the hands; face and hair the same
+  pixel for pixel, compared in RGB: an RGBA difference's bounding box skips pixels whose alpha
+  difference is 0); the hands in all eighteen frames zoomed; the walk sheet and facings;
+  `test_art_files`, `test_villagers`: OK (0 failed); a headless `--demo --map=town` run with no errors.
+- Left / next: her thin mouth line mostly a dot at 4x; the other villagers with `--ss=4`.
+
 ## 2026-12-09 — Shino's eyes crisp: the render at 4x, each block's commonest colour
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: her eyes look a little sharp; then: the pixels in the eyes look odd and messy.

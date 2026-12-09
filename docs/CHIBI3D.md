@@ -215,6 +215,10 @@ Read it before starting another character in this style. The work log has the de
       4 x 4 block's commonest colour (colours alike to 5 bits a channel counted together): the eyes come
       out crisp and steady, picked by the user over the new model. Its cost: the scan's thin mouth line
       mostly drops to a dot. Use `--ss=4` for the next villagers.
+    - Her near hand came out navy (the user: blue hands): in the arms-down scan it stays with the body,
+      not the arm, and `--body-warm` in the kimono's navy (needed for the arms-out scan) painted it. Now
+      `--body-warm=0.3,0.8,<skin>`: the body's warm texels up to 0.8 in the hands' skin colour (up to 1.0
+      it took the obi's brown cord too).
 - Measuring likeness against a scan:
   - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
     sweeping yaw and pitch.
