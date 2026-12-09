@@ -285,6 +285,13 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   the user chose to keep ours. Zoom in close at full detail (the HD views as well as the game's
   pixels) for stains, specks and holes: a dark speck may be a hole in the mesh, so ray-cast it. Report
   the share that still differs and where (the user's rule, 2026-12-06).
+- Every model from the image-to-3D workflow (Pixal3D / TRELLIS.2) is cross-checked against the design
+  picture it came from before anything else is done with it, aiming at a 100% match: the hair's shape
+  and length, the face (eyes, mouth, cheeks, and that it reads as the same person: a girl stays a girl),
+  the clothes, colours and proportions. Render the model's front at the design's view beside the design
+  and list the differences part by part. If it differs too much, say what differs and recommend
+  generating it again, so the user can decide; never patch a model that is off and show sprites from it
+  as if it were right (the user's rule, 2026-12-10).
 
 ## After every change
 1. WORKLOG.md: add an entry at the top (format in that file).

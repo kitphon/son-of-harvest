@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Rule: every image-to-3D model cross-checked against its design
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Haru's new model read as a boy; every model from the 3D workflow must match its source
+  design, and if it differs too much, say so and recommend a re-gen so the user can order one.
+- Done: AGENTS.md → How the user wants the work done: the model's front rendered at the design's view
+  beside the design, the differences listed part by part (hair, face, clothes, colours, proportions),
+  a re-gen recommended when it is off, before any patching or sprites.
+- Checked: the rule applied to Haru's arms-down model at once: near-black hair in a high ponytail with
+  a knot where her design has a brown braid hanging low over her shoulder with a yellow tie, no obi bow
+  at the back; re-gen started with other seeds.
+- Left / next: Haru's new model (In progress, not in this commit: tools/villager3d_px.py's
+  --mouth-from, --hair-teal and --eye-shine columns are still uncommitted with it).
+
 ## 2026-12-09 — Shino: facing, sandals, the loop cut off her back, eyes, hem, mouth
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, one fix after another: the right foot chipped and blue on the feet; in the game she
