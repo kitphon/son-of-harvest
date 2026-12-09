@@ -10,6 +10,28 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-09 — Shino's eyes crisp: the render at 4x, each block's commonest colour
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: her eyes look a little sharp; then: the pixels in the eyes look odd and messy.
+- Found: chibi3d_preview.gd rendered at 96 x 128 with one sample a pixel and nearest texels, so each
+  eye pixel took whichever texel it hit, often a mixed one from the texture's soft eye edges (grey,
+  lilac, brown), and a different one each frame.
+- Done: `chibi3d_preview.gd --ss=N`: rendered N times larger, each N x N block brought down to its
+  commonest colour (colours alike to 5 bits a channel counted together, their mean; clear counted too),
+  before the one-pixel outline. art/sprites/villager/shino/{front,back}/{idle/0,walk/0-7}.png from the
+  same model and settings as the last commit plus `--ss=4`; PROVENANCE.json; docs/CHIBI3D.md.
+- Shown to the user and turned down on the way (not kept): the pupils rounded by pixel; a hand-cleaned
+  pair of eyes drawn in every frame (the lash ran into the fringe, then looked half-shut); a third
+  Pixal3D run on the same design with other seeds (the same bun behind; set C). The user picked B: the
+  model in the game rendered at 4x.
+- Checked: the shown set re-rendered pixel for pixel; a facing sheet (down lower left, right lower
+  right, left upper left, up upper right); the face in all nine front frames zoomed; the feet on rows
+  125-126; `test_art_files`, `test_villagers`: OK (0 failed); a headless `--demo --map=town` run with
+  no errors; a frame of her at her vats (`--demo --map=minamino --time=15:00 --weather=sunny
+  --talk=shino`).
+- Left / next: her thin mouth line mostly drops to a dot at 4x; a small dark-blue patch at her near
+  hand in some walk frames; `--ss=4` for the next villagers.
+
 ## 2026-12-09 — Shino redone from her design with the arms at her sides
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: take the blue off her hands in the source picture and run Pixal3D again; then: edit

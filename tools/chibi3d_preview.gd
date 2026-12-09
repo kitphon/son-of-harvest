@@ -297,6 +297,7 @@ var shader: Shader
 var ink_shader: Shader
 var to_light := Vector3.UP
 var arms_in := 0.0
+var ss := 1          # --ss=N: rendered N times larger, each N x N block's commonest colour kept
 
 
 func _initialize() -> void:
@@ -309,6 +310,8 @@ func _initialize() -> void:
 			ORTHO = a.substr(8).to_float()
 		elif a.begins_with("--aim="):
 			aim = a.substr(6).to_float()
+		elif a.begins_with("--ss="):
+			ss = maxi(1, a.substr(5).to_int())
 		elif a.begins_with("--arms-in="):
 			# --arms-in=deg: both arms turned in toward the body by that much at the shoulder, in every
 			# pose (Sayo's held out too far, the user 2026-12-07)
@@ -390,7 +393,7 @@ func _initialize() -> void:
 	var ink_lin := INK.srgb_to_linear()
 	ink_shader.code = INK_SHADER % [ink_lin.r, ink_lin.g, ink_lin.b]
 	sv = SubViewport.new()
-	sv.size = Vector2i(W, H)
+	sv.size = Vector2i(W * ss, H * ss)
 	sv.transparent_bg = true
 	sv.own_world_3d = true
 	sv.msaa_3d = Viewport.MSAA_DISABLED
@@ -646,6 +649,8 @@ func _process(_delta: float) -> bool:
 	var j: Array = jobs.pop_front()
 	var img := sv.get_texture().get_image()
 	img.convert(Image.FORMAT_RGBA8)
+	if ss > 1:
+		img = _majority(img)
 	if not j[2]:
 		img = _outlined(img)
 		if bathe:
@@ -674,6 +679,37 @@ func _next() -> void:
 	_pose(j[1])
 	ground.visible = j[2]
 	wait = 4
+
+
+## The picture rendered ss times larger brought down to W x H: each ss x ss block becomes the colour
+## most of it has (colours alike to 5 bits a channel counted as one, their mean taken; clear counted
+## too). One sample a pixel caught whichever texel it hit, so small painted parts (Shino's eyes: their
+## edges blend the pupil, the white and the skin in the texture) came out in odd mixed colours that
+## changed from frame to frame; the block's commonest colour keeps them crisp and steady.
+func _majority(big: Image) -> Image:
+	var o := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	for y in H:
+		for x in W:
+			var count := {}
+			var sums := {}
+			for dy in ss:
+				for dx in ss:
+					var c := big.get_pixel(x * ss + dx, y * ss + dy)
+					var k := -1
+					if c.a >= 0.5:
+						k = (int(c.r * 31.0) << 10) | (int(c.g * 31.0) << 5) | int(c.b * 31.0)
+					count[k] = count.get(k, 0) + 1
+					sums[k] = (sums.get(k, Color(0, 0, 0, 0)) as Color) + c
+			var best := -2
+			for k: int in count:
+				if best == -2 or count[k] > count[best]:
+					best = k
+			if best == -1:
+				o.set_pixel(x, y, Color(0, 0, 0, 0))
+			else:
+				var m: Color = sums[best] / float(count[best])
+				o.set_pixel(x, y, Color(m.r, m.g, m.b, 1.0))
+	return o
 
 
 ## A one-pixel ink line round the figure: every clear pixel next to a solid one (four ways).

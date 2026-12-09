@@ -207,6 +207,14 @@ Read it before starting another character in this style. The work log has the de
       the user. Drawn eyes were tried (`--eyes`, with `--smile` / a drawn mouth): a big dark pair read as
       "dazed"; of four (the scan's, that pair, two with whites on one side) the user picked the scan's
       own. `--eyes` and `--smile` stay in the tool, unused.
+    - Then (the user: the eye pixels look odd and messy) the cause found in the render: one sample a
+      pixel at 96 x 128, nearest texel, so each eye pixel took whichever texel it hit, often a mixed one
+      from the texture's soft eye edges (grey, lilac, brown), different every frame. Eyes rounded by
+      pixel, drawn ones and a hand-cleaned pair were all turned down; a third Pixal3D run (other seeds)
+      grew the same bun behind. `chibi3d_preview.gd --ss=4` renders four times larger and keeps each
+      4 x 4 block's commonest colour (colours alike to 5 bits a channel counted together): the eyes come
+      out crisp and steady, picked by the user over the new model. Its cost: the scan's thin mouth line
+      mostly drops to a dot. Use `--ss=4` for the next villagers.
 - Measuring likeness against a scan:
   - Render flat colours with Workbench (light FLAT, colour TEXTURE). Find the design's view by
     sweeping yaw and pitch.
