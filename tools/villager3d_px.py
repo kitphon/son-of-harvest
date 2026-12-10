@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--mouth-between=DIR,A-B] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -420,6 +420,33 @@ def mouth_from(img, other, a, b):
                 px[x, y] = q
                 out.append((x, y))
     return out
+
+
+def mouth_between(img, other, a, b, colour=(0xd0, 0x65, 0x62, 255)):
+    """A small mouth where another render of the same frame has the mouth's two corner dots, rows a..b of
+    a front picture (Haru's braid scan turned to face lower left: its mouth a pair of rosy dots five apart
+    in the one-sample render, the --ss=4 vote drops both): the first pair of such dots (red well over
+    green, darker than skin) 3 to 7 columns apart and at most a row apart sets the place, a level two-pixel
+    line under their middle on the lower dot's row, in `colour` (Sayo's rosy one), over skin only.
+    Returns the pixels."""
+    px = img.load()
+    op = other.load()
+    w, h = img.size
+    dots = [(x, y) for y in range(max(0, a), min(h, b + 1)) for x in range(w)
+            if op[x, y][3] > 0 and op[x, y][0] - op[x, y][1] >= 0x40 and op[x, y][0] < 0xd8]
+    for i, (x1, y1) in enumerate(dots):
+        for x2, y2 in dots[i + 1:]:
+            if 3 <= abs(x2 - x1) <= 7 and abs(y2 - y1) <= 1:
+                cx = (x1 + x2) // 2
+                y = max(y1, y2)
+                out = []
+                for x in (cx, cx + 1):
+                    p = px[x, y]
+                    if p[3] > 0 and p[0] > 0xd8 and p[0] > p[2] + 0x18:
+                        px[x, y] = colour
+                        out.append((x, y))
+                return out
+    return []
 
 
 def fill_key(img):
@@ -864,6 +891,15 @@ def main(argv):
                     oo = Image.new("RGBA", other.size, (0, 0, 0, 0))
                     oo.paste(other.crop((0, 0, other.width, other.height - d)), (0, d))
                     print("  mouth from", mouth_from(o, oo, ra, rb))
+            for a in argv:
+                if a.startswith("--mouth-between=") and way == "front":
+                    # --mouth-between=<renders dir>,A-B: the one-sample render whose corner dots place the mouth
+                    v = a.split("=")[1].split(",")
+                    ra, rb = (int(u) for u in v[1].split("-"))
+                    other = Image.open(os.path.join(v[0], "%s_%s.png" % (render, pose))).convert("RGBA")
+                    oo = Image.new("RGBA", other.size, (0, 0, 0, 0))
+                    oo.paste(other.crop((0, 0, other.width, other.height - d)), (0, d))
+                    print("  mouth between", mouth_between(o, oo, ra, rb))
             for a in argv:
                 if a.startswith("--hair-teal=") and way == "back":
                     ra, rb = (int(v) for v in a.split("=")[1].split("-"))

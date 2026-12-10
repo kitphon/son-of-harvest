@@ -263,14 +263,21 @@ Read it before starting another character in this style. The work log has the de
   behind her, so the image-to-3D run guessed the back. Editing the design to bring the braid forward over
   her shoulder fixed it; of two seeds the user picked the second (build/haru_trellis/raw_braid2.glb).
   - **YAW belongs to the model, not the villager.** +15 suited the arms-down scan; the braid scan turned
-    by +15 faced lower right (the user). -12 faces lower left as Fumi; -25 shows nearly her side. Check
-    the facing sheet after every new scan.
-  - `HEAD_TILT=10,1.40`, height 2.42, and `BUN=` (in post-YAW space: for yaw t a point (0, y) lands on
-    (-y sin t, y cos t)) pulls the small knot at the back of her head in.
+    by +15 faced lower right (the user). -12 looked like Fumi by eye but measured 38 degrees; -1 gives 25.
+  - **Measure the face's turn, don't judge it.** The down picture should turn the face 27 degrees off the
+    viewer (chibi3d_preview.gd WAYS: down 18, front 45, right 72). From the front, down and right renders
+    take the eyes' centres (the iris's dark pixels, not the ink) and fit sep = s cos(e + way) to the three
+    spacings: the down picture turns 27 - e. Measured 2026-12-10: Fumi 24, Sayo 29, Shino 31, Haru 38 at
+    YAW -12 (re-turned to -1: 25). About +-3 degrees from a half pixel of spacing.
+  - `HEAD_TILT=10,1.40`, height 2.42, and `BUN=` (in post-YAW space: for yaw t a point (x, y) lands on
+    (x cos t - y sin t, x sin t + y cos t)) pulls the small knot at the back of her head in; turn its points
+    with the YAW when the YAW changes (at -1: 0.0127,0.7249,2.0,0.19,0.0076,0.4353,2.0,0.35,-0.0028,-0.16,0).
   - Env vars for scan.py passed in a variable go through `env $EXTRA blender ...`; a bare `$EXTRA cmd`
     is read as the command and fails without a word, leaving the old model in place.
   - Rendered at `--ss=4` as Shino: crisp eyes, which here already look the way she faces (no pupil moves).
-    `--front-down=0 --back-down=1`.
+    `--front-down=1 --back-down=0` at YAW -1. Her mouth is two rosy corner dots in the one-sample render
+    and the 4x vote drops them: `--mouth-between=<that render>,48-56` draws a two-pixel mouth in d06562
+    under their middle (as Shino's).
   - villager3d_px.py `--hair-teal=0-60` (teal glints in the back hair to their row's neighbours),
     `--eye-shine=40-56,24-64` (the columns keep the catch-light off the hair's edge), `--cheek-bumps=36-52`
     (a one-pixel nub of cheek at eye level on the face's left edge drawn in, the user).

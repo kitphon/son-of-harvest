@@ -10,6 +10,25 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — The 3D villagers' face turn measured; Haru re-turned to the game's angle
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user asked which of the four 3D villagers faces the game's way best and which worst, then
+  "fix Haru".
+- Measured: the down picture should turn the face 27 degrees off the viewer (chibi3d_preview.gd WAYS).
+  Each model rendered front, down and right; the eyes' centres from the irises' dark pixels; the three
+  spacings fitted to s cos(e + way). Down turns: Sayo 29 (closest), Fumi 24, Shino 31, Haru 38 (furthest;
+  her near eye about 4 px from the face's edge). About +-3 degrees from half a pixel of spacing.
+- Done: Haru at scan.py YAW=-1 (BUN's points turned with it), measured 25; `--front-down=1
+  --back-down=0`; the 4x vote dropped her mouth (two rosy corner dots in the one-sample render), so
+  villager3d_px.py `--mouth-between` (new) draws a two-pixel mouth in d06562 under their middle, as
+  Shino's. art/sprites/villager/haru/{front,back}/{idle/0,walk/0-7}.png; PROVENANCE.json; docs/CHIBI3D.md.
+- Checked: facing sheet against Fumi in all four ways (down lower left, right lower right, left upper
+  left, up upper right); faces zoomed in all nine front frames (eyes looking her way with a catch-light,
+  the mouth under the nose in every frame, the cheek edge straight: --cheek-bumps found nothing at this
+  turn); bottoms front 124-128 (idle 126), back 124-127 (idle 125). `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`; `--demo --map=town` headless 300 frames, no ERROR lines.
+- Left / next: Fumi (24) and Shino (31) are within the measure's error, left as they are.
+
 ## 2026-12-10 — Haru redone from her design: braid in front, facing lower left
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Haru's eyes crossed and the right one hollow; then "regenerate her 3D like Shino's"; the
