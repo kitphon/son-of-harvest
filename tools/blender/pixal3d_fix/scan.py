@@ -133,10 +133,20 @@ for n in mat.node_tree.nodes:
 W, H = img.size
 px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
 uvd = me.uv_layers.active.data
+# each face from its own material's image: a grafted scan (graft.py: one scan's head on another's body)
+# carries two textures
+_imgs = {}
+for _i, _mt in enumerate(me.materials):
+    for n in _mt.node_tree.nodes:
+        if n.type == "BSDF_PRINCIPLED" and n.inputs["Base Color"].links:
+            _im = n.inputs["Base Color"].links[0].from_node.image
+            _imgs[_i] = px if _im == img else np.array(_im.pixels[:], dtype=np.float32).reshape(_im.size[1], _im.size[0], 4)
 col = np.zeros((len(cent), 3))
 for poly in me.polygons:
     u = sum((uvd[li].uv for li in poly.loop_indices), Vector((0, 0))) / poly.loop_total
-    col[poly.index] = px[min(H - 1, max(0, int(u.y * H))), min(W - 1, max(0, int(u.x * W))), :3]
+    _px = _imgs.get(poly.material_index, px)
+    _H, _W = _px.shape[:2]
+    col[poly.index] = _px[min(_H - 1, max(0, int(u.y * _H))), min(_W - 1, max(0, int(u.x * _W))), :3]
 dark = col.max(1) < 0.25                                  # hair
 # the hair's colour (HAIR_GAIN r,g,b: each hair texel scaled by it, measured in the pixel pictures
 # against the design; Sayo's scan painted it near black where the design's is a mid brown). Only the
@@ -271,7 +281,10 @@ if ARM_TOP > 0 and BODY_HALF > 0:
     grp[m & (cent[:, 0] < 0)] = 2
 if FEET_TOP > 0:
     m = cent[:, 2] < FEET_TOP
-    if CLOTH:
+    # FEET_HEM=0: no clothes kept back on the body (trousers, not a kimono's hem: Mio's trouser legs stayed
+    # still while her feet stepped, so her shins came through the cuffs, and the holes left at her sandals
+    # were capped in the navy)
+    if CLOTH and os.environ.get("FEET_HEM", "1") != "0":
         # the kimono's own hem stays on the body (moved with a foot it showed as specks: Fumi's towel),
         # its dark underside too (Haru's)
         c = np.array([float(v) for v in CLOTH.split(",")])

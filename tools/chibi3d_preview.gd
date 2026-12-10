@@ -87,19 +87,29 @@ uniform float hem_inside = -1.0;   // --hem-inside=h: the body's near-black texe
 uniform float sole_y = -1.0;        // --sole: a foot below this height is the sandal's sole, in its colour
 uniform vec4 sole_col : source_color = vec4(0.33, 0.2, 0.18, 1.0);
 varying float ly;
+uniform float hand_drop = 0.0;      // --hand-drop=d: an arm part's skin (the hand) moved down d
 uniform float gait_on = 0.0;        // --gait: the body's own mesh bent with the step (the head never)
 uniform float gait = 0.0;           // the step's phase, 0..TAU over the four walk frames
 uniform vec4 gait_y = vec4(0.15, 0.95, 1.12, 1.24);  // heights: the hem's foot, the hip, the chest, the neck
+uniform float gait_side = 0.22;     // --gait-side=d: the hem moves fully with its leg beyond d from the middle
 uniform vec3 gait_amp = vec3(0.0);  // the hem's swing with the legs, (the sway: _pose), the long hair's lag
 varying vec3 wn;
 varying vec3 wp;
 void vertex() {
 	ly = VERTEX.y;
 	lp = VERTEX;
+	if (hand_drop > 0.0) {
+		// the hand (skin on an arm part) let down out of the wide sleeve: from above, at the sleeve's
+		// edge, it read as an arm cut off (the user, Mio)
+		vec3 hc = textureLod(tex, UV, 0.0).rgb;
+		if (hc.r > 0.55 && hc.r > hc.b + 0.2) {
+			VERTEX.y -= hand_drop;
+		}
+	}
 	if (gait_on > 0.0) {
 		vec3 v = VERTEX;
 		// the hem over each leg goes forward and back with it (the +x foot steps forward by sin)
-		float side = clamp(v.x / 0.22, -1.0, 1.0);
+		float side = clamp(v.x / gait_side, -1.0, 1.0);
 		float hem = 1.0 - smoothstep(gait_y.x, gait_y.y, v.y);
 		v.z += gait_amp.x * sin(gait) * side * hem;
 		// long dark hair below the neck swings a little after the body (not the navy obi: red not under blue)
@@ -286,6 +296,9 @@ var soft_mats := []
 # arm swing. Without it the old walk (Fumi's, Haru's pictures): steps 0.09 / 0.04, arms 18 degrees.
 var gait_amp := Vector3.ZERO
 var gait_step := 0.09
+# --gait-side=d: how far out from the middle a trouser leg moves fully with its foot (0.22: Mio's legs moved
+# only a fifth of her feet's step, so her shins came out of the cuffs' edges, the user)
+var gait_side := 0.22
 var gait_lift := 0.04
 var gait_arm := 18.0
 var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
@@ -351,6 +364,8 @@ func _initialize() -> void:
 			# --arms-in=deg: both arms turned in toward the body by that much at the shoulder, in every
 			# pose (Sayo's held out too far, the user 2026-12-07)
 			arms_in = a.substr(10).to_float()
+		elif a.begins_with("--gait-side="):
+			gait_side = a.substr(12).to_float()
 		elif a.begins_with("--gait="):
 			var g := a.substr(7).split(",")
 			gait_amp = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
@@ -388,6 +403,25 @@ func _initialize() -> void:
 			knot = Array(a.substr(7).split(",")).map(func(v): return float(v))
 		elif a.begins_with("--body-warm="):
 			body_warm = Array(a.substr(12).split(",")).map(func(v): return float(v))
+		elif a.begins_with("--foot-dims="):
+			var fd := Array(a.substr(12).split(",")).map(func(v): return float(v))
+			foot_dims = Vector3(fd[0], fd[1], fd[2] if fd.size() > 2 else 0.0)
+		elif a.begins_with("--foot-at="):
+			foot_at = Array(a.substr(10).split(",")).map(func(v): return float(v))
+		elif a.begins_with("--hand-drop="):
+			hand_drop = a.substr(12).to_float()
+		elif a == "--no-strap-back":
+			strap_back = false
+		elif a.begins_with("--heel-w="):
+			heel_w = a.substr(9).to_float()
+		elif a.begins_with("--heel-h="):
+			heel_h = a.substr(9).to_float()
+		elif a.begins_with("--ankle-w="):
+			ankle_w = a.substr(10).to_float()
+		elif a == "--feet-even":
+			feet_even = true
+		elif a.begins_with("--foot-size="):
+			foot_size = a.substr(12).to_float()
 		elif a == "--feet-model":
 			feet_model = true
 		elif a.begins_with("--ankle="):
@@ -538,6 +572,12 @@ func _load(path: String) -> Node3D:
 			if anc != null and sole.x > 0.0:
 				m.set_shader_parameter("sole_y", sole.x)
 				m.set_shader_parameter("sole_col", Color(sole.y, sole.z, sole.w))
+			if hand_drop > 0.0:
+				var ha: Node = mi
+				while ha != null and not String(ha.name) in ["arm_L", "arm_R"]:
+					ha = ha.get_parent()
+				if ha != null:
+					m.set_shader_parameter("hand_drop", hand_drop)
 			if hands_flat.size() == 6:
 				var arm_anc: Node = mi
 				while arm_anc != null and not String(arm_anc.name) in ["arm_L", "arm_R"]:
@@ -570,6 +610,7 @@ func _load(path: String) -> Node3D:
 				body_mats.append(m)
 				m.set_shader_parameter("gait_y", gait_y)
 				m.set_shader_parameter("gait_amp", gait_amp)
+				m.set_shader_parameter("gait_side", gait_side)
 			if src != null:
 				m.set_shader_parameter("base", src.albedo_color)
 				if src.albedo_texture != null:
@@ -595,8 +636,15 @@ func _load(path: String) -> Node3D:
 		scene.position = Vector3(-feet.get_center().x, 0.0, -feet.get_center().z)
 	# after the turn's centre is taken from the scan's feet, so the figure stands where it did
 	if feet_model:
+		# --feet-even: both feet built on the smaller of the two scan feet's width and length, each on its
+		# own middle (Mio's scan: her left foot's box near a third bigger, the user: one foot a monster's)
+		var even := Vector2.ZERO
+		if feet_even:
+			for leg: Node3D in legs:
+				var b := _foot_box(leg)
+				even = Vector2(b.size.x, b.size.z) if even == Vector2.ZERO else Vector2(minf(even.x, b.size.x), minf(even.y, b.size.z))
 		for leg: Node3D in legs:
-			_model_foot(leg)
+			_model_foot(leg, even)
 	var holder := Node3D.new()
 	holder.add_child(scene)
 	if bathe:
@@ -618,28 +666,68 @@ var FOOT_SKIN := Color8(246, 196, 170)
 var FOOT_STRAP := Color8(196, 146, 84)
 var FOOT_SOLE := Color8(104, 66, 46)
 var hem_blue := false
+# --foot-dims=w,l[,dz]: the modelled foot's width and length in model units (and its middle moved dz
+# forward), not the scan foot's box (Mio's grafted body: her feet cut off at the cuff, the box held the
+# whole shin and the feet and ankles came out lumps three times too thick, the user: the legs a mess);
+# --ankle-w=d: the ankle's thickness, not two thirds of the foot's width
+var foot_dims := Vector3.ZERO
+var ankle_w := 0.0
+# --foot-at=x+,z+,x-,z-: the ankles' middles (model x and z) for the leg on +x and on -x: under the middle
+# of the trouser hems (Mio's scan boxes were lopsided, 0.11 and -0.17, so her shins came out at the cuffs'
+# edges, the user); measured off the mesh's hem ring
+var foot_at: Array = []
+# --heel-h=h: the heel and instep's dome height (0.24: from behind and above it filled the rows under the
+# cuff, so Mio's ankle read as wide as her heel; lower, the narrow ankle shows between them)
+var heel_h := 0.24
+# --no-strap-back: the sandals' straps left out of the back pictures (from behind and above the strap's
+# toe end shows higher than the heel, past a narrow ankle, as a brown stick between the legs: the user)
+var strap_back := true
+var hand_drop := 0.0
+var strap_parts: Array[Node3D] = []
+# --heel-w=d: the heel dome's width (a heel is about as wide as the ankle, not most of the foot's width)
+var heel_w := 0.0
+var feet_even := false   # --feet-even: both modelled feet the smaller scan foot's size
+var foot_size := 1.0   # --foot-size=s: the modelled foot's width and length times s about its middle (Mio's: the scan's foot box made hers bigger than Shino's, the user)
 var ankle_top := 0.36   # --ankle=h: the ankle's top (Haru's 0.36 under her hem; Shino's hem is shorter: it showed through as she stepped)
 
 
-func _model_foot(leg: Node3D) -> void:
+func _foot_box(leg: Node3D) -> AABB:
 	var mi := leg as MeshInstance3D
-	var box: AABB = mi.get_aabb() if mi != null and mi.mesh != null else AABB(Vector3(-0.13, 0, -0.18), Vector3(0.26, 0.27, 0.37))
+	return mi.get_aabb() if mi != null and mi.mesh != null else AABB(Vector3(-0.13, 0, -0.18), Vector3(0.26, 0.27, 0.37))
+
+
+func _model_foot(leg: Node3D, even := Vector2.ZERO) -> void:
+	var mi := leg as MeshInstance3D
+	var box: AABB = _foot_box(leg)
+	print("foot box ", leg.name, " ", box.size)
+	if even != Vector2.ZERO:
+		box = AABB(box.get_center() - Vector3(even.x, box.size.y, even.y) * 0.5, Vector3(even.x, box.size.y, even.y))
 	for c: MeshInstance3D in leg.find_children("*", "MeshInstance3D", true, false):
 		c.visible = false
 	if mi != null:
 		mi.mesh = null
-	var w := box.size.x
-	var l := box.size.z
+	var w := box.size.x * foot_size
+	var l := box.size.z * foot_size
 	var cx := box.get_center().x
 	var cz := box.get_center().z
+	if foot_dims != Vector3.ZERO:
+		w = foot_dims.x
+		l = foot_dims.y
+		cz += foot_dims.z
+	if foot_at.size() == 4:
+		# the ankle (cz - l * 0.12) set at the hem's middle on this side
+		var i := 0 if cx > 0.0 else 2
+		cx = foot_at[i]
+		cz = foot_at[i + 1] + l * 0.12
+	print("foot at ", leg.name, " ", Vector2(cx, cz))
 	var sole_h := 0.045
 	# the sole: a flat oval, the full foot's length
 	_foot_part(leg, _cyl(0.5, 0.5, 1.0), Vector3(cx, sole_h * 0.5, cz), Vector3(w * 0.92, sole_h, l * 0.98), FOOT_SOLE)
 	# the bare toes: a low half-dome at the front, on the sole
 	_foot_part(leg, _sphere(true), Vector3(cx, sole_h, cz + l * 0.24), Vector3(w * 0.74, 0.12, l * 0.44), FOOT_SKIN)
 	# the sock: the heel and instep a half-dome, then the ankle up under the hem
-	_foot_part(leg, _sphere(true), Vector3(cx, sole_h, cz - l * 0.1), Vector3(w * 0.84, 0.24, l * 0.62), FOOT_SOCK)
-	_foot_part(leg, _cyl(0.5, 0.5, 1.0), Vector3(cx, (0.04 + ankle_top) * 0.5, cz - l * 0.12), Vector3(w * 0.66, ankle_top - 0.04, w * 0.66), FOOT_SOCK)
+	_foot_part(leg, _sphere(true), Vector3(cx, sole_h, cz - l * 0.1), Vector3(heel_w if heel_w > 0.0 else w * 0.84, heel_h, l * 0.62), FOOT_SOCK)
+	_foot_part(leg, _cyl(0.5, 0.5, 1.0), Vector3(cx, (0.04 + ankle_top) * 0.5, cz - l * 0.12), Vector3(ankle_w if ankle_w > 0.0 else w * 0.66, ankle_top - 0.04, ankle_w if ankle_w > 0.0 else w * 0.66), FOOT_SOCK)
 	# the strap: a V from the toe post (front, between the big toe and the next) up over the foot's sides
 	# and down into the sole there (the user: ends left in the air read as a broken strap), thin
 	var post := Vector3(cx - w * 0.04, sole_h + 0.03, cz + l * 0.45)
@@ -668,6 +756,7 @@ func _strap(leg: Node3D, a: Vector3, b: Vector3, overlap := true) -> void:
 	var up := Vector3.UP if absf(along.normalized().y) < 0.95 else Vector3.FORWARD
 	var bas := Basis.looking_at(along.normalized(), up)
 	var part := _foot_part(leg, BoxMesh.new(), Vector3.ZERO, Vector3.ONE, FOOT_STRAP)
+	strap_parts.append(part)
 	# pieces overlap at their joints; the last stops at its end, on the sole, not past it
 	var extra := 0.024 if overlap else 0.0
 	part.transform = Transform3D(bas * Basis.from_scale(Vector3(0.03, 0.03, along.length() + extra)), (a + b) * 0.5 - along.normalized() * extra * 0.25 * (0.0 if overlap else 1.0))
@@ -750,6 +839,8 @@ func _next() -> void:
 		m.set_shader_parameter("soft_centre", head)
 	for b: Node3D in chest_parts:
 		b.visible = j[0] in ["down", "right", "front"]
+	for b: Node3D in strap_parts:
+		b.visible = strap_back or j[0] in ["down", "right", "front"]
 	_pose(j[1])
 	ground.visible = j[2]
 	wait = 4

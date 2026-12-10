@@ -6,7 +6,7 @@ The face is drawn once, in the idle picture's places, and moved onto each frame 
 near catch-light is (villager3d_px --eye-shine put it there: the frames' faces differ only by a shift).
 What is taken out first goes back to the skin of its row (the nearest kept pixels left and right).
 
-    python -I tools/mio_face.py <in dir> <out dir> [--shine2] [--mouth=u|dots|line]
+    python -I tools/mio_face.py <in dir> <out dir> [--shine2] [--mouth=u|dots|line] [--ref=<picture>]
 
 <in dir> and <out dir> hold front/idle/0.png and front/walk/0-7.png; the back pictures are copied.
 """
@@ -78,9 +78,30 @@ def anchor(img):
     raise SystemExit("no catch-light found")
 
 
-def redraw(img, shine2, mouth):
-    ax, ay = anchor(img)
-    dx, dy = ax - ANCHOR[0], ay - ANCHOR[1]
+def eyes(img):
+    """The eyes' dark pixels (and the whites' light ones) in the face's rows, as a set."""
+    p = img.load()
+    return {(x, y) for y in range(34, 60) for x in range(22, 66)
+            if p[x, y][3] and (max(p[x, y][:3]) < 0x50 or min(p[x, y][:3]) > 0xd0) and p[x, y][:3] != SHINE}
+
+
+def matched(img, ref):
+    """The shift (dx, dy) that best lays the reference's eyes (the idle picture the face was drawn on,
+    before the face) on this frame's: the most dark and white pixels in common, the eyes only (the box
+    round them in the reference, rows 40-52, columns 28-56)."""
+    a = {q for q in eyes(ref) if 28 <= q[0] <= 56 and 40 <= q[1] <= 52}
+    b = eyes(img)
+    best = max(((len({(x + dx, y + dy) for x, y in a} & b), -abs(dx) - abs(dy), dx, dy)
+                for dx in range(-6, 7) for dy in range(-6, 7)))
+    return best[2], best[3]
+
+
+def redraw(img, shine2, mouth, ref=None):
+    if ref is not None:
+        dx, dy = matched(img, ref)
+    else:
+        ax, ay = anchor(img)
+        dx, dy = ax - ANCHOR[0], ay - ANCHOR[1]
     p = img.load()
     gone = {(x + dx, y + dy) for x, y in CLEAR}
     for x, y in sorted(gone):
@@ -89,8 +110,23 @@ def redraw(img, shine2, mouth):
         ks = [c for c in (left, right) if c and c[3] > 0 and c[0] > 0xc8 and c[0] > c[2] + 0x18]
         if ks:
             p[x, y] = tuple(sum(c[i] for c in ks) // len(ks) for i in range(3)) + (255,)
+    drawn = set()
     for x, y, c in face(shine2, mouth):
         p[x + dx, y + dy] = c
+        drawn.add((x + dx, y + dy))
+    # a lone dark pixel left on the skin (an old eye's edge where the scan's eyes sat a little apart
+    # from the drawn ones: Mio at another YAW): the skin round it
+    def sk(q):
+        return q[3] and q[0] > 0xb0 and q[0] > q[2] + 0x18
+    for y in range(36 + dy, 56 + dy):
+        for x in range(28 + dx, 62 + dx):
+            q = p[x, y]
+            if (x, y) in drawn or not q[3] or max(q[:3]) >= 0x60:
+                continue
+            ns = [p[x + a, y + b] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            ks = [n for n in ns if sk(n)]
+            if len(ks) >= 3:
+                p[x, y] = tuple(sum(n[i] for n in ks) // len(ks) for i in range(3)) + (255,)
     return dx, dy
 
 
@@ -98,9 +134,14 @@ def main(argv):
     src, dst = argv[0], argv[1]
     shine2 = "--shine2" in argv
     mouth = next((a.split("=")[1] for a in argv if a.startswith("--mouth=")), "u")
+    # --ref=<picture>: placed by the eyes themselves against that picture (the idle front the face was
+    # drawn on, before it), not by the catch-light (another body under the same head: the light landed a
+    # pixel off the eyes and the old eyes' edges showed)
+    rp = next((a.split("=", 1)[1] for a in argv if a.startswith("--ref=")), None)
+    ref = Image.open(rp).convert("RGBA") if rp else None
     for pose in ["idle/0"] + ["walk/%d" % i for i in range(8)]:
         im = Image.open(os.path.join(src, "front", pose + ".png")).convert("RGBA")
-        print(pose, redraw(im, shine2, mouth))
+        print(pose, redraw(im, shine2, mouth, ref))
         os.makedirs(os.path.dirname(os.path.join(dst, "front", pose + ".png")), exist_ok=True)
         im.save(os.path.join(dst, "front", pose + ".png"))
     if os.path.abspath(src) != os.path.abspath(dst):

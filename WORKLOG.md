@@ -10,6 +10,38 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio's legs, feet and hands: a new body under her head, checked before use
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, one after another: skin through her trouser cuffs, sandal edges a mess, the left foot
+  bigger "like a devil's foot", crooked legs, the shins out of the cuffs' edges, a row short at the cuffs,
+  brown between the legs from behind, her right arm cut off; then: the fixes are turning into a mess, gen
+  Pixal3D again keeping her head, and check the legs and feet first so no pixel patching is needed.
+  Two standing rules added to AGENTS.md at the user's word: pictures true to a human body in every frame,
+  measured before showing; no skin through the clothes (a cuff's edge one clean line, a limb out of the
+  middle of its sleeve or trouser leg, the cloth moving with it).
+- Done: the design edited twice more (comfy_design_edit.py: straight parallel legs, seed 32259153; then
+  shorter sleeves with the wrists and hands clear and the arms off the body, seed 1367329394), Pixal3D run
+  13 more times (models 6-18, regen.py). tools/blender/pixal3d_fix/legcheck3d.py checks a raw model's legs
+  (bend, lean, widths, the gap), feet, cuffs, bare shins and hands before anything else; only model 14
+  passed (13, 15: legs; 16-18 and 6-10: hands under the sleeves; 11, 12: legs). tools/blender/pixal3d_fix/
+  graft.py puts model 1's head on model 14's body (turned by the obi, lined up by the chin). scan.py
+  `FEET_HEM=0` (trousers are not a kimono hem: the trouser legs stood still and the sandal holes were
+  capped navy). chibi3d_preview.gd: `--gait-side` (each trouser leg moves fully with its foot), modelled
+  feet sized and placed by `--foot-dims`, `--ankle-w`, `--heel-h`, `--heel-w`, `--foot-at` (under the
+  cuffs' middles, read off the mesh), `--no-strap-back`; `--hand-drop` added, unused. tools/leg_check.py
+  measures skin through cloth, cuff notches, bare shin length, merged shins, ankles, feet and pixels under
+  a sole. mio_face.py `--ref` places the face by the eyes and clears lone dark specks; mio_edges.py
+  `--only=hem,nubs` cleared four frames' last notches and one pixel (its band and jacket steps were for
+  model 1's body, unused). YAW 9: the face turned 24.5 degrees. docs/CHIBI3D.md, PROVENANCE.json.
+- Checked: legcheck3d.py on model 14: `verdict PASS` (bend 0.011 / 0.015, widths 0.013 apart, gap 0.030,
+  feet 0.001 / 0.006 apart, shins 0.006 / 0.008 off the cuffs' middles, hands 0.285 / 0.290 below the
+  sleeves). `python -I tools/leg_check.py build/mio3d_g14/fin` exit 0 over 18 pictures. Faces zoomed in all
+  nine front frames; the facing sheet with Shino; in game `--demo --map=river@mio --time=10:00`.
+  `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`, `test_talk: OK (0 failed)`; headless
+  `--demo --map=town --quit-after 300` exit 0.
+- Left / next: the long hair down her back is model 14's, a darker mass than model 1's; the obi a browner
+  mustard. leg_check.py is written for bare legs under trousers; the arms have no measuring check yet.
+
 ## 2026-12-10 — Mio's face: bigger eyes, a thin brow, smiling dots
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Mio lacks cuteness and reads as a boy; asked what to change, then: start with the eyes, the

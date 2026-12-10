@@ -296,6 +296,26 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   and list the differences part by part. If it differs too much, say what differs and recommend
   generating it again, so the user can decide; never patch a model that is off and show sprites from it
   as if it were right (the user's rule, 2026-12-10).
+- A character's pictures are shown only when perfect, true to a human body in every frame (the user's
+  rule, 2026-12-10, after Mio's legs were sent crooked again and again). Before showing, check every frame
+  front and back, zoomed in on the legs and feet as closely as on the face, and measure, not judge by eye:
+  each leg straight from hip to ankle with no bow, kink or lean (its middle line column by column), both
+  legs the same width and length, both feet the same size (allowing only the nearer one a pixel or two
+  for the view), the knees, ankles and feet where a body has them, the walk's legs swinging from the hip
+  without splaying or crossing, and nothing broken, floating, merged, doubled or poking through (a skin
+  patch through the clothes, a strap hanging off a sandal, a hole in an outline). Also the arms, hands and
+  neck the same way. Any frame that fails is fixed before anything is sent; if it cannot be fixed, say so
+  and show the failing frames, never present it as done.
+- No skin may show through the clothes (the user's rule, 2026-12-10, a picture of Mio's trouser cuffs with
+  her shins pushed up into them): where cloth ends over skin (a cuff, a hem, a sleeve, a collar) the
+  cloth's edge is one clean unbroken line and the skin starts below it, never a skin pixel above the
+  cloth's lowest row in that column, between cloth pixels, or in notches up into the edge; the edge does
+  not go ragged from frame to frame. A limb comes out of the middle of its sleeve or trouser leg, never
+  at its edge, and the cloth moves with the limb in the walk (a foot stepping on while the trouser leg
+  stays leaves a stick of bare shin: the user's pictures, 2026-12-10). `python -I tools/leg_check.py
+  <pictures>` measures it for legs (skin under cloth, the cuff's edge per column, the bare shin's length,
+  two shins run together) with the ankles and feet; it must pass, and every frame is then looked at
+  zoomed in, before showing.
 
 ## After every change
 1. WORKLOG.md: add an entry at the top (format in that file).

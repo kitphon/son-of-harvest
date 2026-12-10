@@ -323,6 +323,37 @@ Read it before starting another character in this style. The work log has the de
     each frame by its near catch-light; the old marks filled from the skin either side in the row. Eyes
     4 x 7 and 5 x 7, dark with a brown lower third, a catch-light and a second small one (`--shine2`), a
     lash flick; a 1-pixel brown brow; two rosy smiling dots (`--mouth=dots`, picked over a U smile).
+  - **Her legs and feet, redone from a new body (the user: crooked legs, "a devil's foot", skin through
+    the cuffs, an arm cut off; patching the pixels made it worse: "gen again and keep the head").**
+    - The design edited twice more: the legs straight and parallel (views/mio_front_legs_32259153.png),
+      then the sleeves shorter with the wrists and hands clear and the arms a little off the body
+      (views/mio_front_hands_1367329394.png). The wide sleeves hid her hands: from the game's camera
+      above, a hand 0.14 under its sleeve still read as a stub.
+    - **Check the raw model before anything else:** tools/blender/pixal3d_fix/legcheck3d.py measures
+      the legs (bend off a straight line, lean, the two widths, the gap between them), the feet's sizes,
+      the cuffs' heights, the bare shin against the cuff's middle and each hand's drop below its sleeve.
+      Of eighteen Pixal3D runs (1-18) only model 14 passed; it gave the body.
+    - **The head kept:** tools/blender/pixal3d_fix/graft.py puts model 1's head on model 14's body:
+      the body turned to the head scan's obi, scaled and lined up by the chin, cut 0.02 under it, both
+      textures kept (scan.py reads each face's colour from its own material). Model 1's CUT, ADD_BUN and
+      FACE_SLIM still land where they did. YAW 9 (6 left the face at 23.7 degrees).
+    - **Trousers are not a kimono hem:** scan.py kept every face in HEM_COLOUR's hue on the body below
+      FEET_TOP (for a kimono's hem), so her trouser legs stood still while the feet stepped (the shins
+      came through the cuffs) and the holes at her sandals were capped in navy. `FEET_HEM=0` turns it off.
+    - **The walk:** chibi3d_preview.gd `--gait-side=0.04` with `--gait-y` from the cuff (0.24) has each
+      trouser leg move fully with its foot, fading to nothing at the hip; at the default 0.22 the cuffs
+      moved a fifth of the step and the shin showed as a stick.
+    - **Her feet modelled** (`--feet-model`): the scan's black sandals turned into blobs of outline.
+      `--foot-dims=w,l` (the scan's foot boxes held the whole shin), `--ankle-w`, `--heel-h` and
+      `--heel-w` (a heel as wide as the ankle), `--foot-at` (the ankles under the cuffs' middles, read
+      off the mesh's hem ring: the scan's foot boxes sat lopsided, so the shins came out of the cuffs'
+      edges), `--no-strap-back` (from behind and above the strap's toe end showed past the narrow ankle
+      as a brown stick between the legs). `--hand-drop` is there but unused (model 14's hands are clear).
+    - **Measured, not looked at:** tools/leg_check.py over all 18 pictures (skin through the cloth, cuff
+      notches, the bare shin's length, two shins run together, ankle and foot sizes, a pixel hanging under
+      a sole); mio_edges.py `--only=hem,nubs` cleared the four frames' last notches and one pixel.
+    - Left: the long hair down her back is model 14's, a darker mass than model 1's; the obi a browner
+      mustard.
 
 ## Fixing the scan (orig.py): keep the scan's own look
 
