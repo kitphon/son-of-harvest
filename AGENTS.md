@@ -267,6 +267,10 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   faces lower right (the front flipped), left faces upper left (the back picture), up faces upper
   right (the back flipped). A face looking straight at the viewer is wrong for down. Fix any that
   fail before sending (the user's rule, 2026-12-03).
+- In the down picture the face turns 27 degrees off the viewer to the left (right, flipped, the same
+  to the right). Measure it, don't judge it by eye: docs/CHIBI3D.md → Haru redone, "Measure the face's
+  turn" (the eyes' spacing in the front, down and right renders). The measure is good to about 3
+  degrees; a figure further off than that is fixed before it is shown (the user's rule, 2026-12-10).
 - Every picture of one character must be consistent with all the others: the same design (hair
   and ornaments, face, clothes and their details), colours, proportions, size and foot line in every
   view, pose and frame. Compare them side by side with the design before showing the user, and fix

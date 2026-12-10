@@ -10,6 +10,15 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Rule: the down picture's face turns 27 degrees to the left
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, after Haru was re-turned: make it a rule that in the down picture the figure faces 27
+  degrees off the viewer to the left.
+- Done: AGENTS.md → How the user wants the work done: 27 degrees, measured by the eyes' spacing
+  (docs/CHIBI3D.md), good to about 3; further off is fixed before showing.
+- Checked: the four 3D villagers today: Fumi 24, Sayo 29, Shino 31, Haru 25, all within it.
+- Left / next: none.
+
 ## 2026-12-10 — The 3D villagers' face turn measured; Haru re-turned to the game's angle
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user asked which of the four 3D villagers faces the game's way best and which worst, then
