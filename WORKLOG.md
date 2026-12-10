@@ -10,6 +10,31 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio as a 3D chibi
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: go on to the next villager (ROADMAP "the others, one by one"); Mio, a marriage candidate.
+- Done: her design edited (Qwen-Image-Edit-2509, four seeds): the bamboo pole out, the arms at her sides.
+  Pixal3D (the user's workflow, run by the agent) five times; every model tied her hair in a tall plume
+  off the back of the head (the design: a round bun on the crown, the tail down her back), reported and
+  re-generated at the user's word; the user picked model 1 for its face and hair front and back, its side
+  fixed. scan.py: `CUT_STRAYS` (the islands a cut leaves), `ADD_BUN` / `BUN_BAND` (a round bun in the
+  hair's colour with a navy tie), `FACE_SLIM` (the face narrowed below the eyes: the user found it too fat
+  and a boy's; picked over a bigger head, `HEAD_SCALE`, and that with the arms in), all kept in the tool.
+  villager3d_px.py `--mouth-dot` (her one-dot mouth as the others' rosy two pixels). Height 2.60, YAW 6.
+  art/sprites/villager/mio/{front,back}/{idle/0,walk/0-7}.png (walk 4-7 new: eight frames, as the other
+  3D villagers'); PROVENANCE.json; docs/CHIBI3D.md (Mio, the fifth); build/mio3d/run.sh (git-ignored).
+- Checked: the five models side by side with the design front, side and back; the fixed model's front,
+  side and back beside the design; face turn 26.5 degrees (eyes' spacing in the front, down and right
+  renders; the rule's 27, good to about 3); facing sheet against Fumi in all four ways; faces zoomed in
+  all nine front frames (eyes looking her way, a catch-light in each, the mouth under the nose in every
+  frame); bottoms front idle 126, back idle 126, walk 123-128; head 49 px wide at 2.66, 47 at 2.60
+  (Shino 50). In game: `--demo --map=river@mio --time=10:00 --weather=sunny`, she stands by her house at
+  the landing. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`, `test_talk: OK (0
+  failed)`; `--demo --map=town` headless 300 frames, no ERROR lines.
+- Left / next: her ferry pole pose and the fish pose are still the drawn code pictures (as the other 3D
+  villagers' other poses); the hair near-black and the obi a duller mustard than the design (as scanned);
+  the next villager.
+
 ## 2026-12-10 — Fumi's smiling dots back, in the rosy colour
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Fumi's mouth no longer looked like a closed smile, as before.

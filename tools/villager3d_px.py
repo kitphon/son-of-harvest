@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1[,DARK]]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--mouth-between=DIR,A-B] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1[,DARK]]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--mouth-between=DIR,A-B] [--mouth-dot=DIR,A-B[,X0-X1]] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -482,6 +482,42 @@ def mouth_from(img, other, a, b):
     return out
 
 
+def mouth_dot(img, other, a, b, xs=None, colour=(0xd0, 0x65, 0x62, 255)):
+    """A small mouth where another render of the same frame has the mouth as one dark dot, rows a..b
+    (columns xs) of a front picture (Mio's scan: one near-black pixel three rows under the nose in the
+    one-sample render, the --ss=4 vote drops it): the darkest pixel there with skin on three sides or more
+    sets the place, a level two-pixel line on its row toward its darker neighbour, in `colour` (Sayo's
+    rosy one, as the others'), over skin only. Returns the pixels."""
+    px = img.load()
+    op = other.load()
+    w, h = img.size
+
+    def skin(p):
+        return p[3] > 0 and p[0] > 0xc8 and p[0] > p[2] + 0x18
+
+    span = range(max(1, xs[0]), min(w - 1, xs[1] + 1)) if xs else range(1, w - 1)
+    best = None
+    for y in range(max(1, a), min(h - 1, b + 1)):
+        for x in span:
+            q = op[x, y]
+            if q[3] == 0 or q[:3] == INK or max(q[:3]) >= 0x60:
+                continue
+            if sum(skin(op[x + dx, y + dy]) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) < 3:
+                continue
+            if best is None or max(q[:3]) < best[0]:
+                best = (max(q[:3]), x, y)
+    if best is None:
+        return []
+    _, x, y = best
+    x0 = x - 1 if sum(op[x - 1, y][:3]) < sum(op[x + 1, y][:3]) else x
+    out = []
+    for xx in (x0, x0 + 1):
+        if skin(px[xx, y]):
+            px[xx, y] = colour
+            out.append((xx, y))
+    return out
+
+
 def mouth_between(img, other, a, b, colour=(0xd0, 0x65, 0x62, 255)):
     """A small mouth where another render of the same frame has the mouth's two corner dots, rows a..b of
     a front picture (Haru's braid scan turned to face lower left: its mouth a pair of rosy dots five apart
@@ -953,6 +989,16 @@ def main(argv):
                     oo = Image.new("RGBA", other.size, (0, 0, 0, 0))
                     oo.paste(other.crop((0, 0, other.width, other.height - d)), (0, d))
                     print("  mouth from", mouth_from(o, oo, ra, rb))
+            for a in argv:
+                if a.startswith("--mouth-dot=") and way == "front":
+                    # --mouth-dot=<renders dir>,A-B[,X0-X1]: the one-sample render whose dark dot places the mouth
+                    v = a.split("=")[1].split(",")
+                    ra, rb = (int(u) for u in v[1].split("-"))
+                    xs = tuple(int(u) for u in v[2].split("-")) if len(v) > 2 else None
+                    other = Image.open(os.path.join(v[0], "%s_%s.png" % (render, pose))).convert("RGBA")
+                    oo = Image.new("RGBA", other.size, (0, 0, 0, 0))
+                    oo.paste(other.crop((0, 0, other.width, other.height - d)), (0, d))
+                    print("  mouth dot", mouth_dot(o, oo, ra, rb, xs))
             for a in argv:
                 if a.startswith("--mouth-between=") and way == "front":
                     # --mouth-between=<renders dir>,A-B: the one-sample render whose corner dots place the mouth

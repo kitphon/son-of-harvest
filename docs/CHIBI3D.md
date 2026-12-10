@@ -292,6 +292,31 @@ Read it before starting another character in this style. The work log has the de
   apart, which read as a closed smile. A two-pixel line in their place (`--mouth`, mouth_line) lost the
   smile (the user); kept: the dots where they are, drawn in d06562 (`tools/face_fix_files.py
   --mouth-dots --rows=62-72`, bathe 96-104; villager3d_px.mouth_dots), picked over a rosy U.
+- **Mio, the fifth (2026-12-10, build/mio3d/run.sh).**
+  - **Nothing held in the hands.** Her design holds a bamboo pole; a thing in one hand changes hands when
+    the picture is flipped for facing right. The design was edited first (tools/comfy_design_edit.py): the
+    pole out, the arms at her sides (views/mio_front_armsdown_1876863111.png).
+  - **Hair hidden from the front comes out wrong, seed after seed.** Five Pixal3D runs (seeds +0 to
+    +4004, build/mio_trellis/regen.py with `OFF` for the numbering) all tied her hair in a tall plume
+    standing off the back of the head; the design has a round bun on the crown and the tail down her
+    back. The user picked model 1 (face and hair best from the front and back) and the side view fixed:
+    scan.py `CUT` (the plume, two boxes), `CUT_STRAYS=ymin,zmin,maxfaces` (the islands the cut leaves),
+    `ADD_BUN=cx,cy,cz,rx,ry,rz,lean` (a round bun in the crown's median hair colour, leaning back) and
+    `BUN_BAND=r,g,b` (its navy tie).
+  - **Positions after scan.py do not scale with the height.** It centres the figure on the z 0.3-0.6
+    slice in world units, so at another height the plume and the bun sit elsewhere: at 2.66 a box from
+    2.42 cut a hole in the back of her head. Probe the `centred on the body by` line at the new height and
+    map: p_H = (p + mid) * H / H0 - mid_H; a YAW turns them about z before the centring too.
+  - **Face too fat and a boy's (the user):** `FACE_SLIM=zlo,zhi,s[,ymax]` narrows the front of the head
+    from nothing at the eyes (1.86) to 0.84 at the chin (1.52). Shown beside it and turned down: the head
+    1.12 bigger about the neck (`HEAD_SCALE=s,neck_z`, her head 0.33 of her height against the design's
+    0.38; it needs `--ortho=2.72 --aim=1.33` to fit) and that with the arms in 15 degrees.
+  - Height 2.60 (head 49 px wide at 2.66 put the bun on row 0 while walking); YAW 6: the down picture's
+    face 26.5 degrees off the viewer. Feet on row 126 with no shift.
+  - Her scan's mouth is one dark dot three rows under the nose in the one-sample render, which the 4x vote
+    drops: villager3d_px.py `--mouth-dot=<1x renders>,A-B,X0-X1` draws the two-pixel d06562 mouth there.
+    `--eye-shine=41-53,30-49`: the columns and rows keep the light off the hair beside her eyes.
+  - Left as scanned: near-black hair (the design's is dark brown), a duller mustard obi.
 
 ## Fixing the scan (orig.py): keep the scan's own look
 

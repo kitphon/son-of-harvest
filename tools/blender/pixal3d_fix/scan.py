@@ -89,6 +89,20 @@ if os.environ.get("BUN"):
         if w > 0.0:
             v.co = v.co.lerp(_hc + (v.co - _hc) * _s + _mv, w)
     print("bun pulled in by", _s)
+# FACE_SLIM=zlo,zhi,s[,ymax]: the face narrowed toward the middle line below the eyes, nothing at zhi (the
+# eyes) easing to s at zlo (the chin), only the front of the head (y < ymax, default 0.1) so the hair down
+# the back keeps its width (Mio's scan: round full cheeks, her face read too fat and a boy's, the user)
+if os.environ.get("FACE_SLIM"):
+    _fs = [float(v) for v in os.environ["FACE_SLIM"].split(",")]
+    _zlo, _zhi, _sl = _fs[0], _fs[1], _fs[2]
+    _ym = _fs[3] if len(_fs) > 3 else 0.1
+    for v in me.vertices:
+        if _zlo - 0.06 < v.co.z < _zhi and v.co.y < _ym:
+            t = min(1.0, max(0.0, (_zhi - v.co.z) / (_zhi - _zlo)))
+            if v.co.z < _zlo:            # under the chin, eased back to none over 0.06 (the collar stays)
+                t *= max(0.0, (v.co.z - (_zlo - 0.06)) / 0.06)
+            v.co.x *= 1.0 - (1.0 - _sl) * t
+    print("face slimmed to", _sl)
 co = np.array([v.co[:] for v in me.vertices])
 cent = np.array([p.center[:] for p in me.polygons])
 # the width profile: the half-width of the faces near the middle line (|y - the body's middle| small),
@@ -329,7 +343,81 @@ if os.environ.get("CUT"):
                 and b6[2] < f.calc_center_median().y < b6[3] and b6[4] < f.calc_center_median().z < b6[5]]
         print("cut", len(gone), "faces in", box)
         bmesh.ops.delete(bmc, geom=gone, context="FACES")
+    # CUT_STRAYS=ymin,zmin,maxfaces: the scraps a cut leaves standing alone (pieces of Mio's plume next to
+    # the box): joined islands of at most maxfaces faces lying wholly behind ymin and above zmin
+    if os.environ.get("CUT_STRAYS"):
+        _ys, _zs, _nf = [float(v) for v in os.environ["CUT_STRAYS"].split(",")]
+        seen = set(); strays = []
+        for f0 in bmc.faces:
+            if f0.index in seen:
+                continue
+            isl = []; stack = [f0]; seen.add(f0.index)
+            while stack:
+                f1 = stack.pop(); isl.append(f1)
+                for e1 in f1.edges:
+                    for f2 in e1.link_faces:
+                        if f2.index not in seen:
+                            seen.add(f2.index); stack.append(f2)
+            if len(isl) <= _nf and all(f.calc_center_median().y > _ys and f.calc_center_median().z > _zs for f in isl):
+                strays += isl
+        print("cut", len(strays), "stray faces")
+        bmesh.ops.delete(bmc, geom=strays, context="FACES")
+    loose(bmc)
     bmc.to_mesh(body.data); bmc.free(); body.data.update()
+# ADD_BUN=cx,cy,cz,rx,ry,rz[,lean]: a round bun in the hair's own colour (the median of the dark faces on
+# the crown) set on the head, leaning back by lean degrees (Mio's scan tied her hair in a tall plume
+# standing off the back of her head; her design has a round bun on the crown with the tail hanging down
+# her back: the plume cut off with CUT, this bun in its place). BUN_BAND=r,g,b (stored sRGB): a band
+# round the bun's foot, where it meets the head (her design's navy tie)
+if os.environ.get("ADD_BUN"):
+    _ab = [float(v) for v in os.environ["ADD_BUN"].split(",")]
+    _crown = dark & (cent[:, 2] > HEIGHT - 0.45) & (cent[:, 1] < 0.1)
+    _hair = np.median(col[_crown], 0) if _crown.any() else np.array([0.1, 0.07, 0.06])
+    print("bun colour (texture values)", np.round(_hair, 3), "from", int(_crown.sum()))
+    def _lin(v):
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    def _flat(name, rgb):
+        m_ = bpy.data.materials.new(name)
+        b_ = m_.node_tree.nodes["Principled BSDF"]
+        b_.inputs["Base Color"].default_value = (*[_lin(float(v)) for v in rgb], 1.0)
+        b_.inputs["Roughness"].default_value = 0.6
+        return m_
+    _lean = math.radians(_ab[6] if len(_ab) > 6 else 0.0)
+    _rot = Matrix.Rotation(-_lean, 3, "X")          # the top tipped back (+y)
+    def _ellipsoid(name, c_, r_, m_):
+        bm_ = bmesh.new()
+        bmesh.ops.create_uvsphere(bm_, u_segments=32, v_segments=16, radius=1.0)
+        for v in bm_.verts:
+            v.co = _rot @ Vector((v.co.x * r_[0], v.co.y * r_[1], v.co.z * r_[2])) + Vector(c_)
+        for f in bm_.faces:
+            f.smooth = True
+        me_ = bpy.data.meshes.new(name); bm_.to_mesh(me_); bm_.free()
+        me_.materials.append(m_)
+        o_ = bpy.data.objects.new(name, me_); bpy.context.collection.objects.link(o_)
+        o_.parent = body
+        return o_
+    _ellipsoid("bun", _ab[0:3], _ab[3:6], _flat("bun_hair", _hair))
+    if os.environ.get("BUN_BAND"):
+        _bc = [float(v) for v in os.environ["BUN_BAND"].split(",")]
+        _foot = Vector(_ab[0:3]) + _rot @ Vector((0.0, 0.0, -_ab[5] * 0.62))
+        _ellipsoid("bun_band", _foot, (_ab[3] * 0.86, _ab[4] * 0.86, _ab[5] * 0.16), _flat("bun_band", _bc))
+    print("bun added at", _ab[0:3])
+# HEAD_SCALE=s,neck_z[,cy]: the head (and the bun added on it) made s times bigger about the neck, eased in
+# over the 0.1 below the neck so the collar and the hair down the back stay joined (Mio's scan: her head a
+# third of her height where her design's is near two fifths; the eyes small, the user found her face a
+# boy's). Done last, on the body's own mesh and the bun's
+if os.environ.get("HEAD_SCALE"):
+    _hs = [float(v) for v in os.environ["HEAD_SCALE"].split(",")]
+    _s, _nz = _hs[0], _hs[1]
+    _cy = _hs[2] if len(_hs) > 2 else 0.0
+    _c = Vector((0.0, _cy, _nz))
+    for o_ in [body] + [c for c in body.children if c.type == "MESH"]:
+        for v in o_.data.vertices:
+            w = min(1.0, max(0.0, (v.co.z - (_nz - 0.1)) / 0.1))
+            if w > 0.0:
+                v.co = _c + (v.co - _c) * (1.0 + (_s - 1.0) * w)
+        o_.data.update()
+    print("head scaled by", _s)
 bpy.context.view_layer.update()
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.join(out, ident + ".glb"), export_format="GLB", export_yup=True)
