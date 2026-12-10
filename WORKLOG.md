@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio's portrait matches her 3D figure
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: her text box portrait still had the old short ponytail and tan skin, and read as a boy beside
+  her new figure; the user said to redraw it.
+- Done: a portrait hair style `long_bun` (PlaceholderArt.PORTRAIT_HAIR): long hair down the back and
+  framing the face, a full fringe down to the brows swept left with a parting, a round bun at the back
+  of the crown. Mio's portrait_hair is long_bun (ponytail is no candidate's now). A face mark `blush`:
+  rosy cheeks in every mood, as her figure has. Her look's skin f0b59b, the figure's measured skin (was
+  e0a878): the portrait, the drawn figure under her sprites and a child's skin with her follow it.
+- Checked: the five moods rendered and looked at side by side with her sprite's head; in game
+  `--demo --map=river@mio --time=10:30 --talk=mio`. `test_dialogue`, `test_child`, `test_villagers`,
+  `test_talk`, `test_relationships`, `test_art_files`, `test_lang`: `OK (0 failed)`.
+- Left / next: the portraits' toning lifts very dark hair (data/portrait_art.json `dark`), so her hair
+  reads a dark brown there, as Kaede's does.
+
 ## 2026-12-10 — Mio on the ground and on the landing planks
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Mio's feet float off the ground beside the farmer; then a frame of her sunk into the

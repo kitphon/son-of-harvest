@@ -2954,6 +2954,9 @@ static func _portrait_of(look: Dictionary, face: Dictionary, mood: String, young
 		img.set_pixel(24, my - 1, skin.darkened(0.45))
 	var brow := hair.darkened(0.35) if hair.v > 0.3 else hair
 	_portrait_mood(img, mood, ey, my, brow, 2 if "stubble" in marks else 1, child or "wrinkles" in marks, PortraitArt.mouth(skin))
+	if "blush" in marks and mood != "happy":                       # rosy cheeks (happy draws its own)
+		_px(img, 12, ey + 3, 3, 1, Color("e89a8a"))
+		_px(img, 25, ey + 3, 3, 1, Color("e89a8a"))
 	if young:                                                      # round cheeks
 		_px(img, 12, ey + 3, 3, 2, Color("eaa08c"))
 		_px(img, 25, ey + 3, 3, 2, Color("eaa08c"))
@@ -2995,7 +2998,7 @@ static func _portrait_materials(look: Dictionary) -> Array:
 ## box: hime (a blunt fringe and straight locks cut at the chin), ponytail (tied high with a
 ## side-swept fringe), braid (one braid over the shoulder) and low_knot (parted in the middle,
 ## a knot at the nape with a hairpin through it).
-const PORTRAIT_HAIR: Array[String] = ["bun", "short", "headband", "long", "straw_hat", "hime", "ponytail", "braid", "low_knot"]
+const PORTRAIT_HAIR: Array[String] = ["bun", "short", "headband", "long", "straw_hat", "hime", "ponytail", "braid", "low_knot", "long_bun"]
 
 
 ## The hair style villager `id`'s portrait is drawn with: their face's "portrait_hair" in
@@ -3013,7 +3016,7 @@ static func _portrait_hair_behind(img: Image, look: Dictionary, cy: float) -> vo
 	var accent := Color(look.get("accent", look.get("waist", "c8a050")))
 	var y := int(cy)
 	match look.get("hair_style", ""):
-		"long", "hime":
+		"long", "hime", "long_bun":
 			_px(img, 8, y - 6, 24, 22, _ring(hair))
 			_px(img, 9, y - 6, 22, 21, hair)
 		"ponytail":
@@ -3057,7 +3060,7 @@ static func _portrait_body(img: Image, look: Dictionary, child: bool) -> void:
 
 ## Hair by style: a grey bun with a hairpin, short hair under a smith's headband, long hair
 ## with a fringe and a hair ornament, tufts under a straw hat, or one of the portrait-only
-## styles (PORTRAIT_HAIR): a hime cut, a ponytail, a braid, a low knot.
+## styles (PORTRAIT_HAIR): a hime cut, a ponytail, a braid, a low knot, long hair with a bun.
 static func _portrait_hair(img: Image, look: Dictionary, cy: float) -> void:
 	var hair := Color(look.get("hair", "4a3020"))
 	var accent := Color(look.get("accent", look.get("waist", "c8a050")))
@@ -3095,6 +3098,18 @@ static func _portrait_hair(img: Image, look: Dictionary, cy: float) -> void:
 			_px(img, 18, y - 13, 1, 3, hair.lightened(0.15))          # a shine
 			_oval(img, 27, cy - 11, 1.8, 1.8, accent)                 # a flower kanzashi
 			_px(img, 28, y - 9, 1, 3, accent.darkened(0.2))
+		"long_bun":   # Mio's 3D figure: long hair down the back, a round bun at the back of the crown, a full fringe parted right
+			_oval(img, 26, cy - 13, 5.0, 4.6, _ring(hair))           # the bun, round, up at the back of the crown
+			_oval(img, 26, cy - 13, 4.0, 3.6, hair)
+			_px(img, 24, y - 16, 3, 1, hair.lightened(0.18))          # its shine
+			_oval(img, 20, cy - 9, 10.8, 4.8, hair)
+			_px(img, 10, y - 7, 3, 17, hair)                          # long locks framing the face
+			_px(img, 27, y - 7, 3, 17, hair)
+			_px(img, 12, y - 7, 16, 4, hair)                          # a full fringe down to the brows...
+			for x in [12, 13, 15, 16, 18, 19, 21, 22, 26, 27]:
+				img.set_pixel(x, y - 3, hair)                         # ...in strands swept left
+			_px(img, 24, y - 6, 1, 2, hair.darkened(0.3))             # the parting
+			_px(img, 15, y - 12, 1, 3, hair.lightened(0.15))          # a shine
 		"hime":
 			_oval(img, 20, cy - 9, 10.8, 4.8, hair)
 			_px(img, 10, y - 7, 3, 13, hair)                          # straight locks cut at the chin
