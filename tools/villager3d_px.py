@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -79,6 +79,72 @@ def hair_dots(img, a, b):
             nb = [px[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
             if all(q[3] > 0 and max(q[:3]) < 80 and max(p[:3]) - max(q[:3]) >= 60 for q in nb):
                 out.append((x, y, tuple(sum(q[i] for q in nb) // 4 for i in range(3)) + (255,)))
+    return out
+
+
+def cheek_bumps(img, a, b):
+    """Bumps on the face's left edge, rows a..b of a front picture (Haru's braid scan left a nub of
+    cheek one pixel out at eye level, the user): a run of one or two rows whose first opaque column lies
+    left of both the row above the run and the row below is drawn in to the nearer of them, its outline
+    pixel moved in with it. Returns the rows changed."""
+    w, h = img.size
+    px = img.load()
+
+    def first(y):
+        return next((x for x in range(w) if px[x, y][3] >= 128), None)
+
+    fx = {y: first(y) for y in range(max(0, a - 1), min(h, b + 2))}
+    done = []
+    y = a
+    while y <= b:
+        for run in (1, 2):
+            up, dn = fx.get(y - 1), fx.get(y + run)
+            ys = range(y, y + run)
+            if up is None or dn is None or any(fx.get(r) is None for r in ys):
+                continue
+            to = min(up, dn)
+            if all(fx[r] < to for r in ys) and to - min(fx[r] for r in ys) <= 2:
+                for r in ys:
+                    x0 = fx[r]
+                    ink = px[x0, r]
+                    for x in range(x0, to):
+                        px[x, r] = (0, 0, 0, 0)
+                    px[to, r] = ink
+                    fx[r] = to
+                    done.append(r)
+                y += run - 1
+                break
+        y += 1
+    return done
+
+
+def hair_teal(img, a, b):
+    """Grey-green in the hair, rows a..b of a back picture (Haru's arms-down scan painted her hair tie a
+    dark teal that shows as streaks down the back of her head; her design has none): a pixel greener than
+    it is red and at least as blue as red, darker than 0xb0, takes the mean of the nearest pixels on its row
+    that are not, within four each way. Returns the pixels changed."""
+    w, h = img.size
+    px = img.load()
+
+    def teal(q):
+        return q[3] > 0 and q[:3] != INK and q[1] > q[0] + 8 and q[2] >= q[0] and max(q[:3]) < 0xb0
+
+    out = []
+    for y in range(max(0, a), min(h, b + 1)):
+        for x in range(w):
+            if not teal(px[x, y]):
+                continue
+            got = []
+            for d in (-1, 1):
+                for k in range(1, 5):
+                    xx = x + d * k
+                    if 0 <= xx < w and px[xx, y][3] > 0 and px[xx, y][:3] != INK and not teal(px[xx, y]):
+                        got.append(px[xx, y])
+                        break
+            if got:
+                out.append((x, y, tuple(sum(q[i] for q in got) // len(got) for i in range(3)) + (255,)))
+    for x, y, c in out:
+        px[x, y] = c
     return out
 
 
@@ -225,7 +291,7 @@ def eye_rims(img, a, b):
     return [(x, y) for x, y, _ in out]
 
 
-def eye_shine(img, a, b, colour=(248, 246, 244, 255)):
+def eye_shine(img, a, b, colour=(248, 246, 244, 255), xs=None):
     """A catch-light in each eye, rows a..b of a front picture (the user: a sparkle in Shino's eyes, one or
     two pixels): the eyes are the warm near-black blobs there (the hair's dark is cool); in each, the
     top-left-most black pixel with black above, left and below it (so the light sits inside the black, a
@@ -239,7 +305,9 @@ def eye_shine(img, a, b, colour=(248, 246, 244, 255)):
         return p[3] > 0 and p[:3] != INK and max(p[:3]) < 0x20 and p[0] >= p[2]
 
     rows = range(max(1, a), min(h - 2, b + 1))
-    pts = [(x, y) for y in rows for x in range(1, w - 1) if black(x, y)]
+    # xs: the columns the eyes are in (Haru's face edge and hair have warm dark pixels in the eyes' rows)
+    span = range(max(1, xs[0]), min(w - 1, xs[1] + 1)) if xs else range(1, w - 1)
+    pts = [(x, y) for y in rows for x in span if black(x, y)]
     if not pts:
         return []
     cols = sorted({x for x, _ in pts})
@@ -332,6 +400,25 @@ def mouth_smile(img, a, b, colour=None):
         sk = px[x, y - 1]
         px[x, y] = tuple(int(ink[k] * (1 - t) + sk[k] * t) for k in range(3)) + (255,)
         out.append((x, y))
+    return out
+
+
+def mouth_from(img, other, a, b):
+    """The mouth taken back from another render of the same frame, rows a..b of a front picture: the
+    --ss=4 render's block vote drops a one-pixel mouth (Haru's rosy two pixels went), so the one-sample
+    render's mouth pixels (red well over green, darker than skin) are copied where this picture has skin
+    there. Returns the pixels."""
+    px = img.load()
+    op = other.load()
+    w, h = img.size
+    out = []
+    for y in range(max(0, a), min(h, b + 1)):
+        for x in range(w):
+            q, p = op[x, y], px[x, y]
+            if (q[3] > 0 and q[0] - q[1] >= 0x40 and q[0] < 0xd8 and p[3] > 0 and p[0] > 0xd8
+                    and p[0] > p[2] + 0x18):
+                px[x, y] = q
+                out.append((x, y))
     return out
 
 
@@ -752,8 +839,15 @@ def main(argv):
                     print("  eye rims", eye_rims(o, ra, rb))
             for a in argv:
                 if a.startswith("--eye-shine=") and way == "front":
+                    # --eye-shine=A-B[,X0-X1]: the eyes' rows, and their columns when other dark is near
+                    v = a.split("=")[1].split(",")
+                    ra, rb = (int(u) for u in v[0].split("-"))
+                    xs = tuple(int(u) for u in v[1].split("-")) if len(v) > 1 else None
+                    print("  eye shine", eye_shine(o, ra, rb, xs=xs))
+            for a in argv:
+                if a.startswith("--cheek-bumps=") and way == "front":
                     ra, rb = (int(v) for v in a.split("=")[1].split("-"))
-                    print("  eye shine", eye_shine(o, ra, rb))
+                    print("  cheek bumps", cheek_bumps(o, ra, rb))
             for a in argv:
                 if a.startswith("--mouth-smile=") and way == "front":
                     # --mouth-smile=A-B[,RRGGBB]: the colour the mouth is drawn in (the user: rosy like Sayo's)
@@ -761,6 +855,19 @@ def main(argv):
                     ra, rb = (int(u) for u in v[0].split("-"))
                     col = tuple(int(v[1][i:i + 2], 16) for i in (0, 2, 4)) + (255,) if len(v) > 1 else None
                     print("  mouth smile", mouth_smile(o, ra, rb, col))
+            for a in argv:
+                if a.startswith("--mouth-from=") and way == "front":
+                    # --mouth-from=<renders dir>,A-B: the same frame's render to take the mouth from
+                    v = a.split("=")[1].split(",")
+                    ra, rb = (int(u) for u in v[1].split("-"))
+                    other = Image.open(os.path.join(v[0], "%s_%s.png" % (render, pose))).convert("RGBA")
+                    oo = Image.new("RGBA", other.size, (0, 0, 0, 0))
+                    oo.paste(other.crop((0, 0, other.width, other.height - d)), (0, d))
+                    print("  mouth from", mouth_from(o, oo, ra, rb))
+            for a in argv:
+                if a.startswith("--hair-teal=") and way == "back":
+                    ra, rb = (int(v) for v in a.split("=")[1].split("-"))
+                    print("  hair teal", len(hair_teal(o, ra, rb)))
             if "--fill-key" in argv:
                 print("  key filled", fill_key(o))
             fl = [] if keep else flecks(o, rows)

@@ -256,6 +256,25 @@ Read it before starting another character in this style. The work log has the de
   - Sayo, head only (hair and skin, the best view -15 degrees): 39.7 % differ. Most of it is the scan's
     turn against the design's camera and its fuller, darker hair. The scan is kept as it came, as Fumi's
     was.
+- **Haru redone (2026-12-10, build/haru3d_new/run.sh).** Her first scan's arms stood out; the design was
+  edited with the arms down (tools/comfy_design_edit.py) and scanned again, and that model read as a boy
+  (the user): near-black hair in a high ponytail, the braid gone. **Cross-check every model against its
+  design before anything else (AGENTS.md).** The cause was the input: from the front her braid hung
+  behind her, so the image-to-3D run guessed the back. Editing the design to bring the braid forward over
+  her shoulder fixed it; of two seeds the user picked the second (build/haru_trellis/raw_braid2.glb).
+  - **YAW belongs to the model, not the villager.** +15 suited the arms-down scan; the braid scan turned
+    by +15 faced lower right (the user). -12 faces lower left as Fumi; -25 shows nearly her side. Check
+    the facing sheet after every new scan.
+  - `HEAD_TILT=10,1.40`, height 2.42, and `BUN=` (in post-YAW space: for yaw t a point (0, y) lands on
+    (-y sin t, y cos t)) pulls the small knot at the back of her head in.
+  - Env vars for scan.py passed in a variable go through `env $EXTRA blender ...`; a bare `$EXTRA cmd`
+    is read as the command and fails without a word, leaving the old model in place.
+  - Rendered at `--ss=4` as Shino: crisp eyes, which here already look the way she faces (no pupil moves).
+    `--front-down=0 --back-down=1`.
+  - villager3d_px.py `--hair-teal=0-60` (teal glints in the back hair to their row's neighbours),
+    `--eye-shine=40-56,24-64` (the columns keep the catch-light off the hair's edge), `--cheek-bumps=36-52`
+    (a one-pixel nub of cheek at eye level on the face's left edge drawn in, the user).
+  - Left as scanned: her hair near-black where the design is brown, no obi bow at the back.
 
 ## Fixing the scan (orig.py): keep the scan's own look
 

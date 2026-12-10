@@ -10,6 +10,30 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Haru redone from her design: braid in front, facing lower left
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Haru's eyes crossed and the right one hollow; then "regenerate her 3D like Shino's"; the
+  arms-down model read as a boy; then she faced the wrong way; then a nub sticking out of her right cheek.
+- Done: her design edited (Qwen-Image-Edit-2509) with the arms down, then the braid brought forward over
+  her shoulder (hidden behind her, the image-to-3D run had made a high ponytail); Pixal3D on it with two
+  seeds, the second picked by the user (build/haru_trellis/raw_braid2.glb); scan.py with YAW=-12,
+  HEAD_TILT=10,1.40, BUN (the back knot pulled in), height 2.42; rendered at --ss=4; villager3d_px.py
+  `--hair-teal`, `--eye-shine` with a column range and `--cheek-bumps` (new), plus `--mouth-from`
+  (tried, unused). art/sprites/villager/haru/{front,back}/{idle/0,walk/0-7}.png; PROVENANCE.json;
+  docs/CHIBI3D.md (Haru redone).
+- Superseded on the way, shown to the user and set aside: the old scan's eyes made crisp with a
+  catch-light (the mouth changed too: undone, the user), then its pupils moved by hand toward her
+  facing (A / B sets: "strange, none good"); the arms-down scans (seeds 1-3: black hair, a high ponytail,
+  a boy's look); model 2 at YAW +15 (faced lower right) and -25 (nearly side on).
+- Checked: cross-check against the braid design (hair shape and length, face, clothes, colours,
+  proportions; left: hair near-black, a small back bun, no obi bow at the back); facing sheet against
+  Fumi in all four ways (down lower left, right lower right, left upper left, up upper right); faces
+  zoomed in all nine front frames: eyes looking the way she faces, a catch-light in each, the cheek
+  edge straight (4 pixels a frame moved, back frames unchanged); bottoms front idle 126, back idle 125,
+  walk 123-128. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`; `--demo --map=town`
+  headless 300 frames, no ERROR lines.
+- Left / next: the other villagers, one by one; Sayo's towel and bathe pictures.
+
 ## 2026-12-10 — Rule: every image-to-3D model cross-checked against its design
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Haru's new model read as a boy; every model from the 3D workflow must match its source
@@ -20,8 +44,7 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Checked: the rule applied to Haru's arms-down model at once: near-black hair in a high ponytail with
   a knot where her design has a brown braid hanging low over her shoulder with a yellow tie, no obi bow
   at the back; re-gen started with other seeds.
-- Left / next: Haru's new model (In progress, not in this commit: tools/villager3d_px.py's
-  --mouth-from, --hair-teal and --eye-shine columns are still uncommitted with it).
+- Left / next: Haru's new model (done in the entry above).
 
 ## 2026-12-09 — Shino: facing, sandals, the loop cut off her back, eyes, hem, mouth
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
