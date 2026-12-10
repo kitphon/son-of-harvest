@@ -416,7 +416,8 @@ forwards), drawn in the pose `bathe` (FigureArt._bathe: the head,
 
 ## Villagers
 Each villager is a file `data/villagers/<id>.json` (shared numbers in `_common.json`: walk
-speed in cells per game minute, cells per walk frame): `id`, `name`, optional `speed`, `look`
+speed in cells per game minute, cells per walk frame): `id`, `name`, optional `speed` and `stride`
+(their own walk speed and cells per walk frame), `look`
 (`outfit` kimono / happi / shirt_shorts, `hair_style` bun / short / headband / long /
 straw_hat, `build` adult (unset) / elder (stooping a little) / child (shorter), colours `hair`,
 `skin`, `top`, `waist`, `lower`, `accent`, `shoes`; drawn by `FigureArt`
@@ -621,6 +622,12 @@ bus at `volume_db`, full within `hear_full` cells of the farmer and fading to no
 `hear_reach`; both views draw a rising note (`fx:note` / `fx:notes`) over the whistler while it
 lasts. `-- --demo --map=town --time=10:00 --whistle` (or `--whistle=<id>`) has every walker
 whistle at once.
+
+After changing walk speeds, `--headless --path . --script res://tools/retime_plans.gd -- --factor=<new / old>
+> build/retime_raw.txt` works out which plan entries must start earlier (or, arriving on another map
+with time to spare there, later) so every walk still ends before the next entry, and `python -I
+tools/retime_plans.py build/retime_raw.txt` writes them into the files (its "moved" lines are entries
+that now start somewhere else after a loop: check those walks).
 
 ## Shops
 Shops live in `data/shops.json` (the Yorozu Store, the Kurogane Smithy, Dr. Yae's Hinata

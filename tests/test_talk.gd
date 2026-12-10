@@ -617,17 +617,17 @@ func _delay_and_bump() -> void:
 	var g := _game()
 	var s: Dictionary = g.trigger_state(Vector2i.ZERO)
 	Villagers.reset_day()
-	# Tome walks south down the main street at 7:05 (x 13.5, y 7.0).
-	var w := Villagers.where("tome", 425.0, s)
+	# Tome walks south down the main street at 7:10.
+	var w := Villagers.where("tome", 430.0, s)
 	var farmer: Vector2 = w.pos + Vector2(0, 0.6)
-	check(Villagers.bump("town", 425.0, 0.5, farmer, s) == ["tome"], "Tome bumps into the farmer ahead")
-	check(is_equal_approx(Villagers.delay_of("tome", 425.0), 0.5), "and waits half a minute")
-	var now: Vector2 = Villagers.where("tome", 425.0, s).pos
-	check(Villagers.bump("town", 425.0, 0.5, now - Vector2(0, 0.6), s).is_empty(), "the farmer behind her doesn't stop her")
+	check(Villagers.bump("town", 430.0, 0.5, farmer, s) == ["tome"], "Tome bumps into the farmer ahead")
+	check(is_equal_approx(Villagers.delay_of("tome", 430.0), 0.5), "and waits half a minute")
+	var now: Vector2 = Villagers.where("tome", 430.0, s).pos
+	check(Villagers.bump("town", 430.0, 0.5, now - Vector2(0, 0.6), s).is_empty(), "the farmer behind her doesn't stop her")
 	for i in 100:   # a long wait
-		Villagers.add_delay("tome", 425.0, 1.0)
-	check(is_equal_approx(Villagers.delay_of("tome", 425.0), float(Villagers.common().delay_max)), "the delay stops at delay_max")
-	check(Villagers.where("tome", 455.0, s).pos.is_equal_approx(w.pos), "her plan runs that much later")
+		Villagers.add_delay("tome", 430.0, 1.0)
+	check(is_equal_approx(Villagers.delay_of("tome", 430.0), float(Villagers.common().delay_max)), "the delay stops at delay_max")
+	check(Villagers.where("tome", 460.0, s).pos.is_equal_approx(w.pos), "her plan runs that much later")
 	check(Villagers.delay_of("tome", 721.0) == 0.0, "cleared at 12:00")
 	var at: Vector2 = Villagers.where("tome", 460.0 + 30.0, s).pos   # standing at the torii (delayed)
 	check(Villagers.blocks("town", 490.0, s, at + Vector2(0, 1.0), at + Vector2(0, 0.6)), "a step into her is blocked")

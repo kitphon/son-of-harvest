@@ -10,6 +10,33 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Villagers walk at an easy pace: every speed slowed, the day plans retimed
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the villagers still walk too fast; picked slowing them and retiming the plans over a
+  slower game clock. A figure 1.2 cells tall crossed 3 cells a second (2.5 body heights).
+- Done: every walking speed times 0.6 (walk_speed 1.5 -> 0.9 cells a game minute, 1.8 a second;
+  each villager's own speed too: Kiku 0.6, Genzo 0.72, Masa 0.66 ...; the toddler 0.48 and the child
+  0.6 in data/child.json) and Ren, Kota and Nana times 0.8 (the postman's round is one long chain of
+  walks; the children run about: at 0.6 Kota reached the river and the pond well after his times).
+  Strides with it: the shared 0.25 (was 0.5), Mio 0.2, the toddler 0.18, the child 0.24. New
+  tools/retime_plans.gd (+ retime_plans.py, which writes its changes keeping the files' layout): they
+  leave when they did and get there later; an entry whose walk now runs into the next one starts
+  earlier, or, where the next entry is on another map with time to spare (home, a shop), that one
+  starts later; the day's first walk out keeps its time (leaving at 6:01 took the spouse out before the
+  farmer was up). First tries that kept the arrival times took Hachiro off the river an hour early on
+  Sundays and cut the villagers' afternoons: dropped. 323 entries moved, most by a few minutes. Kota
+  leaves home for the pond 5 minutes earlier on usual days; his Moon Night loop goes round Tome's
+  cell instead of through her (it always walked through her; the new timing caught him on her cell).
+- Tests moved to the new times where the checks were about a moment: Tome on the main street at 7:10
+  (was 7:05), Kota at the river with Hachiro at 14:40 (14:30), Hachiro home by 16:30 (16:00), Ren at
+  the post office at 12:05 and the river at 12:55 (12:10, 13:00), Shino passing through the village at
+  14:20 on her way home; kota's walk frame by the stride.
+- Checked: all 47 tests/test_*.gd `OK (0 failed)`; the tool run again on the result moves nothing
+  (every plan builds at the new speeds); smoke runs (title, `--demo`, town, mine 3) 0 error lines;
+  windowed `--quit-after 150 -- --demo` exit 0.
+- Left / next: the farmer still walks 3.75 cells a second (kept: it is how the game plays). Events'
+  walkers (EventRunner) use the farmer's speed, unchanged.
+
 ## 2026-12-10 — Mio's walk: a wider step and her own stride, her feet slide far less
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the steps don't go with how fast she walks; then "measure and fix all three".

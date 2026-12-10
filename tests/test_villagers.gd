@@ -326,8 +326,8 @@ func _river_sunday() -> void:
 	w = Villagers.where("hachiro", 600.0, sun)
 	check(w.map == "river" and w.pos == Vector2(10.5, 5.5) and w.facing == Vector2i.DOWN and w.fishing, "Hachiro's rod is out at 10:00 %s" % [w])
 	check(on.call(780.0, sun) == ["hachiro"], "alone at the river at 13:00")
-	check(on.call(870.0, sun) == ["hachiro", "kota"], "Kota joins him in the afternoon %s" % [on.call(870.0, sun)])
-	w = Villagers.where("kota", 870.0, sun)
+	check(on.call(880.0, sun) == ["hachiro", "kota"], "Kota joins him in the afternoon %s" % [on.call(880.0, sun)])
+	w = Villagers.where("kota", 880.0, sun)
 	check(w.pos.y == 5.5 and w.facing == Vector2i.DOWN and w.pos.x < 8.0, "Kota on the shore left of Hachiro %s" % [w])
 	var fishing := 0
 	for t in range(860, 1020):
@@ -338,7 +338,7 @@ func _river_sunday() -> void:
 			check(false, "Kota and Hachiro walk into each other at %d" % t)
 			break
 	check(fishing > 100, "Kota is mostly fishing (%d of 160 minutes)" % fishing)
-	check(on.call(930.0, sun) == ["kota"] and Villagers.where("hachiro", 960.0, sun).map == "smithy", "Hachiro home by 16:00, Kota stays on")
+	check(on.call(930.0, sun) == ["kota"] and Villagers.where("hachiro", 990.0, sun).map == "smithy", "Hachiro home by 16:30, Kota stays on")
 	check(on.call(1030.0, sun).is_empty() and Villagers.where("kota", 1080.0, sun).map == "kota_house", "Kota home by 18:00")
 	check(on.call(870.0, _state({"day": 7, "weekday": "sun", "season": "summer"})) == ["hachiro", "kota"], "summer Sundays at the river too")
 	var wet := sun.merged({"weather": "rain"}, true)
@@ -601,10 +601,10 @@ func _town_today() -> void:
 	check(Villagers.on_map("store", 600.0, s).map(func(w): return w.id) == ["sayo"]
 		and Villagers.on_map("smithy", 600.0, s).map(func(w): return w.id) == ["hachiro"], "the keepers at their counters at 10:00")
 	check(at.call(1260.0).is_empty(), "everyone in at 21:00 %s" % [at.call(1260.0)])
-	# Tome's morning: from her door (46, 9) west along the alley to the main street, down to the temple gate, 1.5 cells / min.
-	var w := Villagers.where("tome", 425.0, s)
-	check(w.map == "town" and w.pos.is_equal_approx(Vector2(40.5, 11.0)) and w.facing == Vector2i.DOWN and w.moving,
-		"Tome walks down the main street at 7:05 %s" % [w])
+	# Tome's morning: from her door (46, 9) west along the alley to the main street, down to the temple gate, 0.9 cells / min.
+	var w := Villagers.where("tome", 430.0, s)
+	check(w.map == "town" and w.pos.is_equal_approx(Vector2(40.5, 12.5)) and w.facing == Vector2i.DOWN and w.moving,
+		"Tome walks down the main street at 7:10 %s" % [w])
 	w = Villagers.where("tome", 460.0, s)
 	check(w.pos == Vector2(39.5, 22.5) and w.facing == Vector2i.UP and not w.moving, "Tome stands at the temple gate at 7:40 %s" % [w])
 	check(Villagers.where("tome", 425.0, _state({"weather": "rain"})).map == "tome_house", "Tome stays home on a wet day")
@@ -682,7 +682,7 @@ func _sprites() -> void:
 			var a := PlaceholderArt.tex("villager:%s:%s:walk:0" % [id, side]).get_image()
 			var b := PlaceholderArt.tex("villager:%s:%s:walk:1" % [id, side]).get_image()
 			check(a.get_data() != b.get_data(), "%s %s walk frames differ" % [id, side])
-	var w := {"id": "kota", "facing": Vector2i.UP, "moving": true, "walked": 1.2}
+	var w := {"id": "kota", "facing": Vector2i.UP, "moving": true, "walked": Villagers.stride_of("kota") * 2.0 + 0.01}
 	check(Villagers.sprite_key(w) == "villager:kota:back:walk:2", "walk frame by the distance walked: %s" % Villagers.sprite_key(w))
 	w = {"id": "kota", "facing": Vector2i.DOWN, "moving": false, "walked": 0.0}
 	check(Villagers.sprite_key(w) == "villager:kota:front:idle:0", "standing")
@@ -897,7 +897,7 @@ func _check_views() -> void:
 	var g: Node = root.get_node("Game")
 	var want := Villagers.on_map("town", g.day_minutes(), g.trigger_state(Vector2i.ZERO))
 	var ids := want.map(func(w): return w.id)
-	check(ids == ["kaede", "kota", "mio", "nana", "tome"], "Kaede (folding charms at the shrine), Kota, Mio (selling her catch at the store's front), Nana and Tome are in the village at 14:20 (the keepers are in their shops) %s" % [ids])
+	check(ids == ["kaede", "kota", "mio", "nana", "shino", "tome"], "Kaede (folding charms at the shrine), Kota, Mio (selling her catch at the store's front), Nana, Shino (on her way home from the river) and Tome are in the village at 14:20 (the keepers are in their shops) %s" % [ids])
 	var layers3: Array = _scene3.world.get_children().filter(func(n): return _script_is(n, "villager_sprites.gd"))
 	check(layers3.size() == 1 and layers3[0].map_id == "town", "the 3D village world has its villagers")
 	var layers2: Array = _figs(_scene2.view).get_children().filter(func(n): return _script_is(n, "villager_view.gd"))

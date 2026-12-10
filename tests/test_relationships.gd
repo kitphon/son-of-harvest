@@ -1132,8 +1132,8 @@ func _married_plans_and_lines() -> void:
 		"single, Shino wakes in her dye house, works the vats by 9:00 and rinses at the river at 13:00")
 	var rday := day.merged({"flags": {"married_ren": true}}, true)
 	Villagers.reset_day()
-	var on_round := [[6 * 60 + 15, "house"], [7 * 60 + 30, "post_office"], [9 * 60, "town"], [10 * 60, "sakurazaka"], [11 * 60 + 20, "kaminoda"], [12 * 60 + 10, "post_office"],
-		[13 * 60, "river"], [14 * 60 + 20, "minamino"], [16 * 60, "post_office"], [18 * 60, "house"]]
+	var on_round := [[6 * 60 + 15, "house"], [7 * 60 + 30, "post_office"], [9 * 60, "town"], [10 * 60, "sakurazaka"], [11 * 60 + 20, "kaminoda"], [12 * 60 + 5, "post_office"],
+		[12 * 60 + 55, "river"], [14 * 60 + 20, "minamino"], [16 * 60, "post_office"], [18 * 60, "house"]]
 	var round_ok: bool = Villagers.where("ren", 22 * 60, rday).map == "away"
 	for at in on_round:
 		round_ok = round_ok and Villagers.is_on("ren", at[1], at[0], rday)
