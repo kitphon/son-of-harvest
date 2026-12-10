@@ -449,7 +449,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 34 px, a neck flaring into flat sloping shoulders and a soft chest lit like them, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, nothing drawn under the water's surface (row 120), her waterline in the water's shades, the body's dark pixels leaning blue); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=90-99 --cols=26-52 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=90-99 --cols=26-52 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=96-104 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/bathe/0/towel.png": {
    "date": "2026-12-07",
@@ -459,7 +460,8 @@
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "note": "the same picture under the key the sento's bath asks for (villager:fumi:front:bathe:0:towel)",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --pose=bathe (the head at its standing size, lowered 34 px, a neck flaring into flat sloping shoulders and a soft chest lit like them, at 0.8 of their first size, cut under the chin, bare shoulders and chest (shaded in the face's own tones: SKIN_SHADER; the chest in the front view only) and a folded towel on the head in front of the bun added, nothing drawn under the water's surface (row 120), her waterline in the water's shades, the body's dark pixels leaning blue); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=90-99 --cols=26-52 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=90-99 --cols=26-52 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=96-104 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/idle/0.png": {
    "date": "2026-12-07",
@@ -468,7 +470,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/idle/0/towel.png": {
    "date": "2026-12-07",
@@ -477,7 +480,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/0.png": {
    "date": "2026-12-07",
@@ -486,7 +490,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/0/towel.png": {
    "date": "2026-12-07",
@@ -495,7 +500,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/1.png": {
    "date": "2026-12-07",
@@ -504,7 +510,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/1/towel.png": {
    "date": "2026-12-07",
@@ -513,7 +520,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/2.png": {
    "date": "2026-12-07",
@@ -522,7 +530,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/2/towel.png": {
    "date": "2026-12-07",
@@ -531,7 +540,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/3.png": {
    "date": "2026-12-07",
@@ -540,7 +550,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/3/towel.png": {
    "date": "2026-12-07",
@@ -549,7 +560,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/4.png": {
    "date": "2026-12-07",
@@ -558,7 +570,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/4/towel.png": {
    "date": "2026-12-07",
@@ -567,7 +580,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/5.png": {
    "date": "2026-12-07",
@@ -576,7 +590,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/5/towel.png": {
    "date": "2026-12-07",
@@ -585,7 +600,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/6.png": {
    "date": "2026-12-07",
@@ -594,7 +610,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/6/towel.png": {
    "date": "2026-12-07",
@@ -603,7 +620,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/7.png": {
    "date": "2026-12-07",
@@ -612,7 +630,8 @@
    "eyes_up": "2026-12-07, at the user's word: each iris moved up 1 px inside its eye by tools/fumi_eyes_up.py, so she looks ahead, not at the ground",
    "model": "build/fumi_orig/fumi.glb, from the user's ComfyUI image-to-3D run (Pixal3D / TRELLIS.2, the user's own choice) by tools/blender/pixal3d_fix/orig.py: the scan as it came, the skull smoothed where the old bun stood, a new bun, band and flower modelled",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.6,0.4,0.7 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (the softer walk in eight frames, as Sayo's; the scan's purples on the feet as the design's white tabi and red thong, the sole brown), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112 --pink-off-sole=104 (the pink touching the sole the tabi's white, the pink band kept; her freckles kept), the front's eyes 1 px up (tools/fumi_eyes_up.py, the face found moved by the sway); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/fumi/front/walk/7/towel.png": {
    "date": "2026-12-07",
@@ -621,7 +640,8 @@
    "eyes_up": "tools/fumi_eyes_up.py --ref=front/idle/0.png: the irises 1 px up, as in her other front pictures",
    "model": "build/fumi_towel/fumi_towel.glb by tools/blender/pixal3d_fix/towel.py: the towel design scanned on the user's ComfyUI (Pixal3D, their own workflow, run by the agent), its head and nape hair cut away under the chin and the head of build/fumi_orig/fumi.glb (bun, band, flower) set on it, the body stretched to her kimono height, the skin toned to the face, the arms and legs split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --frames=8 --gait=0,1,0,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 (the softer walk in eight frames; no hem to swing), then tools/villager3d_px.py --front-down=1 --back-down=1 --keep --frames=8 --specks --tidy-feet=112, the front's eyes 1 px up (tools/fumi_eyes_up.py); its 'down' way",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=54-70 --cols=28-56 --dark=30 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user)",
+   "mouth": "2026-12-10: tools/face_fix_files.py --mouth --rows=62-72 (the scan's two dark corner dots taken back to skin, a two-pixel mouth in Sayo's rosy d06562 under their middle on their row, as Shino's and Haru's, the user)"
   },
   "villager/genzo/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",
@@ -2295,7 +2315,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=46-58 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=46-58 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/0.png": {
    "date": "2026-12-07",
@@ -2303,7 +2323,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=46-58 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=46-58 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/1.png": {
    "date": "2026-12-07",
@@ -2311,7 +2331,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/2.png": {
    "date": "2026-12-07",
@@ -2319,7 +2339,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/3.png": {
    "date": "2026-12-07",
@@ -2327,7 +2347,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/4.png": {
    "date": "2026-12-07",
@@ -2335,7 +2355,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=46-58 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=46-58 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/5.png": {
    "date": "2026-12-07",
@@ -2343,7 +2363,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/6.png": {
    "date": "2026-12-07",
@@ -2351,7 +2371,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/sayo/front/walk/7.png": {
    "date": "2026-12-07",
@@ -2359,7 +2379,7 @@
    "engine": "3d",
    "model": "build/sayo3d/sayo.glb by tools/blender/pixal3d_fix/scan.py as of 27a19d3 (YAW=-24, height 2.484): the user's ComfyUI image-to-3D run (Pixal3D, their own workflow, run by the agent) on views/sayo_front.png, the scan as it came, turned back 24 degrees, centred on the body, the sleeves with the hands and the feet split for the walk",
    "render": "tools/chibi3d_preview.gd --ortho=2.55 --aim=1.26 --arms-in=20 --frames=8 (eight walk pictures: four looked jerky, the user) (the arms turned in 20 degrees at the shoulders: held out too far, the user) --gait=0.08,1,0.05,0.10,0.03,9 --gait-y=0.15,0.45,1.12,1.24 --feet-white=0.922,0.541,0.639 --sole=0.09,0.33,0.2,0.18 --tabi-top=0.13 --hem-inside=0.45 --thong-pink (the feet's reds the first light pink, their near-black too: no dark stripe; the user chose the pink back over the design's red and a drawn strap) (a softer walk, the user: the old one looked odd: the hem swinging with the legs, a 1 px sway onto the standing foot, the long hair after it, arms 9 degrees; the scan's pinks on the feet as the design's white tabi and red thong, the sole all round in its brown, the user), then tools/villager3d_px.py --frames=8 --specks --tidy-feet=112 (ragged spurs behind the sandals cut, the user) (one paint fleck on the cheek cleared); its 'down' way, moved down 3 px",
-   "eye_shine": "2026-12-10: tools/eye_shine_files.py --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
+   "eye_shine": "2026-12-10: tools/face_fix_files.py --shine --rows=45-57 --cols=31-59 (a two-pixel catch-light in each eye, as Shino's and Haru's, the user; the rows start at the eyes' top, above it her hair fills the gap between them)"
   },
   "villager/shige/back/idle/0.png": {
    "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors",

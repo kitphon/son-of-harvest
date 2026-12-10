@@ -403,6 +403,40 @@ def mouth_smile(img, a, b, colour=None):
     return out
 
 
+def mouth_line(img, a, b, colour=(0xd0, 0x65, 0x62, 255)):
+    """A small rosy mouth from the mouth's two dark corner dots, rows a..b of a front picture (the user:
+    Fumi's mouth like the others', a two-pixel line in Sayo's rosy colour as Shino's and Haru's): the dots
+    are the near-black pixels with skin on three sides or more, the first pair 3 to 7 columns apart on one
+    row; both go back to the skin round them and a level two-pixel line goes under their middle on their
+    row, over skin only. Returns the pixels."""
+    w, h = img.size
+    px = img.load()
+
+    def dark(p):
+        return p[3] > 0 and p[:3] != INK and max(p[:3]) < 0x48
+
+    def skin(p):
+        return p[3] > 0 and p[0] > 0xc8 and p[0] > p[2] + 0x18
+
+    nbs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    dots = [(x, y) for y in range(max(1, a), min(h - 1, b + 1)) for x in range(1, w - 1)
+            if dark(px[x, y]) and sum(skin(px[x + dx, y + dy]) for dx, dy in nbs) >= 3]
+    for i, (x1, y1) in enumerate(dots):
+        for x2, y2 in dots[i + 1:]:
+            if y2 == y1 and 3 <= x2 - x1 <= 7:
+                for x, y in ((x1, y1), (x2, y2)):
+                    nb = [px[x + dx, y + dy] for dx, dy in nbs if skin(px[x + dx, y + dy])]
+                    px[x, y] = tuple(sum(q[k] for q in nb) // len(nb) for k in range(3)) + (255,)
+                cx = (x1 + x2) // 2
+                out = []
+                for x in (cx, cx + 1):
+                    if skin(px[x, y1]):
+                        px[x, y1] = colour
+                        out.append((x, y1))
+                return out
+    return []
+
+
 def mouth_from(img, other, a, b):
     """The mouth taken back from another render of the same frame, rows a..b of a front picture: the
     --ss=4 render's block vote drops a one-pixel mouth (Haru's rosy two pixels went), so the one-sample

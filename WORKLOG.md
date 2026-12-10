@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Fumi's mouth a small rosy line like the others'
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Fumi's mouth the same as the other three's (hers was two dark dots three apart).
+- Done: villager3d_px.mouth_line (new): the two dark corner dots back to the skin round them, a level
+  two-pixel line in d06562 under their middle on their row. tools/eye_shine_files.py renamed
+  tools/face_fix_files.py with `--shine` and `--mouth`. Fumi's front idle, walk, their towel pictures and
+  the bathe pair (20). PROVENANCE.json (`mouth`; the eye_shine notes name the new tool), docs/CHIBI3D.md.
+- Checked: faces zoomed in every frame: the mouth under the nose, 8 px right of the near eye's light in
+  every frame, the dots gone; beside Sayo, Haru and Shino the same size and colour.
+  `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`, `test_baths: OK (0 failed)`;
+  `--demo --map=town` headless 300 frames, no ERROR lines.
+- Left / next: none.
+
 ## 2026-12-10 — Catch-lights in Fumi's and Sayo's eyes
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: a sparkle in Fumi's and Sayo's eyes too.
