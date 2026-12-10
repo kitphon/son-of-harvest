@@ -354,6 +354,17 @@ Read it before starting another character in this style. The work log has the de
       a sole); mio_edges.py `--only=hem,nubs` cleared the four frames' last notches and one pixel.
     - Left: the long hair down her back is model 14's, a darker mass than model 1's; the obi a browner
       mustard.
+  - **Her action poses** (the user: fishing and tool use not made yet): `chibi3d_preview.gd --pose=act`
+    renders fish0/1, work0/1 and pole0/1 (Villagers.pose: the rod, her nets, the ferry pole), two frames
+    each, front and back. The arms turn forward at the shoulders (ACT_ARMS; +z is her front, so a
+    forward raise is a negative x turn; under about 60 degrees the camera, looking at her front, hardly
+    shows it), the held thing is built and placed by the hands (each arm's lowest point): a bamboo rod
+    out ahead and to her right with a line, a square of net hanging from both hands, the pole upright at
+    her right side through her right hand (through the hands' middle it crossed her face). Brought
+    forward, the arms uncovered the body's armpit cut, a grey-blue patch with dark marks from behind: a
+    navy piece (JACKET, dark enough that its lit side matches the sleeve) covers it. Then
+    `villager3d_px.py --act` and `mio_face.py --act` with the front moved 2 rows down only after the face
+    (moved first, the old eyes showed under the new ones), `leg_check.py --act`.
 
 ## Fixing the scan (orig.py): keep the scan's own look
 

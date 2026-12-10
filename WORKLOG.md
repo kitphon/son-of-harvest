@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio's fishing, net-mending and ferry-pole poses from her 3D model
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Mio's model isn't finished: fishing and tool use aren't made. Her day plan's fish, work
+  (mending nets) and pole (the ferry) steps fell back to the old drawn 24 x 32 figure (short hair).
+- Done: chibi3d_preview.gd `--pose=act` (fish0/1, work0/1, pole0/1: arms forward at the shoulders, a
+  rod with a line, a net, the ferry pole, built by the hands; a navy piece over the armpit cut the
+  arms uncovered); villager3d_px.py, mio_face.py and leg_check.py `--act`. 12 pictures in
+  art/sprites/villager/mio/{front,back}/{fish,work,pole}/{0,1}.png, PROVENANCE entries.
+- Checked: `leg_check.py build/mio3d_act/fin --act` passes all 12 (after one lone pixel cleared under
+  the net's corner and the pole's foot); the six front faces zoomed beside her idle: the same;
+  in game `--demo --day=2 --weather=sunny --map=river@16,3 --time=7:00` (fishing),
+  `river@10,3 --time=15:45` (the net), `river@12,5 --time=9:49 --no-hud` (on the ferry, the pole over
+  her head from behind). `test_art_files`, `test_villagers`, `test_fishing`: `OK (0 failed)`;
+  headless `--demo --map=river --time=9:45` 0 error lines.
+- Left / next: her bathe pose (the married bath) still the drawn one; the rod and pole flip hands with
+  the picture when she faces right or up (no own right-facing pictures).
+
 ## 2026-12-10 — Mio back to her short step (the user's pick)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: with the slower pace right, the user asked to compare Mio's wide step with the shorter one.

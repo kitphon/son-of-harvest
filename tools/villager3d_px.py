@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1[,DARK]]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--mouth-between=DIR,A-B] [--mouth-dot=DIR,A-B[,X0-X1]] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1[,DARK]]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--mouth-between=DIR,A-B] [--mouth-dot=DIR,A-B[,X0-X1]] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--act] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -946,6 +946,8 @@ def main(argv):
             rows = tuple(int(v) for v in a.split("=")[1].split("-"))
     n = next((int(a.split("=")[1]) for a in argv if a.startswith("--frames=")), 4)
     poses = [("idle", "idle/0")] + [("walk%d" % i, "walk/%d" % i) for i in range(n)]
+    if "--act" in argv:   # chibi3d_preview.gd --pose=act: the fishing, work and pole frames instead
+        poses = [("fish0", "fish/0"), ("fish1", "fish/1"), ("work0", "work/0"), ("work1", "work/1"), ("pole0", "pole/0"), ("pole1", "pole/1")]
     for way, render in (("front", "down"), ("back", "left")):
         for pose, path in poses:
             im = Image.open(os.path.join(src, "%s_%s.png" % (render, pose))).convert("RGBA")

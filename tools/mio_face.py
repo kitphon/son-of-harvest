@@ -139,7 +139,10 @@ def main(argv):
     # pixel off the eyes and the old eyes' edges showed)
     rp = next((a.split("=", 1)[1] for a in argv if a.startswith("--ref=")), None)
     ref = Image.open(rp).convert("RGBA") if rp else None
-    for pose in ["idle/0"] + ["walk/%d" % i for i in range(8)]:
+    poses = ["idle/0"] + ["walk/%d" % i for i in range(8)]
+    if "--act" in argv:   # the fishing, work and pole frames (chibi3d_preview.gd --pose=act)
+        poses = [path for _, path in [("fish0", "fish/0"), ("fish1", "fish/1"), ("work0", "work/0"), ("work1", "work/1"), ("pole0", "pole/0"), ("pole1", "pole/1")]]
+    for pose in poses:
         im = Image.open(os.path.join(src, "front", pose + ".png")).convert("RGBA")
         print(pose, redraw(im, shine2, mouth, ref))
         os.makedirs(os.path.dirname(os.path.join(dst, "front", pose + ".png")), exist_ok=True)

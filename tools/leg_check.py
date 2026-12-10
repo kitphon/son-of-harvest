@@ -155,9 +155,12 @@ def main(argv):
     for a in argv[1:]:
         if a.startswith("--limits="):
             lim = [int(v) for v in a[9:].split(",")]
+    poses = POSES
+    if "--act" in argv:   # the fishing, work and pole frames (chibi3d_preview.gd --pose=act)
+        poses = ["fish/0", "fish/1", "work/0", "work/1", "pole/0", "pole/1"]
     failed = False
     for way in ("front", "back"):
-        for pose in POSES:
+        for pose in poses:
             line, bad = check(os.path.join(root, way, pose + ".png"), lim)
             print("%-5s %-6s %s%s" % (way, pose, line, ("  FAIL " + "; ".join(bad)) if bad else ""))
             failed |= bool(bad)

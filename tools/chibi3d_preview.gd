@@ -324,6 +324,14 @@ var thong_dir := 1.0
 var body_clip := 0.0     # --body-clip=h: nothing of the body (not the feet) drawn below h
 var bathe_scan := false
 var bathe_scan_scale := 1.0
+# --pose=act: the action poses a villager's day plan uses (Villagers.pose), two frames each: fish0 / fish1
+# (a rod held out over the water, its tip up, then dipped), work0 / work1 (mending a net held in both
+# hands, the needle hand up, then pulled down; Mio's work), pole0 / pole1 (the ferry pole held upright at
+# her side, the hands high, then pushed down). Mio's 3D model had none (the user, 2026-12-10).
+var act := false
+var props := {}                     # pose name -> the Node3D holding that pose's held thing
+var hand_local := []                # each arm's hand (the lowest point of its mesh) in the arm's space
+const ACT_POSES: Array[String] = ["fish0", "fish1", "work0", "work1", "pole0", "pole1"]
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
 var towel_upper: Node3D             # the towel pose's body over the hips (bobs with the head)
 var towel_arms := []                # its arms' pivots at the shoulders, its legs' at the hips
@@ -453,6 +461,11 @@ func _initialize() -> void:
 			bathe = true
 		elif a == "--pose=towel":
 			towel = true
+		elif a == "--pose=act":
+			act = true
+		elif a.begins_with("--act-cap="):
+			var k := a.substr(10).split(",")
+			act_cap = Vector3(k[0].to_float(), k[1].to_float(), k[2].to_float())
 		elif a.begins_with("--soft-key="):
 			# --soft-key=r,g,b (stored sRGB, 0..1) and --soft=N: that colour's texels shaded gradually
 			var k := a.substr(11).split(",")
@@ -491,9 +504,16 @@ func _initialize() -> void:
 		quit(1)
 		return
 	sv.add_child(fig)
+	if act:
+		_act_props()
 	for way in WAYS:
 		if bathe:
 			jobs.append([way, "bathe", false])
+			continue
+		if act:
+			for pose in ACT_POSES:
+				jobs.append([way, pose, false])
+				jobs.append([way, pose, true])
 			continue
 		for pose in ["idle"] + range(walk_frames).map(func(k): return "walk%d" % k):
 			jobs.append([way, pose, false])
@@ -824,7 +844,7 @@ func _process(_delta: float) -> bool:
 		img.blend_rect(last, Rect2i(0, 0, W, H), Vector2i.ZERO)
 	img.save_png(_abs("%s/%s_%s%s.png" % [out, j[0], j[1], "_grass" if j[2] else ""]))
 	if jobs.is_empty():
-		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * (1 if bathe else 5 if towel else 2 * (1 + walk_frames)), out])
+		print("chibi3d_preview: wrote %d pictures to %s" % [WAYS.size() * (1 if bathe else 12 if act else 5 if towel else 2 * (1 + walk_frames)), out])
 		return true
 	_next()
 	return false
@@ -963,6 +983,8 @@ func _pose(pose: String) -> void:
 	if walking and gait_amp.y != 0.0:
 		var px := -roundf(cos(t)) * gait_amp.y * ORTHO / H
 		upper.position += fig.basis.inverse() * cam_right * px
+	if act:
+		_act(pose)
 	if towel:
 		towel_upper.position.y = upper.position.y
 		for i in 2:
@@ -1262,3 +1284,121 @@ func _towel_parts(scene: Node3D, holder: Node3D) -> void:
 		foot.position = Vector3(0.0, -TOWEL_HIP + 0.045, 0.0)   # heel to toe about the leg: the foot line the same front and back
 		pivot.add_child(foot)
 		towel_legs.append(pivot)
+
+
+# ---- the action poses (--pose=act) ----
+
+const ROD := Color8(176, 138, 78)        # a bamboo rod and the ferry pole: dry cane
+const LINE := Color8(232, 228, 216)
+const NET := Color8(214, 200, 166)       # the net's twine
+const JACKET := Color8(1, 12, 30)        # Mio's jacket's navy as lit here: her pictures' sleeve, 031d42-072145 (4, 30, 66 came out grey-blue)
+var act_cap := Vector3(0.2, 0.42, 0.24)  # --act-cap=x,y,z: the size of that navy piece
+# the arms for each pose: [forward raise (degrees), turned in (degrees)] for arm_L and arm_R
+const ACT_ARMS := {
+	"fish0": [[70.0, 18.0], [70.0, 18.0]], "fish1": [[60.0, 18.0], [60.0, 18.0]],
+	"work0": [[62.0, 22.0], [50.0, 22.0]], "work1": [[50.0, 22.0], [62.0, 22.0]],
+	"pole0": [[30.0, 10.0], [84.0, -4.0]], "pole1": [[20.0, 10.0], [48.0, -4.0]],
+}
+
+
+func _act_props() -> void:
+	for arm: Node3D in arms:
+		var low := AABB()
+		var first := true
+		for mi: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false) + ([arm] if arm is MeshInstance3D else []):
+			var box := _box_in(mi, arm)
+			low = box if first else low.merge(box)
+			first = false
+		hand_local.append(Vector3(low.get_center().x, low.position.y + 0.04, low.get_center().z))
+	# the body's side where each arm was cut off the scan, uncovered when the arm comes forward: a
+	# grey-blue patch with dark marks from behind (the scan's hidden armpit); a rounded piece of her
+	# jacket's navy over it, on the body under the shoulder
+	for arm: Node3D in arms:
+		var cap := _part(_sphere(), JACKET)
+		cap.scale = act_cap
+		cap.position = arm.position + Vector3(-signf(arm.position.x) * 0.03, -0.17, -0.02)
+		arm.get_parent().add_child(cap)
+	for pose in ACT_POSES:
+		var holder := Node3D.new()
+		holder.name = "prop_" + pose
+		fig.add_child(holder)
+		props[pose] = holder
+		var kind := pose.substr(0, pose.length() - 1)
+		if kind == "fish":
+			holder.add_child(_part(_cyl(0.012, 0.02, 1.0), ROD))
+			var line := _part(_cyl(0.004, 0.004, 1.0), LINE)
+			line.name = "line"
+			holder.add_child(line)
+		elif kind == "work":
+			holder.add_child(_net())
+		else:
+			holder.add_child(_part(_cyl(0.032, 0.032, 1.0), ROD))
+
+
+## A square of net: a grid of thin twine bars, 0.5 across, its mesh 0.06 apart.
+func _net() -> Node3D:
+	var n := Node3D.new()
+	var steps := 8
+	for i in steps + 1:
+		var f := -0.25 + 0.5 * i / steps
+		var a := _part(BoxMesh.new(), NET)
+		a.scale = Vector3(0.5, 0.012, 0.012)
+		a.position = Vector3(0.0, f, 0.0)
+		n.add_child(a)
+		var b := _part(BoxMesh.new(), NET)
+		b.scale = Vector3(0.012, 0.5, 0.012)
+		b.position = Vector3(f, 0.0, 0.0)
+		n.add_child(b)
+	return n
+
+
+## A thin straight part from a to b (a cylinder mesh 1 high along y, scaled), in its parent's space.
+func _span(part: Node3D, a: Vector3, b: Vector3) -> void:
+	var d := b - a
+	var up := d.normalized()
+	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var fwd := side.cross(up)
+	part.transform = Transform3D(Basis(side, up * d.length(), fwd), (a + b) * 0.5)
+
+
+func _act(pose: String) -> void:
+	for k in props:
+		props[k].visible = k == pose
+	if not props.has(pose):
+		return
+	for i in 2:
+		var arm: Node3D = arms[i]
+		arm.rotation_degrees.x = -float(ACT_ARMS[pose][i][0])   # forward, in front of the body (+z is her front)
+		arm.rotation_degrees.z = -signf(arm.position.x) * float(ACT_ARMS[pose][i][1])
+	var h := []
+	for i in 2:   # the hands in the figure's space (multiplied up: the first frame comes before the tree is ready)
+		var t := Transform3D.IDENTITY
+		var n: Node = arms[i]
+		while n != null and n != fig:
+			t = (n as Node3D).transform * t
+			n = n.get_parent()
+		h.append(t * (hand_local[i] as Vector3))
+	var mid: Vector3 = (h[0] + h[1]) * 0.5
+	var holder: Node3D = props[pose]
+	holder.transform = Transform3D.IDENTITY
+	var kind := pose.substr(0, pose.length() - 1)
+	var parts := holder.get_children()
+	if kind == "fish":
+		# out over the water ahead and to her right, the tip up (0) or dipped (1)
+		var dir := Vector3(-0.35, 0.75 if pose == "fish0" else 0.35, 1.0).normalized()
+		var butt := mid - dir * 0.18
+		var tip := mid + dir * 0.95
+		_span(parts[0], butt, tip)
+		_span(parts[1], tip, Vector3(tip.x, 0.15, tip.z))
+	elif kind == "work":
+		var n: Node3D = parts[0]
+		# hanging from her hands, its top edge in them, leaning a little toward her
+		n.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-20.0), 0.0, 0.0)), mid + Vector3(0.0, -0.23, 0.05))
+	else:
+		# the pole upright at her right side through her right hand (arm_R), clear of her face, leaning a
+		# little forward, its foot on the ground
+		var at: Vector3 = h[1] + Vector3(-0.04, 0.0, 0.04)
+		var d := Vector3(0.0, 1.0, -0.1).normalized()
+		var foot := at + d * ((0.02 - at.y) / d.y)
+		var top := at + d * ((2.75 - at.y) / d.y)
+		_span(parts[0], foot, top)
