@@ -10,6 +10,31 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio's walk: a wider step and her own stride, her feet slide far less
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the steps don't go with how fast she walks; then "measure and fix all three".
+- Measured: the render's step was 0.07 model units each way, so a foot travels 0.14 model units a
+  step; a model unit is 0.5 cell in the game (ortho 2.55 over 128 px, a figure pixel 0.01), so 0.07
+  cells a step, while the shared stride (0.5 a frame, 4 frames two steps) carried her 1 cell a step at
+  1.7 cells a minute (3.4 a second): the feet slid about 15 times their own step.
+- Done: the step twice as wide (`--gait=0.14,1,0.05,0.14,0.03,12`: legs and trouser hems 0.14 each
+  way, the arms 12 degrees; 0.2 tried first: the far shin showed through and the feet spread too far
+  for her short legs), rendered at `--ortho=2.63` (3% smaller) so the near foot stays inside the
+  picture with the feet on row 124 (front 2 rows down, back 1). A villager's own `stride`
+  (Villagers.stride_of, checked in the file's validation); Mio's 0.3 (0.6 cells a step, about 5 steps a
+  second) and speed 1.55 (from 1.7, the slowest her day plans' tightest walks allow: every route still
+  ends before her next entry, worked out over all her plans). Now the feet slide about 4 times their
+  step, not 15. leg_check.py: from behind a heel may run 2 px wider, as its ankle check already allowed.
+- Checked: `python -I tools/leg_check.py build/mio3d_g14/fin` exit 0 over 18 pictures (mio_edges
+  `--only=hem,nubs` first); the faces zoomed in all nine front frames (the same yaw, so the face turn
+  stays 24.5 degrees; the scale doesn't turn it). `test_villagers` (Mio's own stride and her frames by
+  it), `test_art_files`, `test_talk`, `test_relationships`, `test_baths`, `test_child`,
+  `test_festivals`: `OK (0 failed)`. Frame in game at 13:22 in the village; headless `--demo
+  --map=town --time=13:20` 0 error lines; windowed `--quit-after 150 -- --demo` exit 0.
+- Left / next: a true match needs about 20 steps a second at this speed, or villagers walking several
+  times slower (their day plans retimed): a figure 1.2 cells tall crossing 3 cells a second. The other
+  3D villagers (Fumi, Sayo, Shino, Haru) keep the shared stride and their narrow steps.
+
 ## 2026-12-10 — Mio's portrait matches her 3D figure
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: her text box portrait still had the old short ponytail and tan skin, and read as a boy beside

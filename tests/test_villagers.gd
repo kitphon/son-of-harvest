@@ -67,6 +67,10 @@ func _walk_frames() -> void:
 	var t := {"id": "tome", "facing": Vector2i.DOWN, "moving": true, "walked": st * 2.0 + 0.001, "map": "town"}
 	check(Villagers.sprite_key(w) == "villager:sayo:front:walk:5" and Villagers.sprite_key(t) == "villager:tome:front:walk:2",
 		"walk frames: by the ground walked (%s, %s)" % [Villagers.sprite_key(w), Villagers.sprite_key(t)])
+	var ms := Villagers.stride_of("mio")
+	check(ms < st and is_equal_approx(Villagers.stride_of("sayo"), st), "Mio's own shorter stride, the others the shared one (%s, %s)" % [ms, st])
+	var mw := {"id": "mio", "facing": Vector2i.DOWN, "moving": true, "walked": ms * 4.0 * 3.0 / 8.0 + 0.001, "map": "river"}
+	check(Villagers.sprite_key(mw) == "villager:mio:front:walk:3", "Mio's walk frames go by her own stride (%s)" % Villagers.sprite_key(mw))
 	for i in 8:
 		check(ArtOverride.has_file("villager:sayo:back:walk:%d" % i), "walk frames: Sayo's back walk %d drawn" % i)
 	ArtOverride.root = was

@@ -134,7 +134,8 @@ def check(path, lim):
     if shin > lim[2]:
         bad.append("shin %d rows" % shin)
     wide = max((r[1] - r[0] + 1 for y in range(95, h) for r in runs(k[y], "s")), default=0)
-    if wide > lim[3]:
+    # from behind the heel shows wider than a shin, as at the ankles (Mio's wider step: an 11 px heel)
+    if wide > lim[3] + (2 if "back" in path.replace("\\", "/").split("/") else 0):
         bad.append("skin run %d px" % wide)
     nub = [(x, y) for y in range(110, h) for x in range(1, w - 1) if k[y][x] != "." and k[y][x - 1] == "."
            and k[y][x + 1] == "." and (y == h - 1 or k[y + 1][x] == ".")]

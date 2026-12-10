@@ -17,7 +17,7 @@ const DIR := "res://data/villagers/"
 const COMMON := DIR + "_common.json"
 const BATHS := "res://data/baths.json"   # the tubs' seat and water height (a {"bathe": minutes} step)
 const RULE_KEYS: Array[String] = ["season", "weekday", "weather", "days", "year", "flags", "not_flags", "festival", "birthday"]
-const FILE_KEYS: Array[String] = ["_note", "id", "name", "speed", "look", "rules", "default", "plans", "gifts", "birthday", "hearts"]
+const FILE_KEYS: Array[String] = ["_note", "id", "name", "speed", "stride", "look", "rules", "default", "plans", "gifts", "birthday", "hearts"]
 const REACTIONS: Array[String] = ["love", "like", "neutral", "dislike", "hate"]   # a gift's reaction, best first
 const DELAY_RESETS: Array[int] = [720, 1080]   # 12:00 and 18:00 as day minutes
 
@@ -94,6 +94,8 @@ static func check(v: Variant) -> String:
 		return "needs a look"
 	if v.has("speed") and not ((v.speed is float or v.speed is int) and v.speed > 0):
 		return "speed is cells per minute above 0"
+	if v.has("stride") and not ((v.stride is float or v.stride is int) and v.stride > 0):
+		return "stride is cells per walk frame above 0"
 	var plans: Variant = v.get("plans")
 	if not plans is Dictionary or plans.is_empty():
 		return "needs plans"
@@ -197,6 +199,12 @@ static func speed_of(v: Dictionary) -> float:
 ## Cells walked per walk frame (4 frames = two steps).
 static func stride() -> float:
 	return float(common().get("stride", 0.5))
+
+
+## Villager `id`'s own stride (their file's "stride"), else the shared one: a figure whose feet
+## reach less than the shared step slid along the ground (Mio's 3D walk, the user 2026-12-10).
+static func stride_of(id: String) -> float:
+	return float(all().get(id, {}).get("stride", stride()))
 
 
 ## Today's plans, id -> DayPlan, chosen for the day in `s` and kept until the day (or its
@@ -544,7 +552,7 @@ static func sprite_key(w: Dictionary) -> String:
 	var frame := 0
 	if p == "walk":
 		var n := walk_frames(str(w.id), in_towel(w))
-		frame = int(w.walked / (stride() * 4.0 / n)) % n
+		frame = int(w.walked / (stride_of(str(w.id)) * 4.0 / n)) % n
 	elif p == "work":
 		frame = work_frame(w.worked)
 	elif p == "fish":
