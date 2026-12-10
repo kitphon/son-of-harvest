@@ -1444,3 +1444,4 @@ func _stretch_arms() -> void:
 			for si in mats.size():
 				if mats[si] != null:
 					mi.set_surface_override_material(si, mats[si])
+

@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's longer arms without the sleeve's colour smeared down them
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: after the arms were lengthened the clothes' and arms' colours looked off. The stretch's
+  ease (-0.26 to -0.30 under the shoulder) began on the sleeve's bottom edge and pulled its grey-blue
+  down the forearm: front idle had 20 grey-blue pixels on the body against 5 before.
+- Done: `--arm-stretch=0.16,-0.38,0.06`, the ease on the bare forearm only (-0.32 to -0.38, its
+  thinnest part by the arm mesh's vertex count per height); all 30 pictures re-rendered.
+- Checked: grey-blue pixels per frame back to the original's (front 7/9/16/20/17/7/25/28/25 against
+  5/7/16/20/16/5/20/26/20; back the same as the original in every frame); the arms zoomed beside the
+  original: the same skin and sleeves; the hands still end at row 97; heads unchanged in all 18 idle /
+  walk pictures; `leg_check.py` and `--act` 0 FAIL; `test_art_files`, `test_villagers`, `test_fishing`:
+  `OK (0 failed)`.
+
 ## 2026-12-11 — Mio's arms as long as the other villagers'
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Mio's arms look shorter than the other characters', more so holding things. Measured
