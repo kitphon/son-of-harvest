@@ -41,6 +41,16 @@ static func far() -> Vector2:
 	return _v("far")
 
 
+## The height a figure's feet stand at: `deck` (a bridge's deck or a landing stage's planks,
+## MapData.deck_at), or with a `lift` (standing in the ferry boat) that lift over the sunk river's
+## water (`drop`, SunkenGround.DROP), never under the planks while still over them: stepping between the landing and the boat
+## the lift took the river's DROP off at once, and Mio stood sunk in the planks (the user, 2026-12-10).
+static func stand_height(lift: float, deck: float, drop: float) -> float:
+	if lift <= 0.0:
+		return deck
+	return maxf(lift - drop, deck) if deck > 0.0 else lift - drop   # over the water: down in the boat
+
+
 static func lift() -> float:
 	return float(data().get("lift", 0.0))
 

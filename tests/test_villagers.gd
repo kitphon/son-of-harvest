@@ -394,6 +394,12 @@ func _ferry_crossing() -> void:
 	var p: DayPlan = r[1]
 	check(p.where(375.0).ferrying and is_equal_approx(p.where(375.0).ferried, 15.0) and not p.where(391.0).ferrying, "ferrying for its minutes, done after")
 	check(is_equal_approx(FerryRun.total(), 30.0), "the crossing takes 30 minutes (%s)" % FerryRun.total())
+	var top := MapData.LANDING_TOP
+	check(is_equal_approx(FerryRun.stand_height(0.0, top, 0.35), top)
+		and is_equal_approx(FerryRun.stand_height(0.03, top, 0.35), top)
+		and is_equal_approx(FerryRun.stand_height(FerryRun.lift(), 0.0, 0.35), FerryRun.lift() - 0.35)
+		and is_equal_approx(FerryRun.stand_height(0.0, 0.0, 0.35), 0.0),
+		"stepping between the landing and the boat Mio stands on the planks while over them, in the boat at its lift over the water (she sank into the planks, the user)")
 	var names := []
 	for m in [0.5, 5.0, 15.0, 25.0, 29.5]:
 		names.append(FerryRun.phase(m)[0])

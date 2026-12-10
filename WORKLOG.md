@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio on the ground and on the landing planks
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Mio's feet float off the ground beside the farmer; then a frame of her sunk into the
+  landing's wood.
+- Done: her front pictures moved 2 rows down after the face and the cuff steps (the feet on row 125 as
+  her back pictures and Haru's; they were on 123). FerryRun.stand_height(lift, deck, drop), used by
+  VillagerSprites: stepping between the landing and the ferry boat her lift took the river's DROP off at
+  once, so over the planks she stood 0.35 under them; now never under the planks while over them, and in
+  the boat over the water as before. Not the new sprite's doing: the old one sank there too.
+- Checked: test_villagers' new check (first run caught my first version keeping her out of the boat over
+  the water: fixed). `test_art_files`, `test_villagers`, `test_maps`, `test_talk`: `OK (0 failed)`;
+  leg_check.py exit 0; faces zoomed; frames at 10:00 (on the planks) and 10:30 (on the gravel); headless
+  `--demo --map=river@mio --time=09:55` 0 error lines; windowed `--quit-after 150 -- --demo` exit 0.
+- Left / next: her text box portrait is still the old drawn one (short hair).
+
 ## 2026-12-10 — Mio's legs, feet and hands: a new body under her head, checked before use
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, one after another: skin through her trouser cuffs, sandal edges a mess, the left foot
