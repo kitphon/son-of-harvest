@@ -1,7 +1,7 @@
 """A 3D villager's renders (tools/chibi3d_preview.gd) made into its sprites: each way moved down to the
 villagers' foot line, and the scan's lone paint flecks on the skin cleared (docs/CHIBI3D.md).
 
-  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--mouth-between=DIR,A-B] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
+  python -I tools/villager3d_px.py <renders dir> <out dir> [--front-down=N] [--back-down=N] [--face-rows=A-B] [--keep] [--specks] [--tidy-feet=ROW] [--pink-off-sole=ROW] [--smile=A-B] [--eyes=A-B] [--obi-blue=A-B,RRGGBB,PEAK] [--hair-dots=A-B] [--back-brown=A-B] [--obi-gaps=A-B] [--fill-key] [--brow-off=A-B] [--eye-rims=A-B] [--eye-shine=A-B[,X0-X1[,DARK]]] [--hem-jags=A-B] [--mouth-smile=A-B[,RRGGBB]] [--mouth-from=DIR,A-B] [--mouth-between=DIR,A-B] [--hair-teal=A-B] [--cheek-bumps=A-B] [--frames=N] [--dry]
 
 Writes <out>/front/{idle/0,walk/0-3}.png from the "down" way and <out>/back/... from the "left" way.
 
@@ -291,18 +291,18 @@ def eye_rims(img, a, b):
     return [(x, y) for x, y, _ in out]
 
 
-def eye_shine(img, a, b, colour=(248, 246, 244, 255), xs=None):
+def eye_shine(img, a, b, colour=(248, 246, 244, 255), xs=None, dark=0x20):
     """A catch-light in each eye, rows a..b of a front picture (the user: a sparkle in Shino's eyes, one or
     two pixels): the eyes are the warm near-black blobs there (the hair's dark is cool); in each, the
     top-left-most black pixel with black above, left and below it (so the light sits inside the black, a
     pixel in from its upper left edge, the light being from the upper left) and the one under it are lit.
-    Returns the pixels."""
+    `dark`: how dark the eye's black is (Fumi's irises are a dark brown up to 0x2f). Returns the pixels."""
     w, h = img.size
     px = img.load()
 
     def black(x, y):
         p = px[x, y]
-        return p[3] > 0 and p[:3] != INK and max(p[:3]) < 0x20 and p[0] >= p[2]
+        return p[3] > 0 and p[:3] != INK and max(p[:3]) < dark and p[0] >= p[2]
 
     rows = range(max(1, a), min(h - 2, b + 1))
     # xs: the columns the eyes are in (Haru's face edge and hair have warm dark pixels in the eyes' rows)
@@ -866,11 +866,13 @@ def main(argv):
                     print("  eye rims", eye_rims(o, ra, rb))
             for a in argv:
                 if a.startswith("--eye-shine=") and way == "front":
-                    # --eye-shine=A-B[,X0-X1]: the eyes' rows, and their columns when other dark is near
+                    # --eye-shine=A-B[,X0-X1[,DARK]]: the eyes' rows, their columns when other dark is near,
+                    # and how dark the eye's black is (hex, default 20)
                     v = a.split("=")[1].split(",")
                     ra, rb = (int(u) for u in v[0].split("-"))
                     xs = tuple(int(u) for u in v[1].split("-")) if len(v) > 1 else None
-                    print("  eye shine", eye_shine(o, ra, rb, xs=xs))
+                    dk = int(v[2], 16) if len(v) > 2 else 0x20
+                    print("  eye shine", eye_shine(o, ra, rb, xs=xs, dark=dk))
             for a in argv:
                 if a.startswith("--cheek-bumps=") and way == "front":
                     ra, rb = (int(v) for v in a.split("=")[1].split("-"))

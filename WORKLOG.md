@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Catch-lights in Fumi's and Sayo's eyes
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: a sparkle in Fumi's and Sayo's eyes too.
+- Done: tools/eye_shine_files.py (new) puts villager3d_px.eye_shine's two-pixel light (f8f6f4, inside the
+  black a pixel in from its upper left) into finished front pictures; eye_shine takes `dark` (Fumi's
+  irises are a dark brown up to 0x2f), and villager3d_px.py `--eye-shine=A-B,X0-X1,DARK`. Fumi: front
+  idle and walk, their towel pictures and the bathe pair (20 pictures); Sayo: front idle and walk (9).
+  The back pictures are unchanged. PROVENANCE.json (`eye_shine` on each), docs/CHIBI3D.md.
+- Checked: faces zoomed in every frame against the old one: a light in each eye, both eyes the same
+  place in the black (near eye to far eye +15 / +3 px for Fumi, +17 / +3 for Sayo in every frame),
+  nothing else changed. `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`,
+  `test_baths: OK (0 failed)`; `--demo --map=town` headless 300 frames, no ERROR lines.
+- Left / next: none.
+
 ## 2026-12-10 — Rule: the down picture's face turns 27 degrees to the left
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after Haru was re-turned: make it a rule that in the down picture the figure faces 27

@@ -282,6 +282,12 @@ Read it before starting another character in this style. The work log has the de
     `--eye-shine=40-56,24-64` (the columns keep the catch-light off the hair's edge), `--cheek-bumps=36-52`
     (a one-pixel nub of cheek at eye level on the face's left edge drawn in, the user).
   - Left as scanned: her hair near-black where the design is brown, no obi bow at the back.
+- **Catch-lights for Fumi and Sayo (2026-12-10, the user).** Their pictures came from older steps, so
+  the light goes into the finished PNGs: `tools/eye_shine_files.py --rows=A-B --cols=X0-X1 [--dark=HEX]`
+  (villager3d_px.eye_shine, run once). Fumi's irises are dark brown: `--dark=30`; rows 54-70, cols 28-56,
+  her bathe pictures rows 90-99, cols 26-52. Sayo: cols 31-59 and the rows from the eyes' top (46-58 on
+  idle, walk 0 and 4, else 45-57): a row higher, her hair fills the gap between the eyes and the two eyes
+  are not told apart.
 
 ## Fixing the scan (orig.py): keep the scan's own look
 
