@@ -329,6 +329,11 @@ var bathe_scan_scale := 1.0
 # hands, the needle hand up, then pulled down; Mio's work), pole0 / pole1 (the ferry pole held upright at
 # her side, the hands high, then pushed down). Mio's 3D model had none (the user, 2026-12-10).
 var act := false
+# --arm-stretch=d,y[,band]: each arm's mesh below height y (in the arm's space, from the shoulder's pivot,
+# down negative) moved down by d, eased in over band above it: the bare forearm between the sleeve and the
+# hand made longer, the sleeve and the hand as they were (Mio's hands ended at her hips, 8 rows above the
+# other villagers': the user, 2026-12-10)
+var arm_stretch := Vector3.ZERO
 var props := {}                     # pose name -> the Node3D holding that pose's held thing
 var hand_local := []                # each arm's hand (the lowest point of its mesh) in the arm's space
 const ACT_POSES: Array[String] = ["fish0", "fish1", "work0", "work1", "pole0", "pole1"]
@@ -461,6 +466,9 @@ func _initialize() -> void:
 			bathe = true
 		elif a == "--pose=towel":
 			towel = true
+		elif a.begins_with("--arm-stretch="):
+			var k := a.substr(14).split(",")
+			arm_stretch = Vector3(k[0].to_float(), k[1].to_float(), k[2].to_float() if k.size() > 2 else 0.04)
 		elif a == "--pose=act":
 			act = true
 		elif a.begins_with("--act-cap="):
@@ -504,6 +512,8 @@ func _initialize() -> void:
 		quit(1)
 		return
 	sv.add_child(fig)
+	if arm_stretch.x != 0.0:
+		_stretch_arms()
 	if act:
 		_act_props()
 	for way in WAYS:
@@ -1297,7 +1307,7 @@ var act_cap := Vector3(0.2, 0.42, 0.24)  # --act-cap=x,y,z: the size of that nav
 const ACT_ARMS := {
 	"fish0": [[70.0, 18.0], [70.0, 18.0]], "fish1": [[60.0, 18.0], [60.0, 18.0]],
 	"work0": [[62.0, 22.0], [50.0, 22.0]], "work1": [[50.0, 22.0], [62.0, 22.0]],
-	"pole0": [[30.0, 10.0], [84.0, -4.0]], "pole1": [[20.0, 10.0], [48.0, -4.0]],
+	"pole0": [[12.0, -5.0], [84.0, -4.0]], "pole1": [[8.0, -5.0], [48.0, -4.0]],
 }
 
 
@@ -1393,7 +1403,7 @@ func _act(pose: String) -> void:
 	elif kind == "work":
 		var n: Node3D = parts[0]
 		# hanging from her hands, its top edge in them, leaning a little toward her
-		n.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-20.0), 0.0, 0.0)), mid + Vector3(0.0, -0.23, 0.05))
+		n.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-20.0), 0.0, 0.0)), mid + Vector3(0.0, -0.17, 0.05))
 	else:
 		# the pole upright at her right side through her right hand (arm_R), clear of her face, leaning a
 		# little forward, its foot on the ground
@@ -1402,3 +1412,35 @@ func _act(pose: String) -> void:
 		var foot := at + d * ((0.02 - at.y) / d.y)
 		var top := at + d * ((2.75 - at.y) / d.y)
 		_span(parts[0], foot, top)
+
+
+func _stretch_arms() -> void:
+	for arm: Node3D in arms:
+		for mi: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false) + ([arm] if arm is MeshInstance3D else []):
+			var t := Transform3D.IDENTITY   # the mesh's space to the arm's
+			var n: Node = mi
+			while n != null and n != arm:
+				t = (n as Node3D).transform * t
+				n = n.get_parent()
+			var inv := t.affine_inverse()
+			var src := mi.mesh
+			var dst := ArrayMesh.new()
+			for si in src.get_surface_count():
+				var arrays := src.surface_get_arrays(si)
+				var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				for i in verts.size():
+					var v := t * verts[i]
+					var k := clampf((arm_stretch.y + arm_stretch.z - v.y) / maxf(arm_stretch.z, 0.0001), 0.0, 1.0)
+					v.y -= arm_stretch.x * k
+					verts[i] = inv * v
+				arrays[Mesh.ARRAY_VERTEX] = verts
+				dst.add_surface_from_arrays(src.surface_get_primitive_type(si), arrays)
+				dst.surface_set_material(si, src.surface_get_material(si))
+			# keep the per-surface materials the loader set
+			var mats := []
+			for si in src.get_surface_count():
+				mats.append(mi.get_surface_override_material(si))
+			mi.mesh = dst
+			for si in mats.size():
+				if mats[si] != null:
+					mi.set_surface_override_material(si, mats[si])

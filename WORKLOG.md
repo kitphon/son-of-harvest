@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's arms as long as the other villagers'
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Mio's arms look shorter than the other characters', more so holding things. Measured
+  on the front idle pictures: her hands ended at row 90, Sayo's 96, Shino's 99, Haru's 99.
+- Done: chibi3d_preview.gd `--arm-stretch=d,y[,band]` (the arm meshes below y stretched down by d:
+  the bare forearm longer, the sleeve and hand kept); all 30 of her pictures re-rendered with
+  0.16,-0.30: the hands now at row 97. The pole pose's free arm nearer her side, the net higher.
+- Checked: `leg_check.py art/sprites/villager/mio` and `--act`: 0 FAIL (after one ink pixel under the
+  knuckle in front walk 1-3); old and new heads and feet diffed: the same in all 18 idle / walk
+  pictures; in game `--demo --day=2 --weather=sunny --no-hud --map=river@16,3 --time=7:00` and
+  `river@10,3 --time=15:45`. `test_art_files`, `test_villagers`, `test_fishing`: `OK (0 failed)`;
+  headless `--demo --map=river --time=9:45` 0 error lines.
+
 ## 2026-12-10 — Mio's fishing, net-mending and ferry-pole poses from her 3D model
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Mio's model isn't finished: fishing and tool use aren't made. Her day plan's fish, work

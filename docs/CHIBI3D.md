@@ -354,6 +354,13 @@ Read it before starting another character in this style. The work log has the de
       a sole); mio_edges.py `--only=hem,nubs` cleared the four frames' last notches and one pixel.
     - Left: the long hair down her back is model 14's, a darker mass than model 1's; the obi a browner
       mustard.
+  - **Her arms longer** (the user: shorter than the others', 2026-12-11): her hands ended at row 90, the
+    other villagers' at 96-99 (Sayo 96, Shino 99, Haru 99). `--arm-stretch=0.16,-0.30` moves each arm's
+    mesh below 0.30 under the shoulder's pivot down 0.16, eased in over 0.04: the bare forearm between the
+    short sleeve and the hand longer, the sleeve and the hand as they were. Her hands now end at row 97.
+    Every picture re-rendered (idle, walk, the action poses); the heads and feet pixel for pixel the same.
+    One ink pixel put under the knuckle where the swinging hand met the trousers (walk 1-3 front); in the
+    pole pose the free arm hangs nearer her side and the net hangs higher, off her feet.
   - **Her action poses** (the user: fishing and tool use not made yet): `chibi3d_preview.gd --pose=act`
     renders fish0/1, work0/1 and pole0/1 (Villagers.pose: the rod, her nets, the ferry pole), two frames
     each, front and back. The arms turn forward at the shoulders (ACT_ARMS; +z is her front, so a
