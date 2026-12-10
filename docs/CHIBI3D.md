@@ -317,6 +317,12 @@ Read it before starting another character in this style. The work log has the de
     drops: villager3d_px.py `--mouth-dot=<1x renders>,A-B,X0-X1` draws the two-pixel d06562 mouth there.
     `--eye-shine=41-53,30-49`: the columns and rows keep the light off the hair beside her eyes.
   - Left as scanned: near-black hair (the design's is dark brown), a duller mustard obi.
+  - **Her face redrawn (the user: lacking cuteness, still a boy's).** The scan's small eyes with whites to
+    the side (a sidelong look), the thick black brow bar and the flat mouth were what read as a boy. Drawn
+    over the front pictures by tools/mio_face.py: the face once in the idle picture's places, moved onto
+    each frame by its near catch-light; the old marks filled from the skin either side in the row. Eyes
+    4 x 7 and 5 x 7, dark with a brown lower third, a catch-light and a second small one (`--shine2`), a
+    lash flick; a 1-pixel brown brow; two rosy smiling dots (`--mouth=dots`, picked over a U smile).
 
 ## Fixing the scan (orig.py): keep the scan's own look
 

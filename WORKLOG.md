@@ -10,6 +10,21 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio's face: bigger eyes, a thin brow, smiling dots
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Mio lacks cuteness and reads as a boy; asked what to change, then: start with the eyes, the
+  brows and the mouth.
+- Done: tools/mio_face.py redraws the face in her nine front pictures (the back ones untouched): the eyes
+  bigger and rounder (near 4 x 7, far 5 x 7), dark with a brown lower part, a catch-light and a second
+  small one, a lash flick, the sideways white cut to a sliver; a 1-pixel brown brow in place of the scan's
+  thick black bar; two rosy smiling dots for the mouth, as Fumi's. Two versions shown (a U smile, the
+  dots with the second light); the user picked the dots. PROVENANCE.json (`face`), docs/CHIBI3D.md.
+- Checked: all nine frames' faces zoomed side by side, the face the same in each (placed by each frame's
+  catch-light: shifts -1..1); in game `--demo --map=river@mio --time=10:00 --weather=sunny`.
+  `test_art_files: OK (0 failed)`, `test_villagers: OK (0 failed)`.
+- Left / next: the hair's colour (near-black against the design's dark brown) and the skin and cheeks, if
+  she still reads too plain (the user's call).
+
 ## 2026-12-10 — Mio as a 3D chibi
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: go on to the next villager (ROADMAP "the others, one by one"); Mio, a marriage candidate.
