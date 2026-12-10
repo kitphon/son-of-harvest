@@ -403,6 +403,32 @@ def mouth_smile(img, a, b, colour=None):
     return out
 
 
+def mouth_dots(img, a, b, colour=(0xd0, 0x65, 0x62, 255)):
+    """The mouth's two dark corner dots kept where they are and drawn in a rosy colour, rows a..b of a
+    front picture (the user: Fumi's line mouth lost her smile; her two dots read as a closed smile, so
+    they stay, only in Sayo's rosy d06562 like the others' mouths): the first pair as mouth_line finds
+    them. Returns the pixels."""
+    w, h = img.size
+    px = img.load()
+
+    def dark(p):
+        return p[3] > 0 and p[:3] != INK and max(p[:3]) < 0x48
+
+    def skin(p):
+        return p[3] > 0 and p[0] > 0xc8 and p[0] > p[2] + 0x18
+
+    nbs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    dots = [(x, y) for y in range(max(1, a), min(h - 1, b + 1)) for x in range(1, w - 1)
+            if dark(px[x, y]) and sum(skin(px[x + dx, y + dy]) for dx, dy in nbs) >= 3]
+    for i, (x1, y1) in enumerate(dots):
+        for x2, y2 in dots[i + 1:]:
+            if y2 == y1 and 3 <= x2 - x1 <= 7:
+                px[x1, y1] = colour
+                px[x2, y2] = colour
+                return [(x1, y1), (x2, y2)]
+    return []
+
+
 def mouth_line(img, a, b, colour=(0xd0, 0x65, 0x62, 255)):
     """A small rosy mouth from the mouth's two dark corner dots, rows a..b of a front picture (the user:
     Fumi's mouth like the others', a two-pixel line in Sayo's rosy colour as Shino's and Haru's): the dots

@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Fumi's smiling dots back, in the rosy colour
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: Fumi's mouth no longer looked like a closed smile, as before.
+- Shown: the old dark dots, the line, a rosy U (A), a softer U (B), the old dots in rosy (C); the user
+  picked C.
+- Done: her 20 front pictures taken back to before the line (55148f8^: the catch-lights kept), then
+  villager3d_px.mouth_dots (new): the two corner dots left where they are and drawn in d06562.
+  tools/face_fix_files.py `--mouth-dots`. PROVENANCE.json, docs/CHIBI3D.md.
+- Checked: faces zoomed in every frame (idle, walk, towel, bathe): the two rosy dots three apart under
+  the nose in every frame, the catch-lights still there. `test_art_files: OK (0 failed)`,
+  `test_villagers: OK (0 failed)`, `test_baths: OK (0 failed)`; `--demo --map=town` headless 300
+  frames, no ERROR lines.
+- Left / next: none.
+
 ## 2026-12-10 — Fumi's mouth a small rosy line like the others'
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: Fumi's mouth the same as the other three's (hers was two dark dots three apart).

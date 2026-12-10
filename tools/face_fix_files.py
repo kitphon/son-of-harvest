@@ -3,11 +3,12 @@ these steps or by other steps (Fumi's eyes moved up by fumi_eyes_up.py, her towe
 
   --shine: a catch-light in each eye (villager3d_px.eye_shine; the user: a sparkle in Fumi's and Sayo's
            eyes too, as Shino's and Haru's)
-  --mouth: the mouth's two dark corner dots made a small rosy two-pixel line (villager3d_px.mouth_line;
-           the user: Fumi's mouth like the others')
+  --mouth: the mouth's two dark corner dots made a small rosy two-pixel line (villager3d_px.mouth_line)
+  --mouth-dots: the two dots kept, only drawn rosy (villager3d_px.mouth_dots; the user: Fumi's line
+           mouth lost her smile, her dots in the others' rosy colour)
 
   python -I tools/face_fix_files.py --shine --rows=A-B --cols=X0-X1 [--dark=HEX] [--dry] <png> ...
-  python -I tools/face_fix_files.py --mouth --rows=A-B [--colour=RRGGBB] [--dry] <png> ...
+  python -I tools/face_fix_files.py --mouth|--mouth-dots --rows=A-B [--colour=RRGGBB] [--dry] <png> ...
 
 Run each once on a picture: a second --shine would light two more pixels.
 """
@@ -25,7 +26,8 @@ def main(argv):
     dark = 0x20
     colour = (0xd0, 0x65, 0x62, 255)
     dry = "--dry" in argv
-    mode = "mouth" if "--mouth" in argv else "shine" if "--shine" in argv else None
+    mode = ("dots" if "--mouth-dots" in argv else "mouth" if "--mouth" in argv
+            else "shine" if "--shine" in argv else None)
     files = []
     for a in argv:
         if a.startswith("--rows="):
@@ -46,6 +48,8 @@ def main(argv):
         im = Image.open(f).convert("RGBA")
         if mode == "shine":
             got = V.eye_shine(im, rows[0], rows[1], xs=cols, dark=dark)
+        elif mode == "dots":
+            got = V.mouth_dots(im, rows[0], rows[1], colour)
         else:
             got = V.mouth_line(im, rows[0], rows[1], colour)
         print(f, got)

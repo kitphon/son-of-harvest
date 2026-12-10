@@ -288,10 +288,10 @@ Read it before starting another character in this style. The work log has the de
   her bathe pictures rows 90-99, cols 26-52. Sayo: cols 31-59 and the rows from the eyes' top (46-58 on
   idle, walk 0 and 4, else 45-57): a row higher, her hair fills the gap between the eyes and the two eyes
   are not told apart.
-- **Fumi's mouth like the others' (2026-12-10, the user).** Her scan's mouth was two dark dots three apart;
-  `tools/face_fix_files.py --mouth --rows=62-72` (bathe: 96-104; villager3d_px.mouth_line) takes them back
-  to skin and draws a level two-pixel line in d06562 under their middle on their row. All four 3D
-  villagers now have the same small rosy mouth.
+- **Fumi's mouth in the others' colour (2026-12-10, the user).** Her scan's mouth is two dark dots three
+  apart, which read as a closed smile. A two-pixel line in their place (`--mouth`, mouth_line) lost the
+  smile (the user); kept: the dots where they are, drawn in d06562 (`tools/face_fix_files.py
+  --mouth-dots --rows=62-72`, bathe 96-104; villager3d_px.mouth_dots), picked over a rosy U.
 
 ## Fixing the scan (orig.py): keep the scan's own look
 
