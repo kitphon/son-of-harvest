@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-10 — Mio back to her short step (the user's pick)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: with the slower pace right, the user asked to compare Mio's wide step with the shorter one.
+  Both were opened side by side in the game (a temporary worktree with the short-step pictures, the
+  same speed 0.93 and stride 0.2); the user picked the short step.
+- Done: her 18 pictures and their PROVENANCE entries back to commit 49ef6a4's (the step 0.07 each
+  way, ortho 2.55, the feet on row 125 in front); her stride stays 0.2; _common.json's note says why.
+  The wide-step tools stay (leg_check's heel allowance from behind, Villagers.stride_of).
+- Checked: `python -I tools/leg_check.py art/sprites/villager/mio` exit 0; `test_villagers`,
+  `test_art_files`: `OK (0 failed)`; headless `--demo --map=town --time=13:20` 0 error lines;
+  PROVENANCE's diff touches only Mio's entries.
+
 ## 2026-12-10 — Villagers walk at an easy pace: every speed slowed, the day plans retimed
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the villagers still walk too fast; picked slowing them and retiming the plans over a
