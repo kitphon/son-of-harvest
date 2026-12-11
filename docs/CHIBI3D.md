@@ -374,6 +374,13 @@ Read it before starting another character in this style. The work log has the de
     navy piece (JACKET, dark enough that its lit side matches the sleeve) covers it. Then
     `villager3d_px.py --act` and `mio_face.py --act` with the front moved 2 rows down only after the face
     (moved first, the old eyes showed under the new ones), `leg_check.py --act`.
+  - **An arm from another model (the ferry pole, 2026-12-11).** Turning a standing arm far out at the
+    shoulder bends it and tears the sleeve there (the user: "very messy"); a sleeve hanging under a raised
+    arm has to be modelled. A design of the pose (the arm out holding the pole), Pixal3D, the head grafted
+    as usual, then `tools/blender/pixal3d_fix/arm_swap.py` moves only that arm onto the approved model,
+    lined up on the legs (a held pole pulls scan.py's centring aside), the scan's pole cut away;
+    `--pole-arm` / `--pole-fist` render it, `--sleeve-rmin=-1 --sleeve-db=0` give its sleeve the jacket's
+    navy. Her `stand` in the ferry moved to the stern's end so the pole goes into the water.
 
 ## Fixing the scan (orig.py): keep the scan's own look
 

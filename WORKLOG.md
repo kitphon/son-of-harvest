@@ -10,6 +10,30 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's ferry pole: her right arm from a new model, and she stands at the stern's end
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the pole stabs down onto the boat instead of into the water; then the sleeve on the pole
+  arm should hang as cloth does. Turning the standing arm out (25-40 degrees, lower and wider) bent the arm
+  and tore the sleeve at the shoulder ("very messy"); of three ways offered the user chose a new model.
+- Done: a pose design (comfy_design_edit.py from the hands design: the right arm out to the side holding an
+  upright pole; 6 seeds, views/mio_front_pole_2075927083.png), Pixal3D four times (raw_miopole83_1/2,
+  82_1/2; legcheck3d fails all four on the legs or hands, read off the held pole, so only the arm is used),
+  model 1's head grafted as for g14. New tools/blender/pixal3d_fix/arm_swap.py puts one arm of a pose model
+  on the model: lined up on the legs (scan.py's centring was pulled 0.2 aside by the pole), the faces out
+  past the shoulder between the obi and the chin, the scan's pole cut away, under the same pivot.
+  chibi3d_preview.gd: `--pole-arm` (arm_R's angles in the pole frames, a swing about the upright too),
+  `--pole-fist` (the pole upright through the modelled fist), `--sleeve-rmin` / `--sleeve-db` (the new
+  sleeve's scanned navy is darker in red and greyer: it took the jacket's flat navy only with them).
+  Frame 0 the arm as modelled, frame 1 lowered 22 degrees (the push). data/ferry.json `stand` [-1.0, 0.1]:
+  at the stern's end, so the pole goes down past it into the water. test_villagers reads `stand` from the
+  data instead of its old number.
+- Checked: in game (`--demo --map=river@13,4 --time=9:38`) the pole past the stern in both frames; the
+  sleeve (2, 26, 62) as the old one; `leg_check.py --act`: one flag in front pole/1 at (13, 120), the pole's
+  tip (cane b08a4e and ink), not a foot; `test_villagers`, `test_art_files`, `test_maps`, `test_fishing`,
+  `test_view2d`: `OK (0 failed)`; headless river run 0 error lines; windowed `--quit-after 150` exit 0.
+- Left / next: from behind the sleeve reads as a round lump beside her hair; the hair tips' navy specks in
+  the pole frames (the clean-up shown on the old frames) not done; the pole stops above the water (no ring).
+
 ## 2026-12-11 — Mio's raised sleeve: the render kept, its hole a deep navy
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after the flat navy patch (784aef0) looked odd and the modelled sleeve (46ba104,

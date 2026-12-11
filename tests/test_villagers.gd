@@ -424,7 +424,7 @@ func _ferry_crossing() -> void:
 		var x := w.duplicate()
 		x.ferried = m
 		return FerryRun.ride(x, "spring")
-	var stern: Vector2 = FerryRun.mooring() + Vector2(-0.8, 0)
+	var stern: Vector2 = FerryRun.mooring() + FerryRun._v("stand")
 	check(at.call(0.0).pos.is_equal_approx(Vector2(14.5, 5.5)) and at.call(1.99).pos.distance_to(stern) < 0.05 and at.call(1.0).moving,
 		"she walks down the landing into the stern")
 	var out: Dictionary = at.call(5.0)
@@ -433,7 +433,7 @@ func _ferry_crossing() -> void:
 	var b: Dictionary = at.call(4.6)
 	check(Villagers.sprite_key(a).ends_with(":pole:0") and Villagers.sprite_key(b).ends_with(":pole:1"), "the pole planted, then pushed (%s, %s)" % [Villagers.sprite_key(a), Villagers.sprite_key(b)])
 	check(FerryRun.in_use(out) and not FerryRun.in_use({"map": "river", "ferrying": false}), "the boat's pole is in her hands while she crosses, lying on the seats otherwise")
-	check(not at.call(15.0).poling and at.call(15.0).pos.is_equal_approx(FerryRun.far() + Vector2(-0.8, 0)), "standing at the far bank")
+	check(not at.call(15.0).poling and at.call(15.0).pos.is_equal_approx(FerryRun.far() + FerryRun._v("stand")), "standing at the far bank")
 	check(at.call(20.0).poling and at.call(20.0).facing == Vector2i.UP, "poling back")
 	check(at.call(29.99).pos.distance_to(Vector2(14.5, 5.5)) < 0.05 and FerryRun.boat_offset(at.call(29.99)) == Vector2.ZERO, "off on the shore, the boat tied again")
 	var winter: Dictionary = w.duplicate()

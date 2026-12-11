@@ -63,6 +63,8 @@ uniform vec4 sleeve_col : source_color = vec4(0.0, 0.05, 0.12, 1.0);
 // with a fourth number, on the body above that height the same: the body's own bits of the sleeves at
 // their edges carried them too
 uniform float sleeve_body = 100.0;
+uniform float sleeve_rmin = 0.012;
+uniform float sleeve_db = 0.06;      // --sleeve-db: how much bluer than red a texel is to be cloth   // --sleeve-rmin: the flat navy only over texels redder than this
 // --obi-wrap=lo,hi,r,g,b[,clo,chi,cr,cg,cb[,half]]: on the body between those heights the obi painted all the way
 // round, a flat ring, so it curves round her as the camera looks down (the user: Shino's obi from behind
 // a flat strip, not wrapped round her: the scan painted it on her front only); the cord a ring in it
@@ -150,7 +152,7 @@ void fragment() {
 			c = hand_dye.rgb;
 		}
 	}
-	if ((sleeve_flat > 0.0 || ly > sleeve_body) && c.b > c.r + 0.06 && c.r > 0.012) {
+	if ((sleeve_flat > 0.0 || ly > sleeve_body) && c.b > c.r + sleeve_db && c.r > sleeve_rmin) {
 		c = sleeve_col.rgb;
 	}
 	if (ly > warm_band.x && ly < warm_band.y && c.r > c.b + 0.02) {
@@ -320,6 +322,8 @@ var gait_arm := 18.0
 # Mio's right arm shorter than her left in walk 2 and 3), its top turning forward through her obi
 var arm_back := 1.0
 var hair_back := 99.0
+var sleeve_db := 0.06
+var sleeve_rmin := 0.012   # --sleeve-rmin=r (Mio's pole arm from another scan: its navy darker in red)
 var sleeve_flat := []   # --sleeve-flat=r,g,b[,body above] (0..1, sRGB)
 var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
 var body_mats := []
@@ -361,6 +365,8 @@ var fish_rod_away := 0.06   # --fish-rod-away=d
 # --fish-dip=y: the rod's rise in the dipped frame (fish1), against 0.75 in fish0; lower than about 0.6
 # the arms turned so far the hands no longer looked like fish0's (the user: fish1's like fish0's)
 var fish_dip := 0.6
+var pole_arm: Array[float] = []      # --pole-arm=f0,t0,y0,f1,t1,y1: arm_R's forward raise, turn in and swing out, pole0 / pole1
+var pole_fist := Vector3.ZERO        # --pole-fist=x,y,z: the fist in arm_R's own space (see _act)
 var fist_local := []                # each arm's fist: the middle of its mesh's lowest 0.09, in the arm's space
 const ACT_POSES: Array[String] = ["fish0", "fish1", "work0", "work1", "pole0", "pole1"]
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
@@ -415,6 +421,16 @@ func _initialize() -> void:
 			sleeve_flat = Array(a.substr(14).split(",")).map(func(v): return float(v))
 		elif a.begins_with("--hair-back="):
 			hair_back = a.substr(12).to_float()
+		elif a.begins_with("--pole-arm="):
+			for v in a.substr(11).split(","):
+				pole_arm.append(v.to_float())
+		elif a.begins_with("--pole-fist="):
+			var g := a.substr(12).split(",")
+			pole_fist = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
+		elif a.begins_with("--sleeve-db="):
+			sleeve_db = a.substr(12).to_float()
+		elif a.begins_with("--sleeve-rmin="):
+			sleeve_rmin = a.substr(14).to_float()
 		elif a.begins_with("--fish-dip="):
 			fish_dip = a.substr(11).to_float()
 		elif a.begins_with("--fish-rod-away="):
@@ -656,6 +672,8 @@ func _load(path: String) -> Node3D:
 					sl = sl.get_parent()
 				if sl != null:
 					m.set_shader_parameter("sleeve_flat", 1.0)
+					m.set_shader_parameter("sleeve_rmin", sleeve_rmin)
+					m.set_shader_parameter("sleeve_db", sleeve_db)
 					m.set_shader_parameter("sleeve_col", Color(sleeve_flat[0], sleeve_flat[1], sleeve_flat[2]))
 			if hands_flat.size() == 6:
 				var arm_anc: Node = mi
@@ -1445,8 +1463,16 @@ func _act(pose: String) -> void:
 	for i in 2:
 		var arm: Node3D = arms[i]
 		arm.rotation = Vector3.ZERO   # clear the fishing pose's turn (_aim_fist sets the whole basis)
-		arm.rotation_degrees.x = -float(ACT_ARMS[pose][i][0])   # forward, in front of the body (+z is her front)
-		arm.rotation_degrees.z = -signf(arm.position.x) * float(ACT_ARMS[pose][i][1])
+		var ang: Array = ACT_ARMS[pose][i]
+		if i == 1 and pose.begins_with("pole") and pole_arm.size() == 6:
+			# --pole-arm: a model whose right arm is already held out to the pole (Mio's, arm_swap.py),
+			# swung about the upright at the shoulder (yaw, out to her side), so its sleeve still hangs
+			var k := 3 * int(pose.substr(4))
+			ang = [pole_arm[k], pole_arm[k + 1], pole_arm[k + 2]]
+		arm.rotation_degrees.x = -float(ang[0])   # forward, in front of the body (+z is her front)
+		arm.rotation_degrees.z = -signf(arm.position.x) * float(ang[1])
+		if ang.size() > 2:
+			arm.rotation_degrees.y = -signf(arm.position.x) * float(ang[2])
 	var h := []
 	for i in 2:   # the hands in the figure's space (multiplied up: the first frame comes before the tree is ready)
 		var t := Transform3D.IDENTITY
@@ -1489,6 +1515,16 @@ func _act(pose: String) -> void:
 		# little forward, its foot on the ground
 		var at: Vector3 = h[1] + Vector3(-0.04, 0.0, 0.04)
 		var d := Vector3(0.0, 1.0, -0.1).normalized()
+		if pole_fist != Vector3.ZERO:
+			# --pole-fist: the fist's middle in the arm's own space (the modelled grip): the pole upright
+			# through it
+			var t := Transform3D.IDENTITY
+			var n: Node = arms[1]
+			while n != null and n != fig:
+				t = (n as Node3D).transform * t
+				n = n.get_parent()
+			at = t * pole_fist
+			d = Vector3.UP
 		var foot := at + d * ((0.02 - at.y) / d.y)
 		var top := at + d * ((2.75 - at.y) / d.y)
 		_span(parts[0], foot, top)
