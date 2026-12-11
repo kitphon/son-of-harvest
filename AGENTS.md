@@ -306,6 +306,15 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   patch through the clothes, a strap hanging off a sandal, a hole in an outline). Also the arms, hands and
   neck the same way. Any frame that fails is fixed before anything is sent; if it cannot be fixed, say so
   and show the failing frames, never present it as done.
+- No stray colours (the user's rule, 2026-12-11, after brown pixels between Mio's arm and body and between her
+  legs, "a problem the whole time"): every region of a character picture holds only its own colours: the
+  trousers only their blues, the skin only skin tones, the jacket, hair, obi and sandals likewise. A pixel of
+  another part's colour inside a region (outline brown in the trousers or between an arm and the body, jacket
+  navy on an arm, hair black on a cheek) is a fault. Before showing any picture, map each pixel to its region
+  by colour, list those of another region's colour that do not lie on a real edge between the two, mark them
+  numbered on a zoom, and fix them with the region's own colour from beside them (not by deleting, which
+  leaves holes) unless the user says otherwise. Never call a picture "all fixed" from one narrow check; say
+  what the check covered.
 - No skin may show through the clothes (the user's rule, 2026-12-10, a picture of Mio's trouser cuffs with
   her shins pushed up into them): where cloth ends over skin (a cuff, a hem, a sleeve, a collar) the
   cloth's edge is one clean unbroken line and the skin starts below it, never a skin pixel above the

@@ -10,6 +10,16 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — The user's rule: no stray colours in a character picture
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: brown pixels between Mio's right arm and body and between her legs; stray colours inside a
+  region have been a problem the whole time, and they want great care over it.
+- Done: AGENTS.md → How the user wants the work done: the stray-colour rule (map pixels to regions, mark the
+  strays numbered, fix with the region's own colour, never "all fixed" from one narrow check). Two trials on
+  Mio (recolouring the inner outline, then taking it out) were shown and dropped at the user's word; her
+  pictures are unchanged.
+- Left / next: the user to pick whether the inner outline between parts counts as stray; then Mio's pass.
+
 ## 2026-12-11 — Mio's outline: one-pixel spikes taken off
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: a sharp pixel on Mio's left arm (front idle).
