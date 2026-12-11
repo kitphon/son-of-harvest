@@ -55,6 +55,14 @@ uniform vec2 warm_band = vec2(-1.0);
 // --hands-flat=skin r,g,b,dye r,g,b (stored sRGB): on the arms, the hand's skin one colour and the dyed
 // fingertips another (Shino's: the scan's hands were blotched with the indigo, the user: a mess)
 uniform float hands_flat = 0.0;
+// --sleeve-flat=r,g,b: on the arms, the light grey-blue texels (well bluer than the navy and the hair's
+// sheen) the cloth's navy: the scan's lighter seams on Mio's sleeves ran down them as a dotted line of
+// specks (the user)
+uniform float sleeve_flat = 0.0;
+uniform vec4 sleeve_col : source_color = vec4(0.0, 0.05, 0.12, 1.0);
+// with a fourth number, on the body above that height the same: the body's own bits of the sleeves at
+// their edges carried them too
+uniform float sleeve_body = 100.0;
 // --obi-wrap=lo,hi,r,g,b[,clo,chi,cr,cg,cb[,half]]: on the body between those heights the obi painted all the way
 // round, a flat ring, so it curves round her as the camera looks down (the user: Shino's obi from behind
 // a flat strip, not wrapped round her: the scan painted it on her front only); the cord a ring in it
@@ -93,6 +101,9 @@ uniform float gait = 0.0;           // the step's phase, 0..TAU over the four wa
 uniform vec4 gait_y = vec4(0.15, 0.95, 1.12, 1.24);  // heights: the hem's foot, the hip, the chest, the neck
 uniform float gait_side = 0.22;     // --gait-side=d: the hem moves fully with its leg beyond d from the middle
 uniform vec3 gait_amp = vec3(0.0);  // the hem's swing with the legs, (the sway: _pose), the long hair's lag
+// --hair-back=z: the hair's lag only behind this (the body's own z, +z her front): Mio's mustard obi's
+// darker texels passed for hair and slid sideways in the step, dark smears on it (the user)
+uniform float hair_back = 99.0;
 varying vec3 wn;
 varying vec3 wp;
 void vertex() {
@@ -114,7 +125,7 @@ void vertex() {
 		v.z += gait_amp.x * sin(gait) * side * hem;
 		// long dark hair below the neck swings a little after the body (not the navy obi: red not under blue)
 		vec3 c = textureLod(tex, UV, 0.0).rgb;
-		if (max(c.r, max(c.g, c.b)) < 0.33 && c.r >= c.b && c.g <= c.r + 0.04) {   // not a dark green (Haru's kimono)
+		if (max(c.r, max(c.g, c.b)) < 0.33 && c.r >= c.b && c.g <= c.r + 0.04 && v.z < hair_back) {   // not a dark green (Haru's kimono)
 			float hang = smoothstep(gait_y.w, gait_y.z, v.y);
 			v.x -= gait_amp.z * cos(gait - 1.1) * hang;
 		}
@@ -138,6 +149,9 @@ void fragment() {
 		} else if (c.b > 0.25 && c.b > c.r * 2.0) {
 			c = hand_dye.rgb;
 		}
+	}
+	if ((sleeve_flat > 0.0 || ly > sleeve_body) && c.b > c.r + 0.06 && c.r > 0.012) {
+		c = sleeve_col.rgb;
 	}
 	if (ly > warm_band.x && ly < warm_band.y && c.r > c.b + 0.02) {
 		c = warm_to.rgb;
@@ -301,6 +315,12 @@ var gait_step := 0.09
 var gait_side := 0.22
 var gait_lift := 0.04
 var gait_arm := 18.0
+# --arm-back=f: the arm's swing back only f of its swing forward. The camera looks down at her turned
+# figure: an arm swung back went away from it, behind her body, and its hand read as a stub (the user:
+# Mio's right arm shorter than her left in walk 2 and 3), its top turning forward through her obi
+var arm_back := 1.0
+var hair_back := 99.0
+var sleeve_flat := []   # --sleeve-flat=r,g,b[,body above] (0..1, sRGB)
 var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
 var body_mats := []
 var feet_key := Color(0, 0, 0, 0)
@@ -385,6 +405,12 @@ func _initialize() -> void:
 			gait_step = g[3].to_float()
 			gait_lift = g[4].to_float()
 			gait_arm = g[5].to_float()
+		elif a.begins_with("--sleeve-flat="):
+			sleeve_flat = Array(a.substr(14).split(",")).map(func(v): return float(v))
+		elif a.begins_with("--hair-back="):
+			hair_back = a.substr(12).to_float()
+		elif a.begins_with("--arm-back="):
+			arm_back = a.substr(11).to_float()
 		elif a.begins_with("--feet-white="):
 			# --feet-white=r,g,b (stored sRGB): that colour on the feet (leg_L / leg_R) drawn as white tabi
 			var k := a.substr(13).split(",")
@@ -608,6 +634,16 @@ func _load(path: String) -> Node3D:
 					ha = ha.get_parent()
 				if ha != null:
 					m.set_shader_parameter("hand_drop", hand_drop)
+			if mi.name == "body" and sleeve_flat.size() == 4:
+				m.set_shader_parameter("sleeve_body", sleeve_flat[3])
+				m.set_shader_parameter("sleeve_col", Color(sleeve_flat[0], sleeve_flat[1], sleeve_flat[2]))
+			if sleeve_flat.size() >= 3:
+				var sl: Node = mi
+				while sl != null and not String(sl.name) in ["arm_L", "arm_R"]:
+					sl = sl.get_parent()
+				if sl != null:
+					m.set_shader_parameter("sleeve_flat", 1.0)
+					m.set_shader_parameter("sleeve_col", Color(sleeve_flat[0], sleeve_flat[1], sleeve_flat[2]))
 			if hands_flat.size() == 6:
 				var arm_anc: Node = mi
 				while arm_anc != null and not String(arm_anc.name) in ["arm_L", "arm_R"]:
@@ -641,6 +677,7 @@ func _load(path: String) -> Node3D:
 				m.set_shader_parameter("gait_y", gait_y)
 				m.set_shader_parameter("gait_amp", gait_amp)
 				m.set_shader_parameter("gait_side", gait_side)
+				m.set_shader_parameter("hair_back", hair_back)
 			if src != null:
 				m.set_shader_parameter("base", src.albedo_color)
 				if src.albedo_texture != null:
@@ -980,7 +1017,8 @@ func _pose(pose: String) -> void:
 		leg.position.z = (gait_step * sin(t) * s) if walking else 0.0
 		leg.position.y = max(0.0, gait_lift * cos(t) * s) if walking else 0.0
 		var arm: Node3D = arms[i]
-		arm.rotation_degrees.x = (-gait_arm * sin(t) * s) if walking else 0.0
+		var swing := (-gait_arm * sin(t) * s) if walking else 0.0
+		arm.rotation_degrees.x = swing * arm_back if swing > 0.0 else swing   # + is back
 		arm.rotation_degrees.z = -signf(arm.position.x) * arms_in
 	for m: ShaderMaterial in body_mats:
 		m.set_shader_parameter("gait_on", 1.0 if walking and gait_amp != Vector3.ZERO else 0.0)

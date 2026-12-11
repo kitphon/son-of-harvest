@@ -10,6 +10,26 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's walk: both arms one length, a clean obi and sleeves
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, on front walk 2 and 3: her right arm shorter than her left, odd marks on the obi, and
+  light blue dots running down the sleeve.
+- Found: (1) the far arm swung back went away from the camera, behind her turned body: its hand ended at
+  row 85-86 against 89 standing, a stub; (2) the walk's hair lag (dark texels not blue) also took the
+  obi's darker mustard texels and slid them sideways, dark smears at its ends in walk 1-3 and 5-7; (3) the
+  dots were one colour, (51, 64, 102), straight out of the render: the scan's lighter grey-blue seams on
+  the arm meshes and on the body's bits of the sleeves.
+- Done: chibi3d_preview.gd `--arm-back=f` (the swing back only f of the swing forward; Mio 0: the arms
+  swing forward only), `--hair-back=z` (the hair's lag only behind that z of the body; Mio 0),
+  `--sleeve-flat=r,g,b[,above]` (on the arms, and on the body above that height, texels well bluer than
+  the navy and the hair's sheen made the cloth's navy (2, 26, 62)); all 30 pictures re-rendered, the
+  ink pixel under the knuckle in front walk 1-3 put back.
+- Checked: the far hand ends at row 88-89 in every walk frame (89 standing; it was 85-87); no (51, 64, 102)
+  pixel left above the trousers in any of the 30; the obi clean in all 18 walk / idle pictures (zoomed);
+  rows above 56 (the heads) unchanged in all 30; `leg_check.py` and `--act` 0 FAIL; the four-facing
+  sheet (build/mio_all_angles.png) looked over; `test_art_files`, `test_villagers`, `test_fishing`:
+  `OK (0 failed)`; headless `--demo --map=river --time=9:45` 0 error lines.
+
 ## 2026-12-11 — Mio's longer arms without the sleeve's colour smeared down them
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: after the arms were lengthened the clothes' and arms' colours looked off. The stretch's
