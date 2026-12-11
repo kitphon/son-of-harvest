@@ -10,19 +10,6 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
-## 2026-12-11 — Mio's ferry pole pictures: hair tips and sleeve as the fishing ones
-Agent: Claude Code (claude-opus-5-5) · Commit: this commit
-- Why: the user: fix the hair tips and the sleeve of the ferry pole pose the same way.
-- Found: in pole/0 and pole/1 the hair strands sit further in (navy specks at x 68-69, rows 65-67) and
-  the raised arm's sleeve hole higher (pole/0 rows 60-63, pole/1 rows 66-67); pole/0 also had a lone
-  navy pixel inside the bare forearm (21, 72).
-- Done: tools/mio_act_touch.py takes each picture's places (PLACES: hair x and rows, sleeve rows), the
-  pole pictures added (hair from x 68, rows 63-69; sleeve rows 58-72), and a skin step (a navy pixel with
-  skin on all four sides takes their colour). Pixels changed: pole/0 hair 31, sleeve 10, skin 1; pole/1
-  hair 31, sleeve 2. The fishing and net pictures came out unchanged (0 pixels).
-- Checked: before / after zoomed; `leg_check.py --act` 0 FAIL; `test_art_files`, `test_villagers`,
-  `test_fishing`: `OK (0 failed)`.
-
 ## 2026-12-11 — Mio's raised sleeve: the render kept, its hole a deep navy
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, after the flat navy patch (784aef0) looked odd and the modelled sleeve (46ba104,
