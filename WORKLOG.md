@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio: no stray colours (inner outline between arm and body, between the legs)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: brown pixels between Mio's right arm and body and between her legs; the new stray-colour rule.
+- Tried and dropped at the user's word: recolouring only the inner ink, then taking it out (holes). Shown A
+  (inner ink between parts turned into the part's colour) and B (inner lines kept, loose bits only); the user
+  picked A, then "better but not the best": the part sort fixed (the obi's light gold and the net were read as
+  skin), hair and jacket never swapped (the hair's sheen is the jacket's navy), and the stair-step ink left
+  along the arms cleared.
+- Done: new tools/sprite_strays.py (parts by colour; strays: own part at most 1 of 8 neighbours, another 6 or
+  more; --inner=fill|keep); 382 pixels over her 30 pictures; the head, fingers, a hand's lower edge, the cuffs
+  over the shins, sandals, wood and net kept.
+- Checked: now / A / B sheets with every changed pixel boxed, the leftovers boxed, the four-facing sheet of all
+  contexts; `leg_check.py` and `--act`: only the pole's tip, as before; `test_villagers`, `test_art_files`,
+  `test_view2d`: `OK (0 failed)`; headless `--demo --map=river@mio --quit-after 300`: 0 error lines; windowed
+  `--quit-after 150 -- --demo`: exit 0.
+- Left / next: the other villagers' pictures not checked for stray colours; Mio's pole hand lower (not now).
+
 ## 2026-12-11 — The user's rule: no stray colours in a character picture
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: brown pixels between Mio's right arm and body and between her legs; stray colours inside a
