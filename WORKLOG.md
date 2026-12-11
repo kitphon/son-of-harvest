@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's outline: one-pixel spikes taken off
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: a sharp pixel on Mio's left arm (front idle).
+- Found: 99 one-pixel spikes (an opaque pixel with only one opaque pixel beside it) over her 30 pictures:
+  the render's ink stepping a pixel out at an ear's corner, both sleeves' corners, her left arm (idle
+  (70, 86), the sleeve (72, 74)), the hair tips, the sandals' edges, the rod's butt and the net's corner.
+- Done: new tools/sprite_spikes.py clears each spike and inks the pixel it hung from (the outline kept
+  closed), again until none is left; held wood (the rod, the pole) keeps its pointed ends. 93 pixels over
+  her 30 pictures.
+- Checked: before / after zoomed (the arm and sleeve, four whole pictures); no spike left; `leg_check.py`
+  and `--act`: only the pole's tip flagged, as before; `test_villagers`, `test_art_files`, `test_view2d`:
+  `OK (0 failed)`; headless `--demo --map=river@mio --quit-after 300`: 0 error lines.
+- Left / next: the other villagers' pictures may have the same spikes (not looked at); the pole hand lower.
+
 ## 2026-12-11 — Mio's back net pictures: gentler arms
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the arms in the back work/0 and work/1 pictures look strange. Raised 62 / 50 degrees
