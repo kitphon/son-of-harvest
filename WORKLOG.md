@@ -10,23 +10,6 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
-## 2026-12-11 — Mio's sleeves modelled in the action poses
-Agent: Claude Code (claude-opus-5-5) · Commit: this commit
-- Why: the user: the sleeve patched in pixels (784aef0) looked odd; asked for the 3D fix I recommended
-  (the patch was one flat navy with no shading, no flare past the arm and no shade under the hem).
-- Cause: the scan split each sleeve between the body and the arm; an arm raised forward opened a hole,
-  the sleeve's dark inside and the upper arm's skin showing in it.
-- Done: chibi3d_preview.gd `--act-sleeve=scale,top,from,to` (default 0.8, 0.85, 0.03, -0.23): in the
-  action poses each arm gets a modelled sleeve, a navy tube (031a3c, the jacket's lit navy; SLEEVE) from
-  its shoulder (0.03 in the arm's space) to the hem (-0.23, where the arm mesh's skin begins), round the
-  middle of the arm mesh's sleeve part, its half-widths 0.8 of the mesh's there, 0.85 of that at the top,
-  closed at the hem, with an ink shell 0.03 wider, turning with the arm (1.05 first: bulky dark blocks at
-  the shoulders). The sleeve patch taken out of tools/mio_act_touch.py (only the hair tips left). All
-  twelve action pictures re-rendered.
-- Checked: the near sleeve zoomed beside her standing picture (no hole, the arm from under a flared hem);
-  the four facings of all six poses; rows above 52 unchanged (the faces); `leg_check.py --act` 0 FAIL;
-  `test_art_files`, `test_villagers`, `test_fishing`: `OK (0 failed)`.
-
 ## 2026-12-11 — Mio's fishing and net pictures: clean hair tips, whole sleeves
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, circling a fishing picture: the hair's tips hide blue and brown pixels (take them out),
