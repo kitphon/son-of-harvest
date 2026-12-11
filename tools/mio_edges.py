@@ -14,7 +14,7 @@
 Her sandals are not patched here: they are modelled in 3D (chibi3d_preview --feet-model), as Haru's and
 Shino's, after the scan's feet, patched pixel by pixel, still read as a mess beside theirs (the user).
 
-    python -I tools/mio_edges.py <in dir> <out dir> [--only=jacket,cuff,band,hem,nubs]
+    python -I tools/mio_edges.py <in dir> <out dir> [--only=jacket,cuff,band,hem,nubs,obi,polearm] [--act]
 """
 import os
 import sys
@@ -214,25 +214,112 @@ def nubs(p):
     return done
 
 
+def obi(p):
+    """(front and back) the obi's dark brown fold pixels (a sandal's brown, r 90-110, g 50-65) with three or
+    more of the obi's golds round them take the golds' mean: on the tl4 model (2026-12-11) they read as
+    brown specks in the obi, stray colours (the user's rule)."""
+    def gold(q):
+        return q[3] and q[0] > 140 and q[0] > q[2] + 100 and q[1] > 90
+    done = []
+    for _ in range(2):
+        for y in range(60, 96):
+            for x in range(1, 95):
+                q = p[x, y]
+                if not q[3] or gold(q) or not (q[0] > q[2] + 40 and q[0] < 140):
+                    continue
+                g = [p[x + a, y + b] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+                     if gold(p[x + a, y + b])]
+                if len(g) >= 3:
+                    p[x, y] = tuple(sum(c[i] for c in g) // len(g) for i in range(3)) + (255,)
+                    done.append((x, y))
+                    continue
+                # a brown speck in the jacket (five or more of the jacket's navy round it): the navy's mean
+                if y < 64:   # the face above: its eyes' dark is not the jacket
+                    continue
+                nv = [p[x + a, y + b] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+                      if p[x + a, y + b][3] and p[x + a, y + b][2] > p[x + a, y + b][0] + 15]
+                if len(nv) >= 5:
+                    p[x, y] = tuple(sum(c[i] for c in nv) // len(nv) for i in range(3)) + (255,)
+                    done.append((x, y))
+    return done
+
+
+def navy(q):
+    return q[3] and q[2] > q[0] + 15 and not (q[0] > 150 and q[0] > q[2])
+
+
+def polearm(p):
+    """(the pole frames, front, Mio's tl4 model, 2026-12-11) her right arm held out to the pole:
+    a scrap of the sleeve's hanging hem below the fist, cut off from the sleeve by the forearm, taken off
+    with its outline (a speck off the figure), and the sleeve's grey inside at its opening (a warm grey
+    or mauve, its colour's spread under a quarter of its brightest) made the sleeve's dark inside navy."""
+    done = []
+    seen = set()
+    comps = []
+    for y in range(128):
+        for x in range(96):
+            if (x, y) in seen or not navy(p[x, y]):
+                continue
+            st, comp = [(x, y)], []
+            seen.add((x, y))
+            while st:
+                cx, cy = st.pop()
+                comp.append((cx, cy))
+                for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = cx + a, cy + b
+                    if 0 <= nx < 96 and 0 <= ny < 128 and (nx, ny) not in seen and navy(p[nx, ny]):
+                        seen.add((nx, ny))
+                        st.append((nx, ny))
+            comps.append(comp)
+    comps.sort(key=len, reverse=True)
+    for comp in comps[1:]:
+        if len(comp) < 40 and min(x for x, _ in comp) < 30:
+            for x, y in comp:
+                p[x, y] = CLEAR
+                done.append((x, y))
+    # the outline left round nothing: ink with no opaque non-ink pixel beside it
+    for _ in range(2):
+        for y in range(1, 127):
+            for x in range(1, 95):
+                if p[x, y][3] and p[x, y][:3] == INK[:3] and not any(
+                        p[x + a, y + b][3] and p[x + a, y + b][:3] != INK[:3] for a, b in ROUND8):
+                    p[x, y] = CLEAR
+    for y in range(63, 90):   # below the face (its eyes' whites are a grey too)
+        for x in range(0, 44):
+            q = p[x, y]
+            mx, mn = max(q[:3]), min(q[:3])
+            if q[3] and q[:3] != INK[:3] and mx > 140 and (mx - mn) < 0.25 * mx and q[0] >= q[2]:
+                p[x, y] = (0x2d, 0x34, 0x5a, 255)
+                done.append((x, y))
+    return done
+
+
+ROUND8 = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+
+
 def main(argv):
     src, dst = argv[0], argv[1]
     # --only=hem,nubs: just those steps (model 14's body, 2026-12-10: its legs came out clean but for a
     # notch or a hanging pixel in four frames; the jacket, cuff and band steps were for model 1's)
     only = next((a[7:].split(",") for a in argv if a.startswith("--only=")), None)
     on = lambda k: only is None or k in only
-    for pose in ["idle/0"] + ["walk/%d" % i for i in range(8)]:
+    poses = ["idle/0"] + ["walk/%d" % i for i in range(8)]
+    if "--act" in argv:   # the fishing, work and pole frames
+        poses = ["%s/%d" % (k, i) for k in ("fish", "work", "pole") for i in (0, 1)]
+    for pose in poses:
         im = Image.open(os.path.join(src, "front", pose + ".png")).convert("RGBA")
         p = im.load()
         print(pose, "jacket", jacket(p) if on("jacket") else "-", "cuff", cuff(p) if on("cuff") else "-",
               "band", len(band(p)) if on("band") else "-", "hem", len(hem(p)) if on("hem") else "-",
-              "nubs", nubs(p) if on("nubs") else "-")
+              "nubs", nubs(p) if on("nubs") else "-", "obi", len(obi(p)) if on("obi") else "-",
+              "polearm", len(polearm(p)) if on("polearm") and pose.startswith("pole") else "-")
         out = os.path.join(dst, "front", pose + ".png")
         os.makedirs(os.path.dirname(out), exist_ok=True)
         im.save(out)
         im = Image.open(os.path.join(src, "back", pose + ".png")).convert("RGBA")
         q = im.load()
         print(pose, "back band", len(band(q)) if on("band") else "-", "hem", len(hem(q)) if on("hem") else "-",
-              "nubs", nubs(q) if on("nubs") else "-")
+              "nubs", nubs(q) if on("nubs") else "-", "obi", len(obi(q)) if on("obi") else "-")
         out = os.path.join(dst, "back", pose + ".png")
         os.makedirs(os.path.dirname(out), exist_ok=True)
         im.save(out)

@@ -14,7 +14,7 @@ The ink inside the figure (an ink pixel with no ground among its eight neighbour
         or a dead end poking one pixel into a part take the part's colour; lines inside the skin are kept
 Writes nothing with --dry; --log=<file> lists every change as path x y part.
 
-    python -I tools/sprite_strays.py <pictures dir> --inner=fill|keep [--dry] [--log=file]
+    python -I tools/sprite_strays.py <pictures dir> --inner=fill|keep [--dry] [--log=file] [--cloth-ratio=k]
 """
 import glob
 import os
@@ -25,6 +25,10 @@ from PIL import Image
 INK = (0x30, 0x1a, 0x20)
 FACE_BELOW = 70
 CUFFS = 104
+# --cloth-ratio=k: jacket and trousers told apart by green against blue (Mio's tl4 pictures, 2026-12-11:
+# the jacket a purplish navy, green 0.52-0.58 of blue in light and shade, the trousers a grey-blue, 0.65-0.77,
+# their cuffs' highlights too; the old rule by red and green put both in the trousers)
+CLOTH_SPLIT = None
 ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
 
 
@@ -44,6 +48,8 @@ def part(c):
         return "sandal"
     if max(r, g, b) < 40 and b < r + 30:
         return "hair"
+    if CLOTH_SPLIT is not None and b > r + 15:
+        return "trousers" if g > CLOTH_SPLIT * b else "jacket"
     if b > r + 15 and g >= 40 and r < 100:
         return "trousers"
     if b > r + 15:
@@ -134,7 +140,10 @@ def inner_ink(img, mode):
 
 
 def main(argv):
+    global CLOTH_SPLIT
     root = argv[0]
+    cs = next((a.split("=", 1)[1] for a in argv if a.startswith("--cloth-ratio=")), None)
+    CLOTH_SPLIT = float(cs) if cs else None
     mode = next((a.split("=", 1)[1] for a in argv if a.startswith("--inner=")), "keep")
     log = next((a.split("=", 1)[1] for a in argv if a.startswith("--log=")), None)
     lines = []

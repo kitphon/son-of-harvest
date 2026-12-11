@@ -96,14 +96,47 @@ def matched(img, ref):
     return best[2], best[3]
 
 
-def redraw(img, shine2, mouth, ref=None):
-    if ref is not None:
+REF_NEAR = (34.6, 45.1)   # the near eye's centre in the idle picture the face was drawn on (build/mio3d/px)
+
+
+def by_eyes(img):
+    """The shift from the frame's own near eye (tools/face_turn.eyes: the iris's dark pixels inside the
+    skin) to the reference's: Mio's tl4 model (2026-12-11) has dark hair all round the face, which the
+    pixel matching locked onto, four rows up into the fringe."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import face_turn
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        f = os.path.join(td, "f.png"); img.save(f)
+        r = face_turn.eyes(f, (30, 64))
+    # the face's own eyes only (in the pole frames the dark fist on the pole, left of the face, was taken
+    # for one): the leftmost of those between columns 26 and 60
+    cands = sorted((t for t in r[1] if 26 <= t[1] <= 60), key=lambda t: t[1])
+    near = cands[0]
+    if near[1] > 41:
+        # only the far eye found (the near one's iris ran into the hair): the near one where it lies from
+        # the far one in the idle picture
+        near = (near[0], near[1] - 12.6, near[2] - 2.9)
+    return int(round(near[1] - REF_NEAR[0])), int(round(near[2] - REF_NEAR[1]))
+
+
+def redraw(img, shine2, mouth, ref=None, eyes_at=False, grow=0):
+    if eyes_at:
+        dx, dy = by_eyes(img)
+    elif ref is not None:
         dx, dy = matched(img, ref)
     else:
         ax, ay = anchor(img)
         dx, dy = ax - ANCHOR[0], ay - ANCHOR[1]
     p = img.load()
     gone = {(x + dx, y + dy) for x, y in CLEAR}
+    # --grow=N: the cleared places grown N pixels, but only over the eyes' own colours (dark and not
+    # bluish, or white): the hair round the face is never cleared to skin
+    for _ in range(grow):
+        gone |= {(x + a, y + b) for x, y in gone for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+    def eye_col(q):
+        return q[3] and ((max(q[:3]) < 0x50 and q[2] <= q[0] + 2) or min(q[:3]) > 0xd0)
+    gone = {q for q in gone if (q[0] - dx, q[1] - dy) in set(CLEAR) or eye_col(p[q])}
     for x, y in sorted(gone):
         left = next((p[xx, y] for xx in range(x - 1, x - 12, -1) if (xx, y) not in gone), None)
         right = next((p[xx, y] for xx in range(x + 1, x + 12) if (xx, y) not in gone), None)
@@ -112,6 +145,10 @@ def redraw(img, shine2, mouth, ref=None):
             p[x, y] = tuple(sum(c[i] for c in ks) // len(ks) for i in range(3)) + (255,)
     drawn = set()
     for x, y, c in face(shine2, mouth):
+        q = p[x + dx, y + dy]
+        # the brow only on skin: under a low fringe (Mio's tl4 model) it fell on the hair, a brown stripe in it
+        if c == BROW and not (q[3] and q[0] > 0xb0 and q[0] > q[2] + 0x18):
+            continue
         p[x + dx, y + dy] = c
         drawn.add((x + dx, y + dy))
     # a lone dark pixel left on the skin (an old eye's edge where the scan's eyes sat a little apart
@@ -144,7 +181,8 @@ def main(argv):
         poses = [path for _, path in [("fish0", "fish/0"), ("fish1", "fish/1"), ("work0", "work/0"), ("work1", "work/1"), ("pole0", "pole/0"), ("pole1", "pole/1")]]
     for pose in poses:
         im = Image.open(os.path.join(src, "front", pose + ".png")).convert("RGBA")
-        print(pose, redraw(im, shine2, mouth, ref))
+        print(pose, redraw(im, shine2, mouth, ref, "--eyes-at" in argv,
+                           next((int(a.split("=")[1]) for a in argv if a.startswith("--grow=")), 0)))
         os.makedirs(os.path.dirname(os.path.join(dst, "front", pose + ".png")), exist_ok=True)
         im.save(os.path.join(dst, "front", pose + ".png"))
     if os.path.abspath(src) != os.path.abspath(dst):

@@ -59,6 +59,10 @@ uniform float hands_flat = 0.0;
 // sheen) the cloth's navy: the scan's lighter seams on Mio's sleeves ran down them as a dotted line of
 // specks (the user)
 uniform float sleeve_flat = 0.0;
+// --sleeve-inside=r,g,b,sat: on the arms, the greyish texels (their colour's spread under sat of its
+// brightest, not dark) that colour: the inside of Mio's tl4 sleeve, grey with skin showing through, showed
+// as a pale patch at the opening when her arm came up to the pole (2026-12-11)
+uniform vec4 sleeve_inside = vec4(0.0, 0.0, 0.0, -1.0);
 uniform vec4 sleeve_col : source_color = vec4(0.0, 0.05, 0.12, 1.0);
 // with a fourth number, on the body above that height the same: the body's own bits of the sleeves at
 // their edges carried them too
@@ -151,6 +155,12 @@ void fragment() {
 			c = hand_skin.rgb;
 		} else if (c.b > 0.25 && c.b > c.r * 2.0) {
 			c = hand_dye.rgb;
+		}
+	}
+	if (sleeve_inside.a > 0.0 && sleeve_flat > 0.0) {
+		float mx = max(c.r, max(c.g, c.b));
+		if (mx > 0.15 && (mx - min(c.r, min(c.g, c.b))) < sleeve_inside.a * mx) {
+			c = sleeve_inside.rgb;
 		}
 	}
 	if ((sleeve_flat > 0.0 || ly > sleeve_body) && c.b > c.r + sleeve_db && c.r > sleeve_rmin) {
@@ -330,6 +340,7 @@ var sleeve_db := 0.06
 var sleeve_keep := Vector2(0.0, 0.03)
 var sleeve_loose := ""   # --sleeve-loose=arm_R: --sleeve-rmin / --sleeve-db on that arm only (arm_L holds hair strands)
 var sleeve_rmin := 0.012   # --sleeve-rmin=r (Mio's pole arm from another scan: its navy darker in red)
+var sleeve_inside := Vector4(0.0, 0.0, 0.0, -1.0)   # --sleeve-inside=r,g,b,sat
 var sleeve_flat := []   # --sleeve-flat=r,g,b[,body above] (0..1, sRGB)
 var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
 var body_mats := []
@@ -367,6 +378,16 @@ var arm_stretch := Vector3.ZERO
 var props := {}                     # pose name -> the Node3D holding that pose's held thing
 var hand_local := []                # each arm's hand (the lowest point of its mesh) in the arm's space
 var fish_grip := Vector3(-0.10, -0.35, 0.45)   # --fish-grip=x,y,z
+# --fish-hands=fl0,tl0,fr0,tr0,fl1,tl1,fr1,tr1: the arms posed by these angles (forward raise, turn in; arm_L
+# then arm_R, fish0 then fish1) and the rod laid through both fists, from the left one out past the right
+# (Mio's tl4 model, 2026-12-11: her short arms could not both reach a rod laid on a set line, one hand was
+# left open on her belly)
+var fish_hands: Array[float] = []
+var fish_butt := 0.08
+# --pole-hands=f0,t0,f1,t1,lx,lz: the pole through the right fist (arm_R raised f, turned in t; pole0, pole1),
+# leaning lx to her right and lz forward per unit up, the left arm searched so its fist meets it above the right
+# one (Mio's tl4 model, 2026-12-11: her standing arm turned out to the side tore the sleeve at the shoulder)
+var pole_hands: Array[float] = []   # --fish-butt=d: with --fish-hands, the rod on past the left fist by d
 var fish_rod_away := 0.06   # --fish-rod-away=d
 # --fish-dip=y: the rod's rise in the dipped frame (fish1), against 0.75 in fish0; lower than about 0.6
 # the arms turned so far the hands no longer looked like fish0's (the user: fish1's like fish0's)
@@ -453,6 +474,14 @@ func _initialize() -> void:
 			fish_dip = a.substr(11).to_float()
 		elif a.begins_with("--fish-rod-away="):
 			fish_rod_away = a.substr(16).to_float()
+		elif a.begins_with("--pole-hands="):
+			for v in a.substr(13).split(","):
+				pole_hands.append(v.to_float())
+		elif a.begins_with("--fish-butt="):
+			fish_butt = a.substr(12).to_float()
+		elif a.begins_with("--fish-hands="):
+			for v in a.substr(13).split(","):
+				fish_hands.append(v.to_float())
 		elif a.begins_with("--fish-grip="):
 			var g := a.substr(12).split(",")
 			fish_grip = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
@@ -544,6 +573,12 @@ func _initialize() -> void:
 			arm_stretch = Vector3(k[0].to_float(), k[1].to_float(), k[2].to_float() if k.size() > 2 else 0.04)
 		elif a == "--pose=act":
 			act = true
+		elif a.begins_with("--sleeve-inside="):
+			var si := a.substr(16).split(",")
+			sleeve_inside = Vector4(si[0].to_float(), si[1].to_float(), si[2].to_float(), si[3].to_float())
+		elif a.begins_with("--act-cap-colour="):
+			var cc := a.substr(17).split(",")
+			JACKET = Color8(cc[0].to_int(), cc[1].to_int(), cc[2].to_int())
 		elif a.begins_with("--act-cap="):
 			var k := a.substr(10).split(",")
 			act_cap = Vector3(k[0].to_float(), k[1].to_float(), k[2].to_float())
@@ -690,6 +725,7 @@ func _load(path: String) -> Node3D:
 					sl = sl.get_parent()
 				if sl != null:
 					m.set_shader_parameter("sleeve_flat", 1.0)
+					m.set_shader_parameter("sleeve_inside", sleeve_inside)
 					if sleeve_loose == "" or String(sl.name) == sleeve_loose:
 						m.set_shader_parameter("sleeve_rmin", sleeve_rmin)
 						m.set_shader_parameter("sleeve_db", sleeve_db)
@@ -1390,7 +1426,7 @@ func _towel_parts(scene: Node3D, holder: Node3D) -> void:
 const ROD := Color8(176, 138, 78)        # a bamboo rod and the ferry pole: dry cane
 const LINE := Color8(232, 228, 216)
 const NET := Color8(214, 200, 166)       # the net's twine
-const JACKET := Color8(1, 12, 30)        # Mio's jacket's navy as lit here: her pictures' sleeve, 031d42-072145 (4, 30, 66 came out grey-blue)
+var JACKET := Color8(1, 12, 30)        # --act-cap-colour=r,g,b (0-255; Mio's tl4 model, 2026-12-11: a lighter navy). Mio's jacket's navy as lit here: her pictures' sleeve, 031d42-072145 (4, 30, 66 came out grey-blue)
 var act_cap := Vector3(0.2, 0.42, 0.24)
 var pole_cap := 0.0
 var act_caps := []   # the two navy pieces; the right one hidden in the pole poses with --pole-arm (its arm
@@ -1495,6 +1531,12 @@ func _act(pose: String) -> void:
 		if pose.begins_with("work") and work_arms.size() == 8:
 			var w := 4 * int(pose.substr(4)) + 2 * i
 			ang = [work_arms[w], work_arms[w + 1]]
+		if pose.begins_with("fish") and fish_hands.size() == 8:
+			var fh := 4 * int(pose.substr(4)) + 2 * i
+			ang = [fish_hands[fh], fish_hands[fh + 1]]
+		if i == 1 and pose.begins_with("pole") and pole_hands.size() == 6:
+			var ph := 2 * int(pose.substr(4))
+			ang = [pole_hands[ph], pole_hands[ph + 1]]
 		if i == 1 and pose.begins_with("pole") and pole_arm.size() == 6:
 			# --pole-arm: a model whose right arm is already held out to the pole (Mio's, arm_swap.py),
 			# swung about the upright at the shoulder (yaw, out to her side), so its sleeve still hangs
@@ -1517,7 +1559,25 @@ func _act(pose: String) -> void:
 	holder.transform = Transform3D.IDENTITY
 	var kind := pose.substr(0, pose.length() - 1)
 	var parts := holder.get_children()
-	if kind == "fish":
+	if kind == "fish" and fish_hands.size() == 8:
+		var eye2 := Vector3(sin(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)), sin(deg_to_rad(PITCH)), cos(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)))
+		var back2 := -(fig.basis.inverse() * eye2).normalized() * fish_rod_away
+		var f1: Vector3 = h[1]
+		# the rod out over the water ahead and to her right as the set-line rod (tip up in fish0, dipped
+		# in fish1), through the right fist; the left arm turned (a search over its raise and turn) so its
+		# fist comes nearest that line
+		var dr := Vector3(-0.35, 0.75 if pose == "fish0" else fish_dip, 1.0).normalized()
+		var res := _fist_to_line(0, f1, dr, -0.06)
+		var best: float = res[0]
+		var bang: Vector2 = res[1]
+		var f0: Vector3 = res[2]
+		print("fish ", pose, " left fist off the rod ", snappedf(best, 0.001), " at ", bang)
+		var a0 := (f0 - f1).dot(dr)
+		var butt2: Vector3 = f1 + dr * (a0 - fish_butt) + back2
+		var tip2: Vector3 = f1 + dr * 0.95 + back2
+		_span(parts[0], butt2, tip2)
+		_span(parts[1], tip2, Vector3(tip2.x, 0.15, tip2.z))
+	elif kind == "fish":
 		# out over the water ahead and to her right, the tip up (0) or dipped (1), its grip through both
 		# fists: each arm turned at the shoulder so its fist lands on the rod's line, the right one further
 		# up it (the user: the rod beside her hands, not in them)
@@ -1541,6 +1601,14 @@ func _act(pose: String) -> void:
 		var n: Node3D = parts[0]
 		# hanging from her hands, its top edge in them, leaning a little toward her
 		n.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-20.0), 0.0, 0.0)), mid + Vector3(0.0, -0.17, 0.05))
+	elif pole_hands.size() == 6:
+		var f1p := _fist_at(1)
+		var dp := Vector3(-pole_hands[4], 1.0, pole_hands[5]).normalized()
+		var rp := _fist_to_line(0, f1p, -dp, -0.05)
+		print("pole ", pose, " left fist off the pole ", snappedf(rp[0], 0.001), " at ", rp[1])
+		var foot2 := f1p + dp * ((0.02 - f1p.y) / dp.y)
+		var top2 := f1p + dp * ((2.75 - f1p.y) / dp.y)
+		_span(parts[0], foot2, top2)
 	else:
 		# the pole upright at her right side through her right hand (arm_R), clear of her face, leaning a
 		# little forward, its foot on the ground
@@ -1560,6 +1628,37 @@ func _act(pose: String) -> void:
 		var top := at + d * ((2.75 - at.y) / d.y)
 		_span(parts[0], foot, top)
 
+
+
+## Arm i turned (a search over its forward raise 0-120 and turn in -10-110 degrees) so its fist comes
+## nearest the line through p along d, on the far side of p (along d below `before`): [distance, the
+## angles, the fist's place]. The arm is left turned so.
+func _fist_to_line(i: int, p: Vector3, d: Vector3, before: float) -> Array:
+	var arm0: Node3D = arms[i]
+	var best := INF
+	var bang := Vector2(arm0.rotation_degrees.x, arm0.rotation_degrees.z)
+	for fx in range(0, 121, 3):
+		for tz in range(-10, 111, 3):
+			arm0.rotation_degrees.x = -float(fx)
+			arm0.rotation_degrees.z = -signf(arm0.position.x) * float(tz)
+			var q := _fist_at(i)
+			var along := (q - p).dot(d)
+			var dist := (q - p - d * along).length() + (0.0 if along < before else 0.5)
+			if dist < best:
+				best = dist
+				bang = Vector2(arm0.rotation_degrees.x, arm0.rotation_degrees.z)
+	arm0.rotation_degrees.x = bang.x
+	arm0.rotation_degrees.z = bang.y
+	return [best, bang, _fist_at(i)]
+
+
+func _fist_at(i: int) -> Vector3:
+	var tt := Transform3D.IDENTITY
+	var nn: Node = arms[i]
+	while nn != null and nn != fig:
+		tt = (nn as Node3D).transform * tt
+		nn = nn.get_parent()
+	return tt * (hand_local[i] as Vector3)
 
 ## Arm i's shoulder (its pivot) in the figure's space.
 func _shoulder(i: int) -> Vector3:

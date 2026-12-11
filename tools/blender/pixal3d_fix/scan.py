@@ -159,7 +159,12 @@ if HAIR_GAIN:
     bmh = bmesh.new(); bmh.from_mesh(me); bmh.faces.ensure_lookup_table()
     # the hair's faces: its brown up to its sheen (a lighter brown; left out at a cut of 0.3, the sheen
     # kept its own colour as a lighter patch on the crown), red not under blue (not the navy obi)
-    darkh = (col.max(1) < 0.45) & (col[:, 0] >= col[:, 2] - 0.02) & (col[:, 0] - col[:, 2] < 0.3)
+    # HAIR_BLUE: how far blue may stand over red (Mio's tl4 scan painted her hair a bluish black, blue 0.05
+    # over red); HAIR_ZMIN: hair only above this height then, so the navy jacket's shadows stay navy
+    _hb = float(os.environ.get("HAIR_BLUE", "0.02"))
+    darkh = (col.max(1) < 0.45) & (col[:, 0] >= col[:, 2] - _hb) & (col[:, 0] - col[:, 2] < 0.3)
+    if os.environ.get("HAIR_ZMIN"):
+        darkh &= cent[:, 2] > float(os.environ["HAIR_ZMIN"])
     seen = np.zeros(len(col), bool); comps = []
     for f0 in range(len(col)):
         if not darkh[f0] or seen[f0]:
@@ -254,6 +259,36 @@ if HAIR_GAIN:
         if n.type == "TEX_IMAGE" and n.image == img:
             n.image = toned
     print("hair texels tinted", int(sel.sum()))
+# NAVY_TONE=r,g,b (stored sRGB): the jacket's navy texels (blue well over green and red: b > 1.8 g and
+# b > 3 r, so the grey-blue trousers, the bluish-black hair and the skin are left) turned to that colour at
+# their median brightness, each texel's own light and dark kept. Mio's tl4 scan (2026-12-11) painted her
+# jacket a bright royal blue where her design's is a purplish navy
+if os.environ.get("NAVY_TONE"):
+    _nt = np.array([float(v) for v in os.environ["NAVY_TONE"].split(",")])
+    _t = px[..., :3]
+    _sel = (_t[..., 2] > 1.8 * _t[..., 1]) & (_t[..., 2] > 3.0 * _t[..., 0]) & (_t[..., 2] > 0.04)
+    _lum = _t[_sel] @ np.array([0.3, 0.5, 0.2])
+    _mid = float(np.median(_lum)) if _sel.any() else 1.0
+    print("navy texels", int(_sel.sum()), "median", np.round(np.median(_t[_sel], 0), 3) if _sel.any() else None)
+    _t[_sel] = np.clip(_nt[None, :] * (np.maximum(_lum, 1e-4) / _mid)[:, None], 0.0, 1.0)
+    px[..., :3] = _t
+    _cur = None
+    for n in mat.node_tree.nodes:
+        if n.type == "TEX_IMAGE":
+            _cur = n
+    _ti = bpy.data.images.new(ident + "_navy", W, H, alpha=True)
+    _ti.colorspace_settings.name = img.colorspace_settings.name
+    _ti.pixels.foreach_set(px.ravel())
+    _ti.filepath_raw = os.path.join(out, ident + "_navy.png"); _ti.file_format = "PNG"; _ti.save()
+    for n in mat.node_tree.nodes:
+        if n.type == "TEX_IMAGE" and n.image is not None and n.image.size[:] == img.size[:]:
+            n.image = _ti
+    # the faces' colours read from it after this
+    for poly in me.polygons:
+        u = sum((uvd[li].uv for li in poly.loop_indices), Vector((0, 0))) / poly.loop_total
+        if poly.material_index in _imgs and _imgs[poly.material_index] is not px:
+            continue
+        col[poly.index] = px[min(H - 1, max(0, int(u.y * H))), min(W - 1, max(0, int(u.x * W))), :3]
 CLOTH = os.environ.get("HEM_COLOUR", "")                  # the hem's colour, r,g,b in 0..1 (the kimono's)
 
 
@@ -350,10 +385,20 @@ for mesh_ob, nm in ((arm_l, "arm_L"), (arm_r, "arm_R")):
 # user: cut it off rather than paint it over); boxes in the final model's place (+y her back)
 if os.environ.get("CUT"):
     bmc = bmesh.new(); bmc.from_mesh(body.data)
+    # CUT_LIGHT=1: only the faces in a box that are not the hair's dark (Mio's tl4 scan put a yellow clip
+    # into the hair under her bun: the clip goes, the hair round it stays)
+    _uvc = bmc.loops.layers.uv.active
+    def _light(f):
+        u = sum((l[_uvc].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+        _p = _imgs.get(f.material_index, px)
+        _h, _w = _p.shape[:2]
+        return _p[min(_h - 1, max(0, int(u.y * _h))), min(_w - 1, max(0, int(u.x * _w))), :3].max() >= 0.25
+    _only_light = os.environ.get("CUT_LIGHT", "0") != "0"
     for box in os.environ["CUT"].split(";"):
         b6 = [float(v) for v in box.split(",")]
         gone = [f for f in bmc.faces if b6[0] < f.calc_center_median().x < b6[1]
-                and b6[2] < f.calc_center_median().y < b6[3] and b6[4] < f.calc_center_median().z < b6[5]]
+                and b6[2] < f.calc_center_median().y < b6[3] and b6[4] < f.calc_center_median().z < b6[5]
+                and (not _only_light or _light(f))]
         print("cut", len(gone), "faces in", box)
         bmesh.ops.delete(bmc, geom=gone, context="FACES")
     # CUT_STRAYS=ymin,zmin,maxfaces: the scraps a cut leaves standing alone (pieces of Mio's plume next to
@@ -415,6 +460,90 @@ if os.environ.get("ADD_BUN"):
         _foot = Vector(_ab[0:3]) + _rot @ Vector((0.0, 0.0, -_ab[5] * 0.62))
         _ellipsoid("bun_band", _foot, (_ab[3] * 0.86, _ab[4] * 0.86, _ab[5] * 0.16), _flat("bun_band", _bc))
     print("bun added at", _ab[0:3])
+# ADD_TAIL=z,cy,hx,hy;...: a ponytail modelled as a tube down the back, an ellipse hx across and hy deep
+# about (0, cy, z) at each key, from the top key to the tip, eased between keys (Catmull-Rom), both ends
+# closed. Mio from one front view (2026-12-11): the front hides her tail, so no seed of the single-view
+# scan made one; the keys are read off the turnaround views she was approved by (build/mio_mv/
+# turnt6300_*: its length, width from behind and depth from the side, scaled by her height) and the scan's
+# own back of the head. In the hair's colour (the median of the dark faces on the back of the head, or
+# TAIL_COLOUR=r,g,b stored sRGB). TAIL_BAND=r,g,b,z,cy,hx,hy,h: a band round it (her navy tie), h tall
+if os.environ.get("ADD_TAIL"):
+    _keys = [[float(v) for v in k.split(",")] for k in os.environ["ADD_TAIL"].split(";")]
+    _back = dark & (cent[:, 2] > HEIGHT - 0.95) & (cent[:, 2] < HEIGHT - 0.6) & (cent[:, 1] > 0.2)
+    if os.environ.get("TAIL_COLOUR"):
+        _thc = np.array([float(v) for v in os.environ["TAIL_COLOUR"].split(",")])
+    else:
+        _thc = np.median(col[_back], 0) if _back.any() else np.array([0.1, 0.07, 0.06])
+    print("tail colour (texture values)", np.round(_thc, 3), "from", int(_back.sum()))
+    def _lin2(v):
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    def _flat2(name, rgb):
+        m_ = bpy.data.materials.new(name)
+        b_ = m_.node_tree.nodes["Principled BSDF"]
+        b_.inputs["Base Color"].default_value = (*[_lin2(float(v)) for v in rgb], 1.0)
+        b_.inputs["Roughness"].default_value = 0.6
+        return m_
+    def _cr(p0, p1, p2, p3, t):
+        return [0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t ** 3)
+                for a, b, c, d in zip(p0, p1, p2, p3)]
+    _k = [_keys[0]] + _keys + [_keys[-1]]
+    _rings = []
+    for i in range(1, len(_k) - 2):
+        for s in range(8):
+            _rings.append(_cr(_k[i - 1], _k[i], _k[i + 1], _k[i + 2], s / 8))
+    _rings.append(_keys[-1])
+    _seg = 24
+    bmt = bmesh.new()
+    _vr = []
+    for z_, cy_, hx_, hy_ in _rings:
+        _vr.append([bmt.verts.new((hx_ * math.cos(2 * math.pi * j / _seg), cy_ + hy_ * math.sin(2 * math.pi * j / _seg), z_))
+                    for j in range(_seg)])
+    _uvt = bmt.loops.layers.uv.new("UVMap")
+    for i_, (a_, b_) in enumerate(zip(_vr, _vr[1:])):
+        for j in range(_seg):
+            f_ = bmt.faces.new((a_[j], a_[(j + 1) % _seg], b_[(j + 1) % _seg], b_[j]))
+            for l_, (uu, vv) in zip(f_.loops, ((j, i_), (j + 1, i_), (j + 1, i_ + 1), (j, i_ + 1))):
+                l_[_uvt].uv = (uu / _seg, 1.0 - vv / (len(_vr) - 1))
+    for ring_, z_ in ((_vr[0], _rings[0][0]), (_vr[-1], _rings[-1][0])):
+        c_ = bmt.verts.new((0.0, sum(v.co.y for v in ring_) / _seg, z_))
+        for j in range(_seg):
+            bmt.faces.new((ring_[j], ring_[(j + 1) % _seg], c_))
+    bmesh.ops.recalc_face_normals(bmt, faces=bmt.faces[:])
+    for f in bmt.faces:
+        f.smooth = True
+    me_t = bpy.data.meshes.new("tail"); bmt.to_mesh(me_t); bmt.free()
+    # strands: the hair's colour in stripes along the tail, a few lighter and darker (the scan's own hair
+    # is painted with strands; a flat tail read as a cut-out), each stripe its own shade, fixed seed
+    _rs = np.random.default_rng(7)
+    _sw, _sh = 96, 8
+    _shade = np.repeat(1.0 + _rs.uniform(-0.28, 0.28, _sw // 3), 3)
+    _tex = np.ones((_sh, _sw, 4), np.float32)
+    for c_ in range(3):
+        _tex[:, :, c_] = np.clip(float(_thc[c_]) * _shade[None, :], 0, 1)   # stored sRGB, like the scan
+    _im = bpy.data.images.new("tail_strands", _sw, _sh)
+    _im.pixels = _tex.ravel().tolist()
+    _im.pack()
+    _mt = bpy.data.materials.new("tail_hair")
+    _bs = _mt.node_tree.nodes["Principled BSDF"]
+    _tn = _mt.node_tree.nodes.new("ShaderNodeTexImage"); _tn.image = _im; _tn.interpolation = "Linear"
+    _mt.node_tree.links.new(_tn.outputs["Color"], _bs.inputs["Base Color"])
+    _bs.inputs["Roughness"].default_value = 0.6
+    me_t.materials.append(_mt)
+    o_t = bpy.data.objects.new("tail", me_t); bpy.context.collection.objects.link(o_t)
+    o_t.parent = body
+    if os.environ.get("TAIL_BAND"):
+        _tb = [float(v) for v in os.environ["TAIL_BAND"].split(",")]
+        bmb = bmesh.new()
+        bmesh.ops.create_cone(bmb, cap_ends=True, segments=_seg, radius1=1.0, radius2=1.0, depth=1.0)
+        for v in bmb.verts:
+            v.co = Vector((v.co.x * _tb[5], _tb[4] + v.co.y * _tb[6], _tb[3] + v.co.z * _tb[7]))
+        for f in bmb.faces:
+            f.smooth = True
+        me_b = bpy.data.meshes.new("tail_band"); bmb.to_mesh(me_b); bmb.free()
+        me_b.materials.append(_flat2("tail_band", _tb[0:3]))
+        o_b = bpy.data.objects.new("tail_band", me_b); bpy.context.collection.objects.link(o_b)
+        o_b.parent = body
+    print("tail added,", len(_rings), "rings")
 # HEAD_SCALE=s,neck_z[,cy]: the head (and the bun added on it) made s times bigger about the neck, eased in
 # over the 0.1 below the neck so the collar and the hair down the back stay joined (Mio's scan: her head a
 # third of her height where her design's is near two fifths; the eyes small, the user found her face a
@@ -431,6 +560,129 @@ if os.environ.get("HEAD_SCALE"):
                 v.co = _c + (v.co - _c) * (1.0 + (_s - 1.0) * w)
         o_.data.update()
     print("head scaled by", _s)
+# BUN_DROP=cx,cy,cz,r_in,r_out,dy,dz: the scan's own bun moved by (dy, dz) as one piece: the body's
+# vertices within r_in of its centre fully, fading to none at r_out (the skull under it), after HEAD_SCALE.
+# Mio's tl4 scan (2026-12-11, the user: the head bigger, the bun lower): her bun stood 0.18 over the head
+# where her design's stands 0.11, and with the head scaled up it ran off the top of the 128-row frame
+if os.environ.get("BUN_DROP"):
+    _bd = [float(v) for v in os.environ["BUN_DROP"].split(",")]
+    _bc, _ri, _ro, _mv = Vector(_bd[0:3]), _bd[3], _bd[4], Vector((0.0, _bd[5], _bd[6]))
+    _n = 0
+    for v in body.data.vertices:
+        d = (v.co - _bc).length
+        if d < _ro:
+            w = 1.0 if d <= _ri else 0.5 + 0.5 * math.cos(math.pi * (d - _ri) / (_ro - _ri))
+            v.co = v.co + _mv * w
+            _n += 1
+    body.data.update()
+    print("bun moved by", tuple(_bd[5:7]), "vertices", _n)
+# FACE_SHAPE=ze,sp,cx,kx,b: the face less round (the user, 2026-12-11: Mio's tl4 face "too round"). Measured
+# on a flat front render against her design, eyes lined up (build/mio_face/shape.py): the face 2.28 eye
+# spacings wide where the design's is 2.09, and its chin 0.80 below the eye line where the design's is 0.89.
+# On the front half of the head (y < 0.15, fading from -0.05), with ze the eye line's height and sp the eyes'
+# spacing in model units: the cheeks' outer edges pushed in toward x = cx by kx (model units) from just above the eye line down past the
+# chin, and the lower face, from the mouth down, let down by b (the neck under the chin taking it up)
+if os.environ.get("FACE_SHAPE"):
+    _ze, _sp, _cx, _kx, _b = [float(v) for v in os.environ["FACE_SHAPE"].split(",")]
+    def _ss(e0, e1, x):
+        u = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
+        return u * u * (3 - 2 * u)
+    _n = 0
+    for v in body.data.vertices:
+        wy = 1.0 - _ss(-0.05, 0.15, v.co.y)
+        if wy <= 0.0:
+            continue
+        t = (_ze - v.co.z) / _sp
+        wz = _ss(-0.3, -0.05, t) * (1.0 - _ss(0.75, 1.1, t))
+        s = _ss(0.40, 0.80, t) * (1.0 - _ss(0.80, 1.05, t)) if t < 1.05 else 0.0
+        if wz > 0.0 or s > 0.0:
+            # the cheeks' outer part only, pushed in by kx (model units) past 0.20 from the middle, eased in
+            # from 0.20 to 0.36: the eyes (out to about 0.22) stay where they are
+            dx = v.co.x - _cx
+            v.co.x -= math.copysign(_kx * _ss(0.20, 0.36, abs(dx)) * wz * wy, dx)
+            v.co.z -= _b * s * wy
+            _n += 1
+    body.data.update()
+    print("face shaped", (_kx, _b), "vertices", _n)
+# HAIR_FRAME=ze,sp,cx,r,g,b: the skin at the temples, past the design's side locks, painted the hair's colour
+# (stored sRGB). Mio's design (2026-12-11): her fringe's side locks come down over the temples, so the face
+# between the brows and the eyes' middles is 1.1-1.9 eye spacings wide; the tl4 scan's locks sit out at the
+# sides and the skin there ran 2.2 wide, a round face (the user). EDGE: the design's half-width, eye spacings
+# from the eyes' middle, by rows t (eye spacings below the eye line), measured by build/mio_face/shape.py
+if os.environ.get("HAIR_FRAME"):
+    _ze, _sp, _cx, _hr, _hg, _hb = [float(v) for v in os.environ["HAIR_FRAME"].split(",")]
+    # her right (image left, -x) and her left (+x) apart: the fringe's parting leaves her left side more open
+    EDGES = {-1: [(-0.5, 0.04), (-0.4, 0.31), (-0.3, 0.64), (-0.2, 0.74), (-0.1, 0.92), (0.0, 1.01), (0.1, 1.05)],
+             1: [(-0.5, 0.31), (-0.4, 0.77), (-0.3, 0.86), (-0.2, 0.98), (-0.1, 1.01), (0.0, 1.04), (0.1, 1.04)]}
+    def _edge(t, sgn):
+        EDGE = EDGES[sgn]
+        for (t0, e0), (t1, e1) in zip(EDGE, EDGE[1:]):
+            if t0 <= t <= t1:
+                return e0 + (e1 - e0) * (t - t0) / (t1 - t0)
+        return None
+    _bm = body.data.materials[0]
+    _im = next(n.inputs["Base Color"].links[0].from_node.image for n in _bm.node_tree.nodes
+               if n.type == "BSDF_PRINCIPLED" and n.inputs["Base Color"].links)
+    _W, _H = _im.size
+    _P = np.array(_im.pixels[:], dtype=np.float32).reshape(_H, _W, 4)
+    _uv = body.data.uv_layers.active.data
+    _rng = np.random.default_rng(11)
+    _np_ = 0
+    _V = body.data.vertices
+    for poly in body.data.polygons:
+        c = poly.center
+        if c.y > -0.12:   # the face's front, not the ears
+            continue
+        # any corner past the line: the polygon is looked at texel by texel, each texel's own place
+        # (its corners' places mixed by where it lies in the triangle) tested, so the line comes out smooth
+        cos = [_V[vi].co for vi in poly.vertices]
+        def past(x, z):
+            t = (_ze - z) / _sp
+            e = _edge(t, 1 if x > _cx else -1)
+            return e is not None and abs(x - _cx) / _sp > e
+        if not any(past(q.x, q.z) for q in cos):
+            continue
+        uvs = [_uv[li].uv for li in poly.loop_indices]
+        hit = 0
+        for k in range(1, len(uvs) - 1):
+            tri = np.array([[uvs[0].x * _W, uvs[0].y * _H], [uvs[k].x * _W, uvs[k].y * _H], [uvs[k + 1].x * _W, uvs[k + 1].y * _H]])
+            P3 = np.array([[cos[0].x, cos[0].z], [cos[k].x, cos[k].z], [cos[k + 1].x, cos[k + 1].z]])
+            x0, y0 = np.floor(tri.min(0)).astype(int)
+            x1, y1 = np.ceil(tri.max(0)).astype(int)
+            xs, ys = np.meshgrid(np.arange(max(0, x0), min(_W, x1 + 1)), np.arange(max(0, y0), min(_H, y1 + 1)))
+            px_, py_ = xs + 0.5, ys + 0.5
+            den = (tri[1, 1] - tri[2, 1]) * (tri[0, 0] - tri[2, 0]) + (tri[2, 0] - tri[1, 0]) * (tri[0, 1] - tri[2, 1])
+            if abs(den) < 1e-9:
+                continue
+            l0 = ((tri[1, 1] - tri[2, 1]) * (px_ - tri[2, 0]) + (tri[2, 0] - tri[1, 0]) * (py_ - tri[2, 1])) / den
+            l1 = ((tri[2, 1] - tri[0, 1]) * (px_ - tri[2, 0]) + (tri[0, 0] - tri[2, 0]) * (py_ - tri[2, 1])) / den
+            l2 = 1 - l0 - l1
+            inside = (l0 >= 0) & (l1 >= 0) & (l2 >= 0)
+            X = l0 * P3[0, 0] + l1 * P3[1, 0] + l2 * P3[2, 0]
+            Z = l0 * P3[0, 1] + l1 * P3[1, 1] + l2 * P3[2, 1]
+            T = (_ze - Z) / _sp
+            E = np.full(T.shape, np.inf)
+            for sgn in (-1, 1):
+                ed = EDGES[sgn]
+                e = np.interp(T, [q[0] for q in ed], [q[1] for q in ed], left=np.inf, right=np.inf)
+                side = (X > _cx) if sgn > 0 else (X <= _cx)
+                E = np.where(side, e, E)
+            sel = inside & (np.abs(X - _cx) / _sp > E)
+            yy, xx = ys[sel], xs[sel]
+            if not len(yy):
+                continue
+            q = _P[yy, xx]
+            sk = (q[:, 0] > 0.45) & (q[:, 0] > q[:, 2] + 0.08) & (q[:, 1] > 0.3)   # skin texels only
+            yy, xx = yy[sk], xx[sk]
+            n = len(yy)
+            if n:
+                f = 1.0 + _rng.normal(0, 0.06, n)
+                _P[yy, xx, 0] = _hr * f; _P[yy, xx, 1] = _hg * f; _P[yy, xx, 2] = _hb * f; _P[yy, xx, 3] = 1.0
+                hit += n
+        _np_ += hit > 0
+    _im.pixels.foreach_set(_P.ravel())
+    _im.filepath_raw = os.path.join(out, ident + "_frame.png"); _im.file_format = "PNG"; _im.save()
+    print("temples painted hair, faces", _np_)
 bpy.context.view_layer.update()
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=os.path.join(out, ident + ".glb"), export_format="GLB", export_yup=True)

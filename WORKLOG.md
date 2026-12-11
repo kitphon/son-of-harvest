@@ -10,7 +10,39 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
-## 2026-12-11 — The user's rule: multi-view inputs agree before image-to-3D; Mio regenerated (In progress)
+## 2026-12-12 — Mio remade from a new 3D model (idle, walk, fishing, net, pole)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found Mio's pictures low quality, "cut and pasted", and asked to start again from 3D at high
+  detail; along the way they picked the ponytail-only hair, the turnaround seed 6300, a single-view model from
+  its front, a ponytail modelled in Blender, the head bigger and the bun lower, and then "the face too round"
+  with the pixel-likeness rule kept.
+- Tried and dropped: four-view runs (Pixal3DMultiViewConditioning): good bodies, broken heads every time,
+  even fed renders of a good model; single-view runs tl1-tl5 on the 6300 front: tl2 and tl4 pass
+  legcheck3d.py, none has a ponytail.
+- Done: tl4 through tools/blender/pixal3d_fix/scan.py with new steps: CUT_LIGHT (cut only light texels in the
+  CUT box: the yellow clip off, the hair kept), ADD_TAIL / TAIL_BAND (a lofted ponytail with a strand texture,
+  sized from the design's side and back views), BUN_DROP, NAVY_TONE (the jacket to the design's navy: rendered
+  median 62,72,127, design 62,71,125), FACE_SHAPE (the cheeks' outer edges in by 0.03, the chin down 0.03)
+  and HAIR_FRAME (the temples painted the hair's colour past the design's side locks, texel by texel); measured
+  on a flat front render eye-aligned with the design (build/mio_face/shape.py): the face 2.09 eye spacings
+  wide (design 2.09, was 2.28), the chin 0.87-0.90 under the eye line (design 0.88-0.90, was 0.80), the outline
+  13.5% off the design's (was 19.2%). New tools/face_turn.py (the down picture's face turn from the eyes'
+  spacing over three renders). tools/chibi3d_preview.gd: --fish-hands / --fish-butt (the rod through the right
+  fist on its set line, the left arm searched to meet it), --pole-hands (tried, not used), --sleeve-inside,
+  --act-cap-colour. tools/mio_face.py --eyes-at / --grow (placed by the frame's own eyes; the brow only on
+  skin). tools/mio_edges.py --act, obi (brown specks in the obi and the jacket) and polearm (the sleeve's
+  scrap under the pole fist, its grey inside). tools/sprite_strays.py --cloth-ratio (the jacket and the
+  trousers told apart by green against blue). All 30 pictures installed; the front on the back's foot line
+  (row 125); the hands at row 99 as Shino's (--arm-stretch); build/mio_tl4/all.sh makes them end to end.
+- Checked: the face turn 27.3 degrees (want 27); tools/leg_check.py and --act: 0 fails; sprite_strays
+  --dry: 0 strays, 0 loose ink; sprite_spikes --dry: 0; every face zoomed; the four facings; `test_art_files`,
+  `test_villagers`, `test_view2d`: `OK (0 failed)`; headless `--demo --map=river@mio --quit-after 300`: 0
+  error lines; windowed `--quit-after 150 -- --demo`: exit 0; a frame at river@mio shows her.
+- Left / next: her hair is blue-black where the design's is a dark brown (as her old pictures); the head is
+  46 px wide (Shino 50; the bun needs the frame's top); the pole frames hold the pole in one hand with a long
+  bare forearm; her bathe pose; the other villagers' spike and stray-colour checks.
+
+## 2026-12-11 — The user's rule: multi-view inputs agree before image-to-3D; Mio regenerated (done 2026-12-12, above)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found Mio's sprites look cut and pasted and asked to start again from the 3D model at much
   higher detail; then asked whether more than one design picture can go in; then that the side and back views
