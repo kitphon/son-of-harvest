@@ -10,6 +10,19 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's raised sleeve: the render kept, its hole a deep navy
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, after the flat navy patch (784aef0) looked odd and the modelled sleeve (46ba104,
+  reverted in ed27e88) worse: the plain render looked best, only the sleeve's pixels needed a little work.
+  Shown side by side (zoomed and full size), they picked shade 1 of two.
+- Done: tools/mio_act_touch.py's sleeve step now only recolours the near-black pixels inside the raised
+  far sleeve (rows 63-72, x 26-37) to a deep navy (01 0c 1e, SHADE): still the shadow inside the
+  sleeve, no longer a hole; the skin and everything else as rendered. The four front pictures (fish 0/1,
+  work 0/1) rebuilt from the unpatched renders of a8c3ae0 with the hair-tip step and this one.
+- Checked: the installed pictures equal the shade-1 preview the user picked, pixel for pixel; changed
+  pixels against the render 36 / 29 / 22 / 31, rows 62-71 only; `leg_check.py --act` 0 FAIL;
+  `test_art_files`, `test_villagers`, `test_fishing`: `OK (0 failed)`.
+
 ## 2026-12-11 — Mio's fishing and net pictures: clean hair tips, whole sleeves
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, circling a fishing picture: the hair's tips hide blue and brown pixels (take them out),

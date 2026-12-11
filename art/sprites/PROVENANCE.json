@@ -2979,7 +2979,7 @@
    "face": "tools/mio_face.py --act --shine2 --mouth=dots --ref=build/mio3d/px/front/idle/0.png (front only)",
    "edges": "the front pictures moved 2 rows down (the feet on row 125 as her idle); one lone pixel cleared under the net's corner (work) and the pole's foot (pole 1, front); tools/leg_check.py --act passes all 12",
    "pose": "the fishing pose: a bamboo rod held out in both hands over the water ahead and to her right, its tip up (0) or dipped (1), a line from the tip",
-   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user), the far sleeve's dark inside and the skin up inside it made sleeve navy down to one clean hem row (the sleeve looked chipped, the user)"
+   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user); the near-black pixels inside the raised far sleeve (a hole, the sleeve looked chipped) a deep navy 010c1e, the rest as rendered (the user's pick, shade 1)"
   },
   "villager/mio/front/fish/1.png": {
    "date": "2026-12-11",
@@ -2990,7 +2990,7 @@
    "face": "tools/mio_face.py --act --shine2 --mouth=dots --ref=build/mio3d/px/front/idle/0.png (front only)",
    "edges": "the front pictures moved 2 rows down (the feet on row 125 as her idle); one lone pixel cleared under the net's corner (work) and the pole's foot (pole 1, front); tools/leg_check.py --act passes all 12",
    "pose": "the fishing pose: a bamboo rod held out in both hands over the water ahead and to her right, its tip up (0) or dipped (1), a line from the tip",
-   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user), the far sleeve's dark inside and the skin up inside it made sleeve navy down to one clean hem row (the sleeve looked chipped, the user)"
+   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user); the near-black pixels inside the raised far sleeve (a hole, the sleeve looked chipped) a deep navy 010c1e, the rest as rendered (the user's pick, shade 1)"
   },
   "villager/mio/front/work/0.png": {
    "date": "2026-12-11",
@@ -3001,7 +3001,7 @@
    "face": "tools/mio_face.py --act --shine2 --mouth=dots --ref=build/mio3d/px/front/idle/0.png (front only)",
    "edges": "the front pictures moved 2 rows down (the feet on row 125 as her idle); one lone pixel cleared under the net's corner (work) and the pole's foot (pole 1, front); tools/leg_check.py --act passes all 12",
    "pose": "the work pose (her nets): a square of net hanging from both hands in front of her, one hand up and the other down in turn (0, 1)",
-   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user), the far sleeve's dark inside and the skin up inside it made sleeve navy down to one clean hem row (the sleeve looked chipped, the user)"
+   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user); the near-black pixels inside the raised far sleeve (a hole, the sleeve looked chipped) a deep navy 010c1e, the rest as rendered (the user's pick, shade 1)"
   },
   "villager/mio/front/work/1.png": {
    "date": "2026-12-11",
@@ -3012,7 +3012,7 @@
    "face": "tools/mio_face.py --act --shine2 --mouth=dots --ref=build/mio3d/px/front/idle/0.png (front only)",
    "edges": "the front pictures moved 2 rows down (the feet on row 125 as her idle); one lone pixel cleared under the net's corner (work) and the pole's foot (pole 1, front); tools/leg_check.py --act passes all 12",
    "pose": "the work pose (her nets): a square of net hanging from both hands in front of her, one hand up and the other down in turn (0, 1)",
-   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user), the far sleeve's dark inside and the skin up inside it made sleeve navy down to one clean hem row (the sleeve looked chipped, the user)"
+   "touch": "tools/mio_act_touch.py after the 2-row shift: the hair tips over her left shoulder in the hair's colour with an ink edge (navy specks and ink between the strands, the user); the near-black pixels inside the raised far sleeve (a hole, the sleeve looked chipped) a deep navy 010c1e, the rest as rendered (the user's pick, shade 1)"
   },
   "villager/mio/front/pole/0.png": {
    "date": "2026-12-11",
