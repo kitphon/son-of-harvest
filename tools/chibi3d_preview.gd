@@ -362,6 +362,9 @@ var fish_rod_away := 0.06   # --fish-rod-away=d
 # the arms turned so far the hands no longer looked like fish0's (the user: fish1's like fish0's)
 var fish_dip := 0.6
 var fist_local := []                # each arm's fist: the middle of its mesh's lowest 0.09, in the arm's space
+# --act-sleeve=scale,top,from,to: the action poses' modelled sleeves (_sleeve); 0 none
+var act_sleeve := Vector4(0.8, 0.85, 0.03, -0.23)
+var act_sleeve_ink := 0.03   # the sleeve's ink shell this much wider (and lower at the hem)
 const ACT_POSES: Array[String] = ["fish0", "fish1", "work0", "work1", "pole0", "pole1"]
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
 var towel_upper: Node3D             # the towel pose's body over the hips (bobs with the head)
@@ -415,6 +418,9 @@ func _initialize() -> void:
 			sleeve_flat = Array(a.substr(14).split(",")).map(func(v): return float(v))
 		elif a.begins_with("--hair-back="):
 			hair_back = a.substr(12).to_float()
+		elif a.begins_with("--act-sleeve="):
+			var g := a.substr(13).split(",")
+			act_sleeve = Vector4(g[0].to_float(), g[1].to_float(), g[2].to_float(), g[3].to_float()) if g.size() == 4 else Vector4.ZERO
 		elif a.begins_with("--fish-dip="):
 			fish_dip = a.substr(11).to_float()
 		elif a.begins_with("--fish-rod-away="):
@@ -840,6 +846,49 @@ func _strap(leg: Node3D, a: Vector3, b: Vector3, overlap := true) -> void:
 	# pieces overlap at their joints; the last stops at its end, on the sole, not past it
 	var extra := 0.024 if overlap else 0.0
 	part.transform = Transform3D(bas * Basis.from_scale(Vector3(0.03, 0.03, along.length() + extra)), (a + b) * 0.5 - along.normalized() * extra * 0.25 * (0.0 if overlap else 1.0))
+
+
+## Arm's modelled sleeve: a tube from act_sleeve.z (its top, in the arm's space) down to act_sleeve.w (the
+## hem) round the middle of the arm mesh's sleeve part, its half-widths the mesh's there times act_sleeve.x
+## at the hem and act_sleeve.y of that at the top.
+func _sleeve(arm: Node3D) -> MeshInstance3D:
+	var sum := Vector3.ZERO
+	var n := 0
+	var half := Vector2.ZERO
+	var pts := []
+	for mi: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var p: Node = mi
+		while p != null and p != arm:
+			t = (p as Node3D).transform * t
+			p = p.get_parent()
+		for si in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+				var w: Vector3 = t * v
+				if w.y < act_sleeve.z and w.y > act_sleeve.w:
+					sum += w
+					n += 1
+					pts.append(w)
+	var c := sum / maxf(n, 1)
+	for w: Vector3 in pts:
+		half.x = maxf(half.x, absf(w.x - c.x))
+		half.y = maxf(half.y, absf(w.z - c.z))
+	var tube := _part(_cyl(0.5 * act_sleeve.y, 0.5, 1.0), SLEEVE)
+	tube.name = "sleeve"
+	tube.scale = Vector3(half.x * 2.0 * act_sleeve.x, act_sleeve.z - act_sleeve.w, half.y * 2.0 * act_sleeve.x)
+	tube.position = Vector3(c.x, (act_sleeve.z + act_sleeve.w) * 0.5, c.z)
+	var shell := MeshInstance3D.new()
+	shell.mesh = tube.mesh
+	var ink := ShaderMaterial.new()
+	var sh := Shader.new()
+	var il := INK.srgb_to_linear()
+	sh.code = INK_SHADER % [il.r, il.g, il.b]
+	ink.shader = sh
+	shell.material_override = ink
+	shell.scale = Vector3(1.0 + act_sleeve_ink / (half.x * 2.0 * act_sleeve.x), 1.0, 1.0 + act_sleeve_ink / (half.y * 2.0 * act_sleeve.x))
+	shell.position = Vector3(0.0, -act_sleeve_ink * 0.5 / (act_sleeve.z - act_sleeve.w), 0.0)
+	tube.add_child(shell)
+	return tube
 
 
 func _cyl(top: float, bottom: float, height: float) -> CylinderMesh:
@@ -1352,6 +1401,7 @@ func _towel_parts(scene: Node3D, holder: Node3D) -> void:
 const ROD := Color8(176, 138, 78)        # a bamboo rod and the ferry pole: dry cane
 const LINE := Color8(232, 228, 216)
 const NET := Color8(214, 200, 166)       # the net's twine
+const SLEEVE := Color8(3, 26, 60)       # the modelled sleeves: her jacket's lit navy in the pictures (031a3c)
 const JACKET := Color8(1, 12, 30)        # Mio's jacket's navy as lit here: her pictures' sleeve, 031d42-072145 (4, 30, 66 came out grey-blue)
 var act_cap := Vector3(0.2, 0.42, 0.24)  # --act-cap=x,y,z: the size of that navy piece
 # the arms for each pose: [forward raise (degrees), turned in (degrees)] for arm_L and arm_R
@@ -1394,6 +1444,13 @@ func _act_props() -> void:
 		cap.scale = act_cap
 		cap.position = arm.position + Vector3(-signf(arm.position.x) * 0.03, -0.17, -0.02)
 		arm.get_parent().add_child(cap)
+	# the sleeves modelled: the scan split each sleeve between the body and the arm, so an arm raised
+	# forward opened a hole, the sleeve's dark inside and the upper arm's skin showing in it (the user:
+	# the sleeve looked chipped, then the pixels painted over it looked odd). A navy tube round the
+	# arm's sleeve, a little flared, closed at the hem, with an ink shell, turning with the arm
+	if act_sleeve.x > 0.0:
+		for arm: Node3D in arms:
+			arm.add_child(_sleeve(arm))
 	for pose in ACT_POSES:
 		var holder := Node3D.new()
 		holder.name = "prop_" + pose
