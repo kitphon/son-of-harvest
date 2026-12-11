@@ -323,6 +323,7 @@ var gait_arm := 18.0
 var arm_back := 1.0
 var hair_back := 99.0
 var sleeve_db := 0.06
+var sleeve_loose := ""   # --sleeve-loose=arm_R: --sleeve-rmin / --sleeve-db on that arm only (arm_L holds hair strands)
 var sleeve_rmin := 0.012   # --sleeve-rmin=r (Mio's pole arm from another scan: its navy darker in red)
 var sleeve_flat := []   # --sleeve-flat=r,g,b[,body above] (0..1, sRGB)
 var gait_y := Vector4(0.15, 0.95, 1.12, 1.24)
@@ -427,6 +428,8 @@ func _initialize() -> void:
 		elif a.begins_with("--pole-fist="):
 			var g := a.substr(12).split(",")
 			pole_fist = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
+		elif a.begins_with("--sleeve-loose="):
+			sleeve_loose = a.substr(15)
 		elif a.begins_with("--sleeve-db="):
 			sleeve_db = a.substr(12).to_float()
 		elif a.begins_with("--sleeve-rmin="):
@@ -672,8 +675,9 @@ func _load(path: String) -> Node3D:
 					sl = sl.get_parent()
 				if sl != null:
 					m.set_shader_parameter("sleeve_flat", 1.0)
-					m.set_shader_parameter("sleeve_rmin", sleeve_rmin)
-					m.set_shader_parameter("sleeve_db", sleeve_db)
+					if sleeve_loose == "" or String(sl.name) == sleeve_loose:
+						m.set_shader_parameter("sleeve_rmin", sleeve_rmin)
+						m.set_shader_parameter("sleeve_db", sleeve_db)
 					m.set_shader_parameter("sleeve_col", Color(sleeve_flat[0], sleeve_flat[1], sleeve_flat[2]))
 			if hands_flat.size() == 6:
 				var arm_anc: Node = mi

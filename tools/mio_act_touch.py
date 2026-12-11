@@ -1,6 +1,6 @@
-"""Touch-ups on Mio's front action pictures (fish / work), after tools/mio_face.py and the 2-row shift.
+"""Touch-ups on Mio's front action pictures (fish / work / pole), after tools/mio_face.py and the 2-row shift.
 
-  python -I tools/mio_act_touch.py <pictures dir> [--dry]
+  python -I tools/mio_act_touch.py <pictures dir> [pictures, e.g. pole/0 pole/1] [--dry]
 
 Two fixes the 3D render leaves (the user, 2026-12-11, a circled fishing picture):
 - hair: the tips of her long hair over her left shoulder (x >= HAIR_X, rows HAIR_ROWS) carry specks of
@@ -11,6 +11,8 @@ Two fixes the 3D render leaves (the user, 2026-12-11, a circled fishing picture)
   shadow inside the sleeve, no longer a hole); everything else is the render as it is, the user's pick
   over a flat navy patch over the hole and the skin (odd), a modelled sleeve (worse), the hole filled with
   the sleeve's colour above it and a lighter navy (2, 20, 52).
+The ferry pole pictures get the hair step only (their arm is modelled, its sleeve whole), at their own
+place: PLACES gives each picture's hair x and rows and whether its sleeve is touched.
 """
 import sys
 from pathlib import Path
@@ -20,8 +22,12 @@ from PIL import Image
 HAIR = (10, 7, 9)
 INK = (48, 26, 32)
 SHADE = (1, 12, 30)
-HAIR_X = 70
-HAIR_ROWS = (62, 71)
+# each picture: (hair x from, hair rows, sleeve touched)
+PLACES = {
+    "fish/0": (70, (62, 71), True), "fish/1": (70, (62, 71), True),
+    "work/0": (70, (62, 71), True), "work/1": (70, (62, 71), True),
+    "pole/0": (68, (63, 69), False), "pole/1": (68, (63, 69), False),
+}
 SLEEVE_X = (26, 38)
 SLEEVE_ROWS = (63, 72)
 
@@ -31,12 +37,12 @@ def is_hole(c):
     return a > 0 and max(r, g, b) < 45 and b > r + 6 and (r, g, b) != INK
 
 
-def hair_tips(img):
+def hair_tips(img, hair_x, rows):
     px = img.load()
     w, h = img.size
     changed = 0
-    for y in range(HAIR_ROWS[0], HAIR_ROWS[1] + 1):
-        for x in range(HAIR_X, w):
+    for y in range(rows[0], rows[1] + 1):
+        for x in range(hair_x, w):
             if px[x, y][3] == 0:
                 continue
             edge = any(px[x + dx, y + dy][3] == 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -62,11 +68,14 @@ def sleeve(img):
 def main(argv):
     root = Path(argv[0])
     dry = "--dry" in argv
-    for p in ["fish/0", "fish/1", "work/0", "work/1"]:
+    only = [a for a in argv[1:] if not a.startswith("--")]
+    for p, (hair_x, hair_rows, touch_sleeve) in PLACES.items():
+        if only and p not in only:
+            continue
         f = root / "front" / (p + ".png")
         img = Image.open(f).convert("RGBA")
-        n_hair = hair_tips(img)
-        n_sleeve = sleeve(img)
+        n_hair = hair_tips(img, hair_x, hair_rows)
+        n_sleeve = sleeve(img) if touch_sleeve else 0
         print(f"{p}: hair {n_hair}, sleeve {n_sleeve}")
         if not dry:
             img.save(f)

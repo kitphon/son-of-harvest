@@ -10,6 +10,20 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's ferry pole pictures: clean hair tips, and her hair no longer navy
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: fix the hair tips of the pole pose next.
+- Found: the last commit's `--sleeve-rmin=-1 --sleeve-db=0` reached arm_L too, whose mesh holds the long
+  hair strands over her left shoulder: the hair tips came out navy (front x 69-73, rows 64-77; from behind
+  the strands over the left sleeve).
+- Done: chibi3d_preview.gd `--sleeve-loose=arm_R` keeps those two on the pole arm only; the pole frames
+  re-rendered (the right half of the front frames now the same pixels as before the new arm). Then
+  tools/mio_act_touch.py's hair step on them (PLACES: each picture's hair x and rows; the pole frames from
+  x 68, rows 63-69, sleeve untouched; pictures can be named on the command line): 31 pixels each.
+- Checked: before / after zoomed (no navy left in the tips, the ink edge whole); the back frames compared
+  with the last commit's; `leg_check.py --act`: the one flag at (13, 120) is the pole's tip as before;
+  `test_villagers`, `test_art_files`: `OK (0 failed)`.
+
 ## 2026-12-11 — Mio's ferry pole: her right arm from a new model, and she stands at the stern's end
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the pole stabs down onto the boat instead of into the water; then the sleeve on the pole
