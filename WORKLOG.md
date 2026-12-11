@@ -10,6 +10,25 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's fishing rod held in her hands
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, on the fishing pictures: the hands do not hold the rod, it is not in them.
+- Found: the rod ran through the middle point between her two hands (both arms raised alike, the hands
+  side by side), so it passed beside both; and the "hand" point was the arm's lowest point, not the fist.
+- Done: chibi3d_preview.gd: each arm's fist the middle of its mesh's lowest 0.09 (fist_local);
+  `_aim_fist` turns an arm at the shoulder (the shortest turn from hanging) so its fist lands on the
+  rod's line where its reach meets it; the grip out in front toward her right side (`--fish-grip`,
+  -0.10, -0.35, 0.45 from the shoulders' middle), the right fist further up the rod; the rod drawn 0.12
+  straight back from the camera (`--fish-rod-away`), so it stays put in the picture and her fingers
+  close over it (through the fists' middles the thin scanned hands only covered its lower edge). The
+  other action poses clear the fishing turn first (`arm.rotation` reset): their pictures unchanged,
+  pixel for pixel. Only the four fishing pictures re-rendered.
+- Checked: the fists printed on the rod's line exactly; the hands zoomed in both frames: the rod into the
+  near fist and under the far one's fingers; the four facings with the flips; in game (`--demo
+  --weather=sunny --day=2 --map=river@16,3 --time=7:00`) Mio holds the rod; `leg_check.py --act` 0 FAIL;
+  `test_art_files`, `test_villagers`, `test_fishing`: `OK (0 failed)`.
+- Left: she fishes facing down only, so the back pictures show the rod hidden in front of her.
+
 ## 2026-12-11 — Mio's walk: both arms one length, a clean obi and sleeves
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, on front walk 2 and 3: her right arm shorter than her left, odd marks on the obi, and

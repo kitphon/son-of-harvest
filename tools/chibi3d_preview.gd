@@ -356,6 +356,9 @@ var act := false
 var arm_stretch := Vector3.ZERO
 var props := {}                     # pose name -> the Node3D holding that pose's held thing
 var hand_local := []                # each arm's hand (the lowest point of its mesh) in the arm's space
+var fish_grip := Vector3(-0.10, -0.35, 0.45)   # --fish-grip=x,y,z
+var fish_rod_away := 0.06   # --fish-rod-away=d
+var fist_local := []                # each arm's fist: the middle of its mesh's lowest 0.09, in the arm's space
 const ACT_POSES: Array[String] = ["fish0", "fish1", "work0", "work1", "pole0", "pole1"]
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
 var towel_upper: Node3D             # the towel pose's body over the hips (bobs with the head)
@@ -409,6 +412,11 @@ func _initialize() -> void:
 			sleeve_flat = Array(a.substr(14).split(",")).map(func(v): return float(v))
 		elif a.begins_with("--hair-back="):
 			hair_back = a.substr(12).to_float()
+		elif a.begins_with("--fish-rod-away="):
+			fish_rod_away = a.substr(16).to_float()
+		elif a.begins_with("--fish-grip="):
+			var g := a.substr(12).split(",")
+			fish_grip = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
 		elif a.begins_with("--arm-back="):
 			arm_back = a.substr(11).to_float()
 		elif a.begins_with("--feet-white="):
@@ -1358,6 +1366,21 @@ func _act_props() -> void:
 			low = box if first else low.merge(box)
 			first = false
 		hand_local.append(Vector3(low.get_center().x, low.position.y + 0.04, low.get_center().z))
+		var sum := Vector3.ZERO
+		var cnt := 0
+		for mi: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false) + ([arm] if arm is MeshInstance3D else []):
+			var t := Transform3D.IDENTITY
+			var n: Node = mi
+			while n != null and n != arm:
+				t = (n as Node3D).transform * t
+				n = n.get_parent()
+			for si in mi.mesh.get_surface_count():
+				for v: Vector3 in mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+					var w: Vector3 = t * v
+					if w.y < low.position.y + 0.09:
+						sum += w
+						cnt += 1
+		fist_local.append(sum / maxf(cnt, 1))
 	# the body's side where each arm was cut off the scan, uncovered when the arm comes forward: a
 	# grey-blue patch with dark marks from behind (the scan's hidden armpit); a rounded piece of her
 	# jacket's navy over it, on the body under the shoulder
@@ -1416,6 +1439,7 @@ func _act(pose: String) -> void:
 		return
 	for i in 2:
 		var arm: Node3D = arms[i]
+		arm.rotation = Vector3.ZERO   # clear the fishing pose's turn (_aim_fist sets the whole basis)
 		arm.rotation_degrees.x = -float(ACT_ARMS[pose][i][0])   # forward, in front of the body (+z is her front)
 		arm.rotation_degrees.z = -signf(arm.position.x) * float(ACT_ARMS[pose][i][1])
 	var h := []
@@ -1432,10 +1456,23 @@ func _act(pose: String) -> void:
 	var kind := pose.substr(0, pose.length() - 1)
 	var parts := holder.get_children()
 	if kind == "fish":
-		# out over the water ahead and to her right, the tip up (0) or dipped (1)
+		# out over the water ahead and to her right, the tip up (0) or dipped (1), its grip through both
+		# fists: each arm turned at the shoulder so its fist lands on the rod's line, the right one further
+		# up it (the user: the rod beside her hands, not in them)
 		var dir := Vector3(-0.35, 0.75 if pose == "fish0" else 0.35, 1.0).normalized()
-		var butt := mid - dir * 0.18
-		var tip := mid + dir * 0.95
+		# the grip out in front of her, toward her right side, between waist and chest (fish_grip: from
+		# the shoulders' middle, +z her front, -x her right)
+		var grip := (_shoulder(0) + _shoulder(1)) * 0.5 + fish_grip
+		var on := []
+		for i in 2:
+			on.append(_aim_fist(i, grip, dir, 0.07 if i == 1 else -0.07))
+		# drawn a little behind the fists' middles straight away from the camera, so it stays where it is
+		# in the picture and the hands close over it (through their middles the thin hands only covered
+		# its lower edge: the rod read as lying across them)
+		var eye := Vector3(sin(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)), sin(deg_to_rad(PITCH)), cos(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)))
+		var back := -(fig.basis.inverse() * eye).normalized() * fish_rod_away   # the figure is scaled: its basis only for the direction
+		var butt: Vector3 = grip + dir * (minf(on[0], on[1]) - 0.16) + back
+		var tip := grip + dir * 0.95 + back
 		_span(parts[0], butt, tip)
 		_span(parts[1], tip, Vector3(tip.x, 0.15, tip.z))
 	elif kind == "work":
@@ -1450,6 +1487,47 @@ func _act(pose: String) -> void:
 		var foot := at + d * ((0.02 - at.y) / d.y)
 		var top := at + d * ((2.75 - at.y) / d.y)
 		_span(parts[0], foot, top)
+
+
+## Arm i's shoulder (its pivot) in the figure's space.
+func _shoulder(i: int) -> Vector3:
+	var arm: Node3D = arms[i]
+	var pt := Transform3D.IDENTITY
+	var n: Node = arm.get_parent()
+	while n != null and n != fig:
+		pt = (n as Node3D).transform * pt
+		n = n.get_parent()
+	return pt * arm.position
+
+
+## Arm i turned at its shoulder (the shortest turn from hanging) so its fist lies on the line through p
+## along d, at the point of that line its reach meets nearest p + d * want; returns that point's place
+## along the line (from p, in units of d).
+func _aim_fist(i: int, p: Vector3, d: Vector3, want: float) -> float:
+	var arm: Node3D = arms[i]
+	var pt := Transform3D.IDENTITY   # the arm's parent's space to the figure's
+	var n: Node = arm.get_parent()
+	while n != null and n != fig:
+		pt = (n as Node3D).transform * pt
+		n = n.get_parent()
+	var shoulder: Vector3 = pt * arm.position
+	var f: Vector3 = fist_local[i]
+	var reach := f.length()
+	# |p + d t - shoulder| = reach: t^2 + 2 t (d . q) + |q|^2 - reach^2 = 0, q = p - shoulder
+	var q := p - shoulder
+	var b := d.dot(q)
+	var disc := b * b - (q.length_squared() - reach * reach)
+	var t := want
+	if disc >= 0.0:
+		var r := sqrt(disc)
+		var t1 := -b - r
+		var t2 := -b + r
+		t = t1 if absf(t1 - want) < absf(t2 - want) else t2
+	else:
+		t = -b   # out of reach: the nearest the line comes
+	var target: Vector3 = pt.affine_inverse() * (p + d * t) - arm.position
+	arm.basis = Basis(Quaternion(f.normalized(), target.normalized()))
+	return t
 
 
 func _stretch_arms() -> void:
