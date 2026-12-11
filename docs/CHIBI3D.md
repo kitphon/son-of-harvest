@@ -381,6 +381,17 @@ Read it before starting another character in this style. The work log has the de
     lined up on the legs (a held pole pulls scan.py's centring aside), the scan's pole cut away;
     `--pole-arm` / `--pole-fist` render it, `--sleeve-rmin=-1 --sleeve-db=0` give its sleeve the jacket's
     navy. Her `stand` in the ferry moved to the stern's end so the pole goes into the water.
+  - **Her neck from behind (2026-12-11, the user: longer than from the front).** A grafted head's hair ends
+    where graft.py cut it: from behind it hung as a strip narrower than the skull down to the body's collar,
+    a neck. Pushing it out sideways stood a flap off her shoulders; a hair shape behind the neck read as a
+    scarf. `tools/blender/pixal3d_fix/head_tilt.py` turns the head (and the bun) 8 degrees forward about the
+    chin for the back pictures only (in front the face would bow): the skull sits on the shoulders, the
+    head 2 px lower there. `tools/mio_back_touch.py` takes the jacket's navy specks along the join.
+  - **The pole pictures' cloth by hand (tools/mio_act_touch.py).** Held out, the new arm uncovered the old
+    armpit piece (hidden: `--pole-cap`) and the scan's flank: the side cut to one straight line, the obi
+    carried round it along its own slope, the side a pixel in at the band and the jacket below it swelling
+    out in a curve (cloth under a tied band, the user), the sleeve's underside straight to the armpit. From
+    behind the arm is swung 35 degrees out (`--pole-arm`'s yaw).
 
 ## Fixing the scan (orig.py): keep the scan's own look
 

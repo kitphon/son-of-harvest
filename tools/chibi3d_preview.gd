@@ -64,7 +64,8 @@ uniform vec4 sleeve_col : source_color = vec4(0.0, 0.05, 0.12, 1.0);
 // their edges carried them too
 uniform float sleeve_body = 100.0;
 uniform float sleeve_rmin = 0.012;
-uniform float sleeve_db = 0.06;      // --sleeve-db: how much bluer than red a texel is to be cloth   // --sleeve-rmin: the flat navy only over texels redder than this
+uniform float sleeve_db = 0.06;
+uniform vec2 sleeve_keep = vec2(0.0, 0.03);   // --sleeve-keep=k,ref (the loose arm only)      // --sleeve-db: how much bluer than red a texel is to be cloth   // --sleeve-rmin: the flat navy only over texels redder than this
 // --obi-wrap=lo,hi,r,g,b[,clo,chi,cr,cg,cb[,half]]: on the body between those heights the obi painted all the way
 // round, a flat ring, so it curves round her as the camera looks down (the user: Shino's obi from behind
 // a flat strip, not wrapped round her: the scan painted it on her front only); the cord a ring in it
@@ -153,7 +154,10 @@ void fragment() {
 		}
 	}
 	if ((sleeve_flat > 0.0 || ly > sleeve_body) && c.b > c.r + sleeve_db && c.r > sleeve_rmin) {
-		c = sleeve_col.rgb;
+		// sleeve_keep.x > 0: the scan's own light and dark kept on the flat navy, its folds (the texel's
+		// brightness over sleeve_keep.y, the cloth's usual brightness, clamped to 0.5-1.6)
+		float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+		c = sleeve_col.rgb * mix(1.0, clamp(lum / max(sleeve_keep.y, 1e-4), 0.5, 1.6), sleeve_keep.x);
 	}
 	if (ly > warm_band.x && ly < warm_band.y && c.r > c.b + 0.02) {
 		c = warm_to.rgb;
@@ -323,6 +327,7 @@ var gait_arm := 18.0
 var arm_back := 1.0
 var hair_back := 99.0
 var sleeve_db := 0.06
+var sleeve_keep := Vector2(0.0, 0.03)
 var sleeve_loose := ""   # --sleeve-loose=arm_R: --sleeve-rmin / --sleeve-db on that arm only (arm_L holds hair strands)
 var sleeve_rmin := 0.012   # --sleeve-rmin=r (Mio's pole arm from another scan: its navy darker in red)
 var sleeve_flat := []   # --sleeve-flat=r,g,b[,body above] (0..1, sRGB)
@@ -366,6 +371,8 @@ var fish_rod_away := 0.06   # --fish-rod-away=d
 # --fish-dip=y: the rod's rise in the dipped frame (fish1), against 0.75 in fish0; lower than about 0.6
 # the arms turned so far the hands no longer looked like fish0's (the user: fish1's like fish0's)
 var fish_dip := 0.6
+var work_arms: Array[float] = []     # --work-arms=f,t,f,t,f,t,f,t: arm_L and arm_R's forward raise and turn in, work0 then
+									 # work1 (Mio's back pictures: at 50-62 forward from behind the sleeves read as lumps, the user)
 var pole_arm: Array[float] = []      # --pole-arm=f0,t0,y0,f1,t1,y1: arm_R's forward raise, turn in and swing out, pole0 / pole1
 var pole_fist := Vector3.ZERO        # --pole-fist=x,y,z: the fist in arm_R's own space (see _act)
 var fist_local := []                # each arm's fist: the middle of its mesh's lowest 0.09, in the arm's space
@@ -422,14 +429,22 @@ func _initialize() -> void:
 			sleeve_flat = Array(a.substr(14).split(",")).map(func(v): return float(v))
 		elif a.begins_with("--hair-back="):
 			hair_back = a.substr(12).to_float()
+		elif a.begins_with("--work-arms="):
+			for v in a.substr(12).split(","):
+				work_arms.append(v.to_float())
 		elif a.begins_with("--pole-arm="):
 			for v in a.substr(11).split(","):
 				pole_arm.append(v.to_float())
 		elif a.begins_with("--pole-fist="):
 			var g := a.substr(12).split(",")
 			pole_fist = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
+		elif a.begins_with("--pole-cap="):
+			pole_cap = a.substr(11).to_float()
 		elif a.begins_with("--sleeve-loose="):
 			sleeve_loose = a.substr(15)
+		elif a.begins_with("--sleeve-keep="):
+			var g := a.substr(14).split(",")
+			sleeve_keep = Vector2(g[0].to_float(), g[1].to_float())
 		elif a.begins_with("--sleeve-db="):
 			sleeve_db = a.substr(12).to_float()
 		elif a.begins_with("--sleeve-rmin="):
@@ -678,6 +693,7 @@ func _load(path: String) -> Node3D:
 					if sleeve_loose == "" or String(sl.name) == sleeve_loose:
 						m.set_shader_parameter("sleeve_rmin", sleeve_rmin)
 						m.set_shader_parameter("sleeve_db", sleeve_db)
+						m.set_shader_parameter("sleeve_keep", sleeve_keep)
 					m.set_shader_parameter("sleeve_col", Color(sleeve_flat[0], sleeve_flat[1], sleeve_flat[2]))
 			if hands_flat.size() == 6:
 				var arm_anc: Node = mi
@@ -1375,7 +1391,10 @@ const ROD := Color8(176, 138, 78)        # a bamboo rod and the ferry pole: dry 
 const LINE := Color8(232, 228, 216)
 const NET := Color8(214, 200, 166)       # the net's twine
 const JACKET := Color8(1, 12, 30)        # Mio's jacket's navy as lit here: her pictures' sleeve, 031d42-072145 (4, 30, 66 came out grey-blue)
-var act_cap := Vector3(0.2, 0.42, 0.24)  # --act-cap=x,y,z: the size of that navy piece
+var act_cap := Vector3(0.2, 0.42, 0.24)
+var pole_cap := 0.0
+var act_caps := []   # the two navy pieces; the right one hidden in the pole poses with --pole-arm (its arm
+					 # from another model brings its own side: the piece stood out beside the obi, the user)  # --act-cap=x,y,z: the size of that navy piece
 # the arms for each pose: [forward raise (degrees), turned in (degrees)] for arm_L and arm_R
 const ACT_ARMS := {
 	"fish0": [[70.0, 18.0], [70.0, 18.0]], "fish1": [[60.0, 18.0], [60.0, 18.0]],
@@ -1416,6 +1435,7 @@ func _act_props() -> void:
 		cap.scale = act_cap
 		cap.position = arm.position + Vector3(-signf(arm.position.x) * 0.03, -0.17, -0.02)
 		arm.get_parent().add_child(cap)
+		act_caps.append(cap)
 	for pose in ACT_POSES:
 		var holder := Node3D.new()
 		holder.name = "prop_" + pose
@@ -1464,10 +1484,17 @@ func _act(pose: String) -> void:
 		props[k].visible = k == pose
 	if not props.has(pose):
 		return
+	if act_caps.size() == 2:   # --pole-cap=k: the right piece that much smaller in the pole poses with --pole-arm
+		var small := pose.begins_with("pole") and pole_arm.size() == 6
+		(act_caps[1] as Node3D).scale = act_cap * (pole_cap if small else 1.0)
+		(act_caps[1] as Node3D).visible = not small or pole_cap > 0.0
 	for i in 2:
 		var arm: Node3D = arms[i]
 		arm.rotation = Vector3.ZERO   # clear the fishing pose's turn (_aim_fist sets the whole basis)
 		var ang: Array = ACT_ARMS[pose][i]
+		if pose.begins_with("work") and work_arms.size() == 8:
+			var w := 4 * int(pose.substr(4)) + 2 * i
+			ang = [work_arms[w], work_arms[w + 1]]
 		if i == 1 and pose.begins_with("pole") and pole_arm.size() == 6:
 			# --pole-arm: a model whose right arm is already held out to the pole (Mio's, arm_swap.py),
 			# swung about the upright at the shoulder (yaw, out to her side), so its sleeve still hangs

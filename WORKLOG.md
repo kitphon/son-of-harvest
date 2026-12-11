@@ -10,6 +10,41 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's back pictures: her head set down on her shoulders; the pole pictures' side, obi and armpit
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: in the front pole pictures an extra lump of cloth between the obi and the sleeve, the side
+  under the sleeve wrong, the obi going into the jacket (not round her), its wrap flat, the cloth under a tied
+  band should curve, navy hanging under the armpit; from behind the sleeve a lump; and from behind her neck
+  looks longer than from the front in every picture.
+- Found: the lump was the navy armpit piece made for the old arm (act_caps), uncovered by the arm held out.
+  The long neck: her model is model 1's head grafted on model 14's body; from behind the head model's hair
+  under the skull hangs as a strip narrower than the head (0.57 wide against 1.0) down to the body's collar:
+  from the back the skull's bottom ended at row 54 and the shoulders filled out at rows 68-72; in front the
+  chin is on the collar (rows 56 / 62).
+- Done: chibi3d_preview.gd `--pole-cap` (the right piece hidden in the pole poses, 0 by default),
+  `--sleeve-keep` (the scan's shading kept on the flat navy), `--work-arms` (the net pose's arm angles,
+  for the back pictures; not used yet). tools/mio_act_touch.py's pole steps: notch, side (one straight line
+  at x 36), obi (carried round to the side along its own slope; the side a pixel in where it wraps and the
+  cloth below swelling out 2 px in a round curve to the hem), armpit. The back pole pictures at
+  `--pole-arm=0,0,-35,0,22,-35`. New tools/blender/pixal3d_fix/head_tilt.py: the head (and bun) turned 8
+  degrees forward about the chin, the back of the skull onto the shoulders, the chin hardly moved; the 15
+  back pictures re-rendered from it (build/mio3d_tilt), the earlier pixel touches carried over where the
+  render was unchanged, and new tools/mio_back_touch.py takes the jacket's navy specks showing through the
+  hair along the join (8 a picture). Front pictures other than the pole ones unchanged.
+- Tried and dropped: the nape hair pushed out sideways (a flat flap stood off her shoulders at more than
+  1.55 times); a smooth hair shape behind the neck (read as a scarf in a lighter tone); a curved cinch
+  without the swell below (the user: not that; reverted).
+- Checked: the old model's render reproduces the game's back pictures pixel for pixel (one picture's 9
+  touched pixels apart), so the changes are the tilt's; the back silhouette's rows measured; every back
+  nape zoomed (no navy left in the hair, the shoulders' navy edge as before); `leg_check.py` and `--act`:
+  only the pole's tip flagged, as before; `test_villagers`, `test_art_files`, `test_view2d`, `test_maps`:
+  `OK (0 failed)`; headless `--demo --map=river@mio --quit-after 300`: 0 error lines; windowed
+  `--quit-after 150 -- --demo`: exit 0; a game frame of her poling at 9:52 (head on the shoulders, the pole
+  in the water past the stern).
+- Left / next: the back net pictures' arms (the user to pick 35/25 or 45/35 forward, turned in 12; the
+  user put these pictures in first); the pole hand lower (advice given); faint grey-blue scan seams on the
+  left sleeve from behind (as before).
+
 ## 2026-12-11 — Mio's ferry pole pictures: clean hair tips, and her hair no longer navy
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: fix the hair tips of the pole pose next.
