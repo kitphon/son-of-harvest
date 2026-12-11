@@ -289,6 +289,13 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   the user chose to keep ours. Zoom in close at full detail (the HD views as well as the game's
   pixels) for stains, specks and holes: a dark speck may be a hole in the mesh, so ray-cast it. Report
   the share that still differs and where (the user's rule, 2026-12-06).
+- Every picture fed to image-to-3D together (the front, side and back views of a multi-view run) must
+  agree with every other before the run (the user's rule, 2026-12-11, after the side and back views made
+  in separate edits drew Mio's hair two different ways): the same design in each, hair above all (its
+  parts, length, where each lock and tail falls), the face, clothes and their details, colours, pose,
+  proportions and height. Put them side by side and check part by part, each view against the others
+  and the design; any that disagree are made again (drawing all the views in one picture helps them
+  agree) and the set is shown to the user before the 3D run.
 - Every model from the image-to-3D workflow (Pixal3D / TRELLIS.2) is cross-checked against the design
   picture it came from before anything else is done with it, aiming at a 100% match: the hair's shape
   and length, the face (eyes, mouth, cheeks, and that it reads as the same person: a girl stays a girl),

@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — The user's rule: multi-view inputs agree before image-to-3D; Mio regenerated (In progress)
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user found Mio's sprites look cut and pasted and asked to start again from the 3D model at much
+  higher detail; then asked whether more than one design picture can go in; then that the side and back views
+  fed in drew her hair differently, and to make it a rule that every view agrees before a run.
+- Done: AGENTS.md rule (multi-view inputs consistent, shown to the user first). New
+  tools/blender/pixal3d_fix/raw_views.py (front / three-quarter / side / back Workbench renders of a glb, flat
+  texture colours, for the design cross-check).
+- Found: eight single-view runs at raised settings (texture 4096, more steps, remesh 1024; build/mio_regen):
+  only hq5 passes legcheck3d.py. The user's ComfyUI has Pixal3DMultiViewConditioning (front / left / back /
+  right, fov 20). A first 4-view run from separate Qwen edits: shins 0.008 / 0.011, but the legs touch and the
+  face came out painted with hair, the side views' facing still to be confirmed (front+back and swapped-side
+  tests running); the inputs were rejected for the hair.
+- In progress: one turnaround sheet from Qwen (build/mio_mv/turn.py) so all four views share one hairstyle;
+  next: check the views against each other, show the user, then the multi-view 3D runs, legcheck3d.py and the
+  part-by-part cross-check, then the sprites. Mio's game pictures are unchanged.
+
 ## 2026-12-11 — Mio: no stray colours (inner outline between arm and body, between the legs)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: brown pixels between Mio's right arm and body and between her legs; the new stray-colour rule.
