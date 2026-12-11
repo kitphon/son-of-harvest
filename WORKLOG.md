@@ -10,6 +10,22 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's back net pictures: gentler arms
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the arms in the back work/0 and work/1 pictures look strange. Raised 62 / 50 degrees
+  forward and turned in 22, from behind each sleeve was a short lump at her side and the net and a hand
+  showed on one side only.
+- Done: the back net pictures rendered with chibi3d_preview.gd `--work-arms=35,12,25,12,25,12,35,12`
+  (35 / 25 forward, alternating, turned in 12) from build/mio3d_tilt; of 35/25, 45/35 and 55/45 shown the
+  user picked 35/25: the sleeves hang at her sides, a forearm and hand below the near one with the net
+  hanging from it. The same command as the other action pictures (`--sleeve-flat`, `--fish-grip`): its back
+  fish pictures came out pixel for pixel as installed. tools/mio_back_touch.py on them (8 specks each).
+  The front net pictures unchanged.
+- Checked: the sleeve, forearm, hand and net zoomed in both frames and facings; `leg_check.py --act`: the
+  net frames pass (only the pole's tip flagged, as before); `test_villagers`, `test_art_files`,
+  `test_view2d`: `OK (0 failed)`; headless `--demo --map=river@mio --quit-after 300`: 0 error lines.
+- Left / next: the pole hand lower (advice given); faint grey-blue scan seams on the sleeves from behind.
+
 ## 2026-12-11 — Mio's back pictures: her head set down on her shoulders; the pole pictures' side, obi and armpit
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: in the front pole pictures an extra lump of cloth between the obi and the sleeve, the side
