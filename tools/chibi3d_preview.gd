@@ -27,7 +27,6 @@ uniform sampler2D tex : source_color, filter_nearest, repeat_enable, hint_defaul
 uniform vec3 to_light = vec3(0.0, 1.0, 0.0);
 uniform vec3 shade = vec3(0.80, 0.68, 0.84);
 uniform float clip_y = -100.0;      // nothing drawn below this world height (the bathe pose's body)
-uniform float cut_below = -100.0;   // an arm part: nothing below this height of its own (the scan's hand, for a modelled fist)
 uniform float whiten = 0.0;
 uniform float soft = 0.0;
 uniform vec4 soft_key : source_color = vec4(0.0, 0.0, 0.0, 1.0);
@@ -136,7 +135,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
-	if (wp.y < clip_y || ly < cut_below) {
+	if (wp.y < clip_y) {
 		discard;
 	}
 	vec3 c = base.rgb * texture(tex, UV).rgb;
@@ -287,15 +286,12 @@ const INK_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_front;
 uniform float clip_y = -100.0;
-uniform float cut_below = -100.0;
 varying vec3 wp;
-varying float ly;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	ly = VERTEX.y;
 }
 void fragment() {
-	if (wp.y < clip_y || ly < cut_below) {
+	if (wp.y < clip_y) {
 		discard;
 	}
 	ALBEDO = vec3(%f, %f, %f);
@@ -362,12 +358,6 @@ var props := {}                     # pose name -> the Node3D holding that pose'
 var hand_local := []                # each arm's hand (the lowest point of its mesh) in the arm's space
 var fish_grip := Vector3(-0.10, -0.35, 0.45)   # --fish-grip=x,y,z
 var fish_rod_away := 0.06   # --fish-rod-away=d
-var hand_low := []                  # each arm mesh's lowest height, in the arm's space
-# --fish-fist=cut,long,round: holding the rod the scan's flat hand (below its lowest point + cut) left out
-# and a modelled fist round the rod in its place, long along the rod, round across it (the user: the
-# right hand looked laid over the rod, the left not quite on it: at 96 x 128 the scan's open hands
-# never read as gripping)
-var fish_fist := Vector3(0.09, 0.1, 0.09)
 var fist_local := []                # each arm's fist: the middle of its mesh's lowest 0.09, in the arm's space
 const ACT_POSES: Array[String] = ["fish0", "fish1", "work0", "work1", "pole0", "pole1"]
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
@@ -424,9 +414,6 @@ func _initialize() -> void:
 			hair_back = a.substr(12).to_float()
 		elif a.begins_with("--fish-rod-away="):
 			fish_rod_away = a.substr(16).to_float()
-		elif a.begins_with("--fish-fist="):
-			var g := a.substr(12).split(",")
-			fish_fist = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
 		elif a.begins_with("--fish-grip="):
 			var g := a.substr(12).split(",")
 			fish_grip = Vector3(g[0].to_float(), g[1].to_float(), g[2].to_float())
@@ -1360,8 +1347,6 @@ func _towel_parts(scene: Node3D, holder: Node3D) -> void:
 const ROD := Color8(176, 138, 78)        # a bamboo rod and the ferry pole: dry cane
 const LINE := Color8(232, 228, 216)
 const NET := Color8(214, 200, 166)       # the net's twine
-const FIST := Color8(243, 172, 147)     # her hands' skin as lit in her pictures (f3ac93)
-const FIST_SHELL := 1.3                    # the fist's ink shell, a little larger than it
 const JACKET := Color8(1, 12, 30)        # Mio's jacket's navy as lit here: her pictures' sleeve, 031d42-072145 (4, 30, 66 came out grey-blue)
 var act_cap := Vector3(0.2, 0.42, 0.24)  # --act-cap=x,y,z: the size of that navy piece
 # the arms for each pose: [forward raise (degrees), turned in (degrees)] for arm_L and arm_R
@@ -1381,7 +1366,6 @@ func _act_props() -> void:
 			low = box if first else low.merge(box)
 			first = false
 		hand_local.append(Vector3(low.get_center().x, low.position.y + 0.04, low.get_center().z))
-		hand_low.append(low.position.y)
 		var sum := Vector3.ZERO
 		var cnt := 0
 		for mi: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false) + ([arm] if arm is MeshInstance3D else []):
@@ -1416,19 +1400,6 @@ func _act_props() -> void:
 			var line := _part(_cyl(0.004, 0.004, 1.0), LINE)
 			line.name = "line"
 			holder.add_child(line)
-			for i in 2:   # the two fists, each with an ink shell round it
-				var fist := _part(_sphere(), FIST)
-				var shell := MeshInstance3D.new()
-				shell.mesh = _sphere()
-				var ink := ShaderMaterial.new()
-				var sh := Shader.new()
-				var il := INK.srgb_to_linear()
-				sh.code = INK_SHADER % [il.r, il.g, il.b]
-				ink.shader = sh
-				shell.material_override = ink
-				shell.scale = Vector3.ONE * FIST_SHELL
-				fist.add_child(shell)
-				holder.add_child(fist)
 		elif kind == "work":
 			holder.add_child(_net())
 		else:
@@ -1469,14 +1440,6 @@ func _act(pose: String) -> void:
 	for i in 2:
 		var arm: Node3D = arms[i]
 		arm.rotation = Vector3.ZERO   # clear the fishing pose's turn (_aim_fist sets the whole basis)
-		var cut: float = hand_low[i] + fish_fist.x if pose.begins_with("fish") else -100.0
-		for mi: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
-			for si in mi.mesh.get_surface_count():
-				var mat := mi.get_surface_override_material(si)
-				if mat == null:
-					mat = mi.material_override
-				if mat is ShaderMaterial:
-					(mat as ShaderMaterial).set_shader_parameter("cut_below", cut)
 		arm.rotation_degrees.x = -float(ACT_ARMS[pose][i][0])   # forward, in front of the body (+z is her front)
 		arm.rotation_degrees.z = -signf(arm.position.x) * float(ACT_ARMS[pose][i][1])
 	var h := []
@@ -1512,11 +1475,6 @@ func _act(pose: String) -> void:
 		var tip := grip + dir * 0.95 + back
 		_span(parts[0], butt, tip)
 		_span(parts[1], tip, Vector3(tip.x, 0.15, tip.z))
-		var across := dir.cross(Vector3.UP).normalized()
-		var up := across.cross(dir).normalized()
-		for i in 2:
-			var c: Vector3 = grip + dir * on[i] + back * 0.5
-			(parts[2 + i] as Node3D).transform = Transform3D(Basis(dir * fish_fist.y, up * fish_fist.z, across * fish_fist.z), c)
 	elif kind == "work":
 		var n: Node3D = parts[0]
 		# hanging from her hands, its top edge in them, leaning a little toward her

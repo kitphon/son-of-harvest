@@ -10,21 +10,6 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
-## 2026-12-11 — Mio's fists closed round the fishing rod
-Agent: Claude Code (claude-opus-5-5) · Commit: this commit
-- Why: the user, on fishing frame 1 facing down and right: her left hand still not quite on the rod, and
-  her right hand looked laid over it, not holding it.
-- Found: the scanned hands are open, flat paddles; even with the fists' middles on the rod's line, at
-  96 x 128 they read as hands resting on a stick.
-- Done: chibi3d_preview.gd `--fish-fist=cut,long,round` (default 0.09, 0.1, 0.09): in the fishing poses
-  the scan's hand below its lowest point + 0.09 is left out (a `cut_below` on the arm parts' shader and
-  ink shell, set per pose, cleared for the others) and a modelled fist (an ellipsoid of her hands' lit
-  skin, f3ac93, long along the rod, with an ink shell) sits round the rod at each fist's point, the
-  wrist overlapping its top so no line crosses it. Only the two front fishing pictures changed.
-- Checked: close renders (ortho 1.5) of both frames: the rod into the near fist and out, its end in the
-  far fist; the four facings at game scale; the net, pole and back pictures unchanged pixel for pixel;
-  `leg_check.py --act` 0 FAIL; `test_art_files`, `test_villagers`, `test_fishing`: `OK (0 failed)`.
-
 ## 2026-12-11 — Mio's fishing rod held in her hands
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, on the fishing pictures: the hands do not hold the rod, it is not in them.
