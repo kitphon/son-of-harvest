@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's fishing and net pictures: clean hair tips, whole sleeves
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user, circling a fishing picture: the hair's tips hide blue and brown pixels (take them out),
+  and the sleeve looks chipped.
+- Found: the hair strands over her left shoulder (x 70-74, rows 63-70) had the jacket's navy (021439,
+  021a3e) and ink pixels between them; with the far arm raised forward the sleeve's dark inside showed
+  as a black hole (rows 65-70) and the upper arm's skin came up inside the sleeve beside it. The same in
+  the net-mending pictures (the arms raised alike).
+- Done: tools/mio_act_touch.py on the front fish/0, fish/1, work/0, work/1 (after the 2-row shift; added
+  to the action pipeline): the hair patch the hair's colour inside with only its outer edge ink; each
+  sleeve column from the hole to the first navy after the skin made sleeve navy (03 1a 3c) down to the
+  hole's lowest row, a lone dark speck between navy too. Changed pixels: hair 21 / 14 / 14 / 16, sleeve
+  31 / 28 / 14 / 28.
+- Checked: before / after zoomed side by side; no dark pixel (other than ink) left in the sleeve box;
+  the sleeve ends on one row with the arm below it; `leg_check.py --act` 0 FAIL; `test_art_files`,
+  `test_villagers`, `test_fishing`: `OK (0 failed)`.
+
 ## 2026-12-11 — Mio's hands in fishing frame 1 as in frame 0
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user (after the modelled fists were reverted at their word): the two frame-1 pictures (down,
