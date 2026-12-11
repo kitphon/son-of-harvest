@@ -10,6 +10,18 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-11 — Mio's hands in fishing frame 1 as in frame 0
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user (after the modelled fists were reverted at their word): the two frame-1 pictures (down,
+  right) should have the hands of the two frame-0 pictures.
+- Done: chibi3d_preview.gd `--fish-dip=y` (default now 0.6, was 0.35): the dipped rod rises 0.6 against
+  frame 0's 0.75, so the arms aimed at its line turn about as in frame 0 (at 0.35 the near hand came
+  up flat over the rod and the far one reached across). Only fish/1 re-rendered (front and back).
+- Checked: the hands zoomed beside frame 0's (0.6 and 0.5 tried; 0.6 the nearest); the other ten action
+  pictures unchanged pixel for pixel; `leg_check.py --act` 0 FAIL; `test_art_files`, `test_villagers`,
+  `test_fishing`: `OK (0 failed)`.
+- Left: the dip between the two frames is smaller now (0.75 to 0.6).
+
 ## 2026-12-11 — Mio's fishing rod held in her hands
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user, on the fishing pictures: the hands do not hold the rod, it is not in them.

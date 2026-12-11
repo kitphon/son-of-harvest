@@ -358,6 +358,9 @@ var props := {}                     # pose name -> the Node3D holding that pose'
 var hand_local := []                # each arm's hand (the lowest point of its mesh) in the arm's space
 var fish_grip := Vector3(-0.10, -0.35, 0.45)   # --fish-grip=x,y,z
 var fish_rod_away := 0.06   # --fish-rod-away=d
+# --fish-dip=y: the rod's rise in the dipped frame (fish1), against 0.75 in fish0; lower than about 0.6
+# the arms turned so far the hands no longer looked like fish0's (the user: fish1's like fish0's)
+var fish_dip := 0.6
 var fist_local := []                # each arm's fist: the middle of its mesh's lowest 0.09, in the arm's space
 const ACT_POSES: Array[String] = ["fish0", "fish1", "work0", "work1", "pole0", "pole1"]
 var towel := false                  # --pose=towel: standing and walking wrapped in a bath towel (the sento's maps)
@@ -412,6 +415,8 @@ func _initialize() -> void:
 			sleeve_flat = Array(a.substr(14).split(",")).map(func(v): return float(v))
 		elif a.begins_with("--hair-back="):
 			hair_back = a.substr(12).to_float()
+		elif a.begins_with("--fish-dip="):
+			fish_dip = a.substr(11).to_float()
 		elif a.begins_with("--fish-rod-away="):
 			fish_rod_away = a.substr(16).to_float()
 		elif a.begins_with("--fish-grip="):
@@ -1459,7 +1464,7 @@ func _act(pose: String) -> void:
 		# out over the water ahead and to her right, the tip up (0) or dipped (1), its grip through both
 		# fists: each arm turned at the shoulder so its fist lands on the rod's line, the right one further
 		# up it (the user: the rod beside her hands, not in them)
-		var dir := Vector3(-0.35, 0.75 if pose == "fish0" else 0.35, 1.0).normalized()
+		var dir := Vector3(-0.35, 0.75 if pose == "fish0" else fish_dip, 1.0).normalized()
 		# the grip out in front of her, toward her right side, between waist and chest (fish_grip: from
 		# the shoulders' middle, +z her front, -x her right)
 		var grip := (_shoulder(0) + _shoulder(1)) * 0.5 + fish_grip
