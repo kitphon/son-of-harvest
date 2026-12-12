@@ -381,6 +381,12 @@ Read it before starting another character in this style. The work log has the de
     lined up on the legs (a held pole pulls scan.py's centring aside), the scan's pole cut away;
     `--pole-arm` / `--pole-fist` render it, `--sleeve-rmin=-1 --sleeve-db=0` give its sleeve the jacket's
     navy. Her `stand` in the ferry moved to the stern's end so the pole goes into the water.
+  - **Arms held out are modelled, never turned (2026-12-12, Mio's tl4 pictures).** The tl4 fish and pole frames
+    went back to turning the standing arms and the user found the pole hand shapeless, the sleeve torn and the
+    fishing wrong. Redone from a Pixal3D model of the pose design: `arm_swap.py` with `ALIGN` (line up on the
+    trouser slice when a held pole sits in the leg parts) and `HELD=1` (the held thing cut by its colour). A
+    two-hand grip in front of the body reads as a smudge at 96 x 128: the rod is held one-handed out to her
+    side (`--fish-arm`, `--fish-dir`), its line one pixel (`tools/mio_line.py`).
   - **Her neck from behind (2026-12-11, the user: longer than from the front).** A grafted head's hair ends
     where graft.py cut it: from behind it hung as a strip narrower than the skull down to the body's collar,
     a neck. Pushing it out sideways stood a flap off her shoulders; a hair shape behind the neck read as a

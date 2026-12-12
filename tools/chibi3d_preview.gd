@@ -383,6 +383,16 @@ var fish_grip := Vector3(-0.10, -0.35, 0.45)   # --fish-grip=x,y,z
 # (Mio's tl4 model, 2026-12-11: her short arms could not both reach a rod laid on a set line, one hand was
 # left open on her belly)
 var fish_hands: Array[float] = []
+# --fish-model=gx,gy,gz,dx,dy,dz,dip: both arms as the model holds them (Mio's arms from a fishing pose model,
+# arm_swap.py, 2026-12-12), not turned; the rod through the fists' middle g (the figure's space) along d, its
+# rise d.y lowered to dip in fish1
+var fish_model: Array[float] = []
+# --fish-arm=f0,t0,y0,f1,t1,y1: in the fish poses arm_R (a modelled arm held out with a closed fist, the pole
+# model's: arm_swap.py) turned like --pole-arm, the rod through --pole-fist out ahead and to her right, tip up
+# (fish0) or dipped (fish1); the left arm hanging (Mio, 2026-12-12: one hand on the rod, the user: the two-hand
+# grip at her waist read wrong)
+var fish_arm: Array[float] = []
+var fish_dir: Array[float] = [-0.35, 0.75, 1.0]   # --fish-dir=x,y,z: the rod's way with --fish-arm (fish1's rise --fish-dip)
 var fish_butt := 0.08
 # --pole-hands=f0,t0,f1,t1,lx,lz: the pole through the right fist (arm_R raised f, turned in t; pole0, pole1),
 # leaning lx to her right and lz forward per unit up, the left arm searched so its fist meets it above the right
@@ -479,6 +489,16 @@ func _initialize() -> void:
 				pole_hands.append(v.to_float())
 		elif a.begins_with("--fish-butt="):
 			fish_butt = a.substr(12).to_float()
+		elif a.begins_with("--fish-dir="):
+			fish_dir.clear()
+			for v in a.substr(11).split(","):
+				fish_dir.append(v.to_float())
+		elif a.begins_with("--fish-arm="):
+			for v in a.substr(11).split(","):
+				fish_arm.append(v.to_float())
+		elif a.begins_with("--fish-model="):
+			for v in a.substr(13).split(","):
+				fish_model.append(v.to_float())
 		elif a.begins_with("--fish-hands="):
 			for v in a.substr(13).split(","):
 				fish_hands.append(v.to_float())
@@ -1480,7 +1500,7 @@ func _act_props() -> void:
 		var kind := pose.substr(0, pose.length() - 1)
 		if kind == "fish":
 			holder.add_child(_part(_cyl(0.012, 0.02, 1.0), ROD))
-			var line := _part(_cyl(0.004, 0.004, 1.0), LINE)
+			var line := _part(_cyl(0.012, 0.012, 1.0), LINE)   # thick enough for one screen pixel (0.004 vanished in the 96 x 128 picture)
 			line.name = "line"
 			holder.add_child(line)
 		elif kind == "work":
@@ -1534,6 +1554,14 @@ func _act(pose: String) -> void:
 		if pose.begins_with("fish") and fish_hands.size() == 8:
 			var fh := 4 * int(pose.substr(4)) + 2 * i
 			ang = [fish_hands[fh], fish_hands[fh + 1]]
+		if pose.begins_with("fish") and fish_model.size() == 7:
+			ang = [0.0, 0.0]
+		if pose.begins_with("fish") and fish_arm.size() == 6:
+			if i == 1:
+				var fk := 3 * int(pose.substr(4))
+				ang = [fish_arm[fk], fish_arm[fk + 1], fish_arm[fk + 2]]
+			else:
+				ang = [0.0, 0.0]
 		if i == 1 and pose.begins_with("pole") and pole_hands.size() == 6:
 			var ph := 2 * int(pose.substr(4))
 			ang = [pole_hands[ph], pole_hands[ph + 1]]
@@ -1559,7 +1587,28 @@ func _act(pose: String) -> void:
 	holder.transform = Transform3D.IDENTITY
 	var kind := pose.substr(0, pose.length() - 1)
 	var parts := holder.get_children()
-	if kind == "fish" and fish_hands.size() == 8:
+	if kind == "fish" and fish_arm.size() == 6:
+		var ta := Transform3D.IDENTITY
+		var na: Node = arms[1]
+		while na != null and na != fig:
+			ta = (na as Node3D).transform * ta
+			na = na.get_parent()
+		var ga: Vector3 = ta * pole_fist
+		var da := Vector3(fish_dir[0], fish_dir[1] if pose == "fish0" else fish_dip, fish_dir[2]).normalized()
+		var butta: Vector3 = ga - da * fish_butt
+		var tipa: Vector3 = ga + da * (fish_dir[3] if fish_dir.size() > 3 else 1.05)   # --fish-dir's 4th: the rod's length past the fist
+		_span(parts[0], butta, tipa)
+		_span(parts[1], tipa, Vector3(tipa.x, 0.15, tipa.z))
+	elif kind == "fish" and fish_model.size() == 7:
+		var g := Vector3(fish_model[0], fish_model[1], fish_model[2])
+		var dm := Vector3(fish_model[3], fish_model[4] if pose == "fish0" else fish_model[6], fish_model[5]).normalized()
+		var eye3 := Vector3(sin(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)), sin(deg_to_rad(PITCH)), cos(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)))
+		var back3 := -(fig.basis.inverse() * eye3).normalized() * fish_rod_away
+		var butt3: Vector3 = g - dm * fish_butt + back3
+		var tip3: Vector3 = g + dm * 0.95 + back3
+		_span(parts[0], butt3, tip3)
+		_span(parts[1], tip3, Vector3(tip3.x, 0.15, tip3.z))
+	elif kind == "fish" and fish_hands.size() == 8:
 		var eye2 := Vector3(sin(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)), sin(deg_to_rad(PITCH)), cos(deg_to_rad(YAW)) * cos(deg_to_rad(PITCH)))
 		var back2 := -(fig.basis.inverse() * eye2).normalized() * fish_rod_away
 		var f1: Vector3 = h[1]

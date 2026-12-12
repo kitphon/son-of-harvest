@@ -112,6 +112,10 @@ def by_eyes(img):
     # the face's own eyes only (in the pole frames the dark fist on the pole, left of the face, was taken
     # for one): the leftmost of those between columns 26 and 60
     cands = sorted((t for t in r[1] if 26 <= t[1] <= 60), key=lambda t: t[1])
+    if not cands:
+        # none found (the fishing arm's dark sleeve across the face's side, 2026-12-12): the head is the same
+        # model in the same place in every frame, so the reference's own place
+        return 0, 0
     near = cands[0]
     if near[1] > 41:
         # only the far eye found (the near one's iris ran into the hair): the near one where it lies from
@@ -120,8 +124,10 @@ def by_eyes(img):
     return int(round(near[1] - REF_NEAR[0])), int(round(near[2] - REF_NEAR[1]))
 
 
-def redraw(img, shine2, mouth, ref=None, eyes_at=False, grow=0):
-    if eyes_at:
+def redraw(img, shine2, mouth, ref=None, eyes_at=False, grow=0, shift=None):
+    if shift is not None:   # --shift=dx,dy: given (the idle frame's own, for frames with its very head)
+        dx, dy = shift
+    elif eyes_at:
         dx, dy = by_eyes(img)
     elif ref is not None:
         dx, dy = matched(img, ref)
@@ -181,8 +187,9 @@ def main(argv):
         poses = [path for _, path in [("fish0", "fish/0"), ("fish1", "fish/1"), ("work0", "work/0"), ("work1", "work/1"), ("pole0", "pole/0"), ("pole1", "pole/1")]]
     for pose in poses:
         im = Image.open(os.path.join(src, "front", pose + ".png")).convert("RGBA")
+        sh = next((tuple(int(v) for v in a.split("=")[1].split(",")) for a in argv if a.startswith("--shift=")), None)
         print(pose, redraw(im, shine2, mouth, ref, "--eyes-at" in argv,
-                           next((int(a.split("=")[1]) for a in argv if a.startswith("--grow=")), 0)))
+                           next((int(a.split("=")[1]) for a in argv if a.startswith("--grow=")), 0), sh))
         os.makedirs(os.path.dirname(os.path.join(dst, "front", pose + ".png")), exist_ok=True)
         im.save(os.path.join(dst, "front", pose + ".png"))
     if os.path.abspath(src) != os.path.abspath(dst):

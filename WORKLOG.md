@@ -10,6 +10,34 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-12 — Mio's fishing and ferry pole pictures redone from a modelled arm
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the fishing pose is wrong; the pole pictures are very poor, the hand has no shape and the
+  sleeve looks torn and misshapen. Cause: in the tl4 pictures both were the standing arms turned at the
+  shoulder (the rigid turn tears the sleeve; the hands bent to a two-hand grip at her crotch), the very way
+  docs/CHIBI3D.md had already ruled out for the pole.
+- Done: Pixal3D (high settings) of the pole design (views/mio_front_pole_2075927083.png, from the same front as
+  tl4) and of a new two-hand fishing design (views/mio_front_fish_41200.png; two seeds). The pole model's arms
+  and sleeve match its design; its right arm goes on the tl4 model by arm_swap.py, now with ALIGN (line up on
+  the trouser slice: the pole stood in scan.py's leg parts), HELD (the held thing cut by its texture colour:
+  brown cane, bamboo green, the pose model's dark hair), FRONT and ROD (not used in the end), MAXY. Pole frames:
+  the arm as modelled (frame 1 turned 12 degrees, from behind swung 35 out), the pole through the modelled
+  fist. Fishing: the two-hand model's crossed forearms read as a smudge over her chest at 96 x 128 (tried and
+  dropped), so the same modelled arm holds the rod one-handed, a little forward, the rod up and out ahead to her
+  right, the line hanging: chibi3d_preview.gd `--fish-arm`, `--fish-dir` (with length), `--fish-model` (the
+  two-hand try), the line 0.012 thick (0.004 vanished); tools/mio_line.py leaves the line one light pixel (its
+  outline cleared, only along pale runs 8 rows long: the first try holed her eyes). mio_face.py `--shift` (the
+  idle frame's own, these frames have its very head; eye matching found none or the wrong one) and a fallback;
+  build/mio_pole/touch.py the last navy specks (under the fist, on the pole, a scrap under the sleeve).
+  ComfyUI stopped answering during the second pole seed (not restarted).
+- Checked: every frame in its four facings and zoomed on the hands, sleeves and faces; cuff_line --check 0;
+  strays 0, loose ink 0; leg_check --act flags only the line's foot in front fish/0, fish/1 (a one-pixel line
+  by design), sprite_spikes the same line; `test_art_files`, `test_villagers`, `test_view2d`, `test_fishing`:
+  `OK (0 failed)`; headless river@mio 0 error lines; windowed exit 0; in game river@14,3 at 7:00 (fishing) and
+  river@13,4 at 9:38 (poling in the boat).
+- Left / next: the net (work) frames still have the turned arms; the second pole seed; the tl4 model itself
+  57% off the design (the user's call).
+
 ## 2026-12-12 — Mio's legs: the blue teeth of the hems taken out; the cuff check counts them
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: blue pixels still stuck on her legs after the last fix, and why the rule let them through.
