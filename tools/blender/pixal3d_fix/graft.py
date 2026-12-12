@@ -78,6 +78,8 @@ def obi(ob):
     # OBI_ZMAX: only below this height (a yellow hair tie up on the head was taken for the obi: Mio's fishing
     # body, 2026-12-12, scaled to 0.73)
     m &= cent[:, 2] < float(os.environ.get("OBI_ZMAX", "9"))
+    # OBI_XMAX: only this near the middle line (a golden bamboo pole held at the side read as obi)
+    m &= np.abs(cent[:, 0] - np.median(cent[:, 0])) < float(os.environ.get("OBI_XMAX", "9"))
     c = (cent[m] * area[m, None]).sum(0) / area[m].sum()
     n = (nrm[m] * area[m, None]).sum(0)
     return c, math.atan2(n[0], -n[1]), int(m.sum())
@@ -90,13 +92,18 @@ def chin(ob, cx, oz):
     cent = np.array([p.center[:] for p in ob.data.polygons])
     nrm = np.array([p.normal[:] for p in ob.data.polygons])
     m = (col[:, 0] > 0.5) & (col[:, 0] > col[:, 2] + 0.15) & (np.abs(cent[:, 0] - cx) < 0.1) & (nrm[:, 1] < -0.3)
-    m &= (cent[:, 2] > oz + 0.2) & (cent[:, 2] < oz + 0.9)
+    # CHIN_FROM: how far above the obi the chin is looked for (a fist held in front of the chest was taken
+    # for the chin: Mio's pole body, 2026-12-12, scaled 1.27 and cut at the obi)
+    m &= (cent[:, 2] > oz + float(os.environ.get("CHIN_FROM", "0.2"))) & (cent[:, 2] < oz + 0.9)
     return float(np.percentile(cent[m, 2], 2))
 
 
 def slice_mid(ob):
     co = np.array([v.co[:] for v in ob.data.vertices])
     m = (co[:, 2] > 0.3) & (co[:, 2] < 0.6)
+    # SLICE_XMIN: leave out what lies further left (a pole held at her right side in the legs' slice moved
+    # the body 0.25 back under the head: Mio's pole body, 2026-12-12)
+    m &= co[:, 0] > float(os.environ.get("SLICE_XMIN", "-9"))
     return Vector(((co[m, 0].min() + co[m, 0].max()) / 2, (co[m, 1].min() + co[m, 1].max()) / 2, 0.0))
 
 
@@ -121,6 +128,10 @@ body.data.update()
 # its chin 1.49), so a cut at the collar ran through the jaw
 hk, bk = chin(head, hc[0], hc[2]), chin(body, bc[0] * s, hc[2])
 s2 = hk / bk
+if os.environ.get("BY_OBI"):
+    # BY_OBI=1: scaled by the obi's height alone (a posed body's hands in front of the chest fool the chin
+    # search; the obi does not move with the arms: Mio's fishing and pole bodies, 2026-12-12)
+    s2 = 1.0
 body.data.transform(Matrix.Scale(s2, 4))
 body.data.update()
 d = slice_mid(head) - slice_mid(body)
