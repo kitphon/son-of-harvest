@@ -329,6 +329,11 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   either side, their slope and bend kept), never a flat or straight run of pixels set across it. Check it by
   looking at the fixed stretch zoomed in beside its neighbours, and measure that the edge's rows change as
   smoothly through it as they do on either side.
+- A thing held never passes through the body (the user's rule, 2026-12-12, after Mio's ferry pole ran through
+  her head): a pole, rod or tool in a character's hands lies clear of the head, body and legs in every frame and
+  facing, crossing only the hand that grips it, with a gap of a pixel or more beside the head. Measure it, don't
+  judge it by eye: `python -I tools/pole_clear.py <pictures>` must print OK (the held thing over the figure's own
+  pixels by part, and its gap to the head).
 - No skin may show through the clothes (the user's rule, 2026-12-10, a picture of Mio's trouser cuffs with
   her shins pushed up into them): where cloth ends over skin (a cuff, a hem, a sleeve, a collar) the
   cloth's edge is one clean unbroken line and the skin starts below it, never a skin pixel above the

@@ -3,6 +3,12 @@
 Newest first. Format per entry:
 
 ```
+## 2026-12-12 — Mio's ferry pole clear of her head
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user: the pole held against her side ran through her head, and why had it passed. It had: the checks compared the frames with the standing frame off the pole and measured legs and colours, never the held pole against the figure. New tools/pole_clear.py measures it (the pole's pixels over the figure's own, by head, body and legs, and the gap to the head): the installed frames crossed the head by 3-50 pixels in all four. Leaning the pole out far enough to clear her big head sent it through her feet, so her right arm is swung out 22 degrees, low (--pole-arm with --act-still now turns that one arm), the pole near upright through her hand (--pole-lean0=-0.12,0.05, --pole-lean=-0.22,-0.2 for the push), and redrawn as one straight clean line (tools/pole_redraw.py: the renderer's pole had a wobbly edge); leftover crumbs, a grey speck on the jacket and two outline spikes cleaned.
+- Checked: pole_clear OK in all four frames (over head 0, body 0, legs 0; gaps to the head 7, 5, 2, 11 px); cuff_line --check 0 faults; strays 0 / inner 0; spikes none on the pole frames; the four facings zoomed; test_art_files, test_villagers, test_view2d, test_fishing: OK (0 failed); headless river@mio 0 error lines; windowed run exit 0, a game frame of her poling at 9:40. Rule added to AGENTS.md.
+- Left / next: the fishing fists higher than the design (asked); the net frames; the tl4 model against the design.
+
 ## 2026-12-12 — Mio's pole frames checked against her standing frame: arms as long, no gaps
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user asked whether the poses had been checked against the design and the model before the fixes. Checked by measure: the pole frames (the tl4 model with no arm moved) differed from the standing frame by 200-250 pixels off the pole: the arms shorter (the standing render's --arm-stretch=0.13,-0.34,0.06 left out) and the sleeves drawn with the raised-arm settings (act_args' sleeve flags). Re-rendered with the standing frame's own settings (build/mio_verify/pole_render.sh; the pole through the stretched hand, --pole-fist=-0.083,-0.654,0.024): 2-5 pixels differ from the standing frame off the pole. The tiny outlined gaps between the pole and the trousers filled (tools/mio_pole_gaps.py), and a cuff-blue block they left beside the pole given the trousers' colour from above.
