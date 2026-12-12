@@ -3,7 +3,7 @@ pole ran through her head and then behind it). Over the rows of the head (from t
 height) along the pole's line, fitted through its wood: the wood must show in every row (not hidden behind the
 head), and between the pole's outline and the head there must be a gap of background (at least 1 pixel) on the
 side toward the head. Prints per picture the rows hidden, the rows touching and the smallest gap; OK only when
-none is hidden or touching. Usage: pole_clear.py <dir with front/back/pole/{0,1}.png>"""
+none is hidden or touching (above the grip: the hand and sleeve on the pole are left out). Usage: pole_clear.py <dir with front/back/pole/{0,1}.png>"""
 import sys
 import numpy as np
 from PIL import Image
@@ -22,7 +22,17 @@ for side in ('front', 'back'):
         top = int(np.nonzero(cnt >= 6)[0][0]); bot = int(fy.max()); H = bot - top
         mid = np.nonzero(al[top + H // 4])[0].mean()       # the head's middle column
         hidden = touch = 0; gap = 99
-        for y in range(top, top + int(0.42 * H)):
+        # the grip: the first row with the hand's skin on the pole's far side from the head (the fist wraps
+        # it); the rows from 3 above it down are the hand and sleeve on the pole, not the head (from behind,
+        # Mio's grip sits at her ear's height: the sleeve meeting the pole read as touching the head)
+        skin = al & (r > 200) & (g > 120) & (b > 100) & (r - b > 40)
+        end = top + int(0.42 * H)
+        for y in range(top, end):
+            x = int(round(k * y + c0)); away = -1 if mid > x else 1
+            xs = [x + away * d for d in range(1, 5) if 0 <= x + away * d < p.shape[1]]
+            if any(skin[y, xx] for xx in xs):
+                end = min(end, y - 3); break
+        for y in range(top, end):
             if y < wy.min() or y > wy.max():
                 continue
             x = int(round(k * y + c0))

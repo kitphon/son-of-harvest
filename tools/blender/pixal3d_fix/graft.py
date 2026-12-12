@@ -137,6 +137,15 @@ body.data.update()
 d = slice_mid(head) - slice_mid(body)
 body.data.transform(Matrix.Translation(d))
 body.data.update()
+# SHEAR_Y=k[,z0]: the body above z0 (0.6) moved toward the front by k per unit up, so its back lines up
+# under the head scan's (Mio's pole body leaned back from the hips: its back 0.06 behind at the obi and 0.1
+# at the chest, the standing head left forward of it read as a hunch, the user 2026-12-12)
+if os.environ.get("SHEAR_Y"):
+    _k, _z0 = (list(map(float, os.environ["SHEAR_Y"].split(","))) + [0.6])[:2]
+    for v in body.data.vertices:
+        if v.co.z > _z0:
+            v.co.y -= _k * (v.co.z - _z0)
+    body.data.update()
 NECK = float(os.environ.get("NECK", "0")) or hk - 0.02 + float(os.environ.get("NECK_UP", "0"))
 print("chin head %.3f body %.3f; body turned %.1f, scaled %.3f, moved (%.3f, %.3f); cut at %.3f"
       % (hk, bk, math.degrees(ha - ba), s * s2, d.x, d.y, NECK))

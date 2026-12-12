@@ -332,8 +332,10 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
 - A thing held never passes through the body (the user's rule, 2026-12-12, after Mio's ferry pole ran through
   her head): a pole, rod or tool in a character's hands lies clear of the head, body and legs in every frame and
   facing, crossing only the hand that grips it, with a gap of a pixel or more beside the head. Measure it, don't
-  judge it by eye: `python -I tools/pole_clear.py <pictures>` must print OK (the held thing over the figure's own
-  pixels by part, and its gap to the head).
+  judge it by eye: `python -I tools/pole_clear.py <dir with front/back/pole>` must print OK (over the head's rows
+  down to the grip, no row where the pole is hidden behind the head or touches it, and the gap). It is held the
+  same way in every facing (the user, 2026-12-12, after a pole upright from the front leaned far out from behind):
+  one lean in 3D, out to the side, not toward or away from the camera, which reads differently front and back.
 - No skin may show through the clothes (the user's rule, 2026-12-10, a picture of Mio's trouser cuffs with
   her shins pushed up into them): where cloth ends over skin (a cuff, a hem, a sleeve, a collar) the
   cloth's edge is one clean unbroken line and the skin starts below it, never a skin pixel above the

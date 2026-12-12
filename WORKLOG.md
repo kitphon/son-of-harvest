@@ -3,12 +3,18 @@
 Newest first. Format per entry:
 
 ```
-## 2026-12-12 — Mio's ferry pole held out at the waist (**In progress**)
+## YYYY-MM-DD — <title>
+Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
+- Done: what changed.
+- Checked: how it was verified (test output, screenshot, pixel values).
+- Left / next: what is still open.
+```
+
+## 2026-12-12 — Mio's ferry pole held out at the waist, upright the same way in every facing
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
-- Done: the user: the grip is wrong, the pole too close, the holding sleeve not physical. A design with the pole drawn in her fist at the obi, a head's width out from her, the sleeve hanging from the forearm (mio6300_polewaist_59304, Qwen-Image-Edit), Pixal3D two seeds (pw1, pw2; both as drawn), pw2 used. graft.py: BY_OBI (scaled by the obi alone: a fist before the chest was taken for the chin and scaled the body 1.27, which had also put the fishing fists up under the chin), OBI_XMAX (the golden pole read as obi), CHIN_FROM, SLICE_XMIN (the pole in the legs' slice moved the body 0.25 back). The pose model's own hair, its hair tie, a stray piece behind the back and the modelled pole cut; the figure moved onto the standing model's feet (the scan had centred its box with the pole); the jacket toned with a looser navy mask (clean.py NAVY_LOOSE; the strict one left light streaks). tools/pole_clear.py rewritten to measure each picture itself: a pole hidden behind the head or touching it fails (the old check, against the standing frame, passed a pole that ran behind her face).
-- Checked: the front frames: the fist closed on the pole, the pole 11-12 px clear of the head, the sleeve hanging (pole_clear: hidden 0, touching 0). The back frames fail: from behind, her hand sits beside her head, so the pole touches the back of her head for 4-7 rows above the hand (pole_clear FAIL 2). Nothing installed; the game still has commit b4b7045's pole frames.
-- Rechecked at the user's word (a leg broken): it was. Moving the scanned model onto the standing feet left each leg's own coordinates unmoved, and the renderer picks a modelled foot's side from them: both legs read as the left, both sandals were drawn under one leg and the other had none. Fixed at the root: the modelled pole cut from the grafted model before the scan (pole_axis on raw.glb, LOWCUT_X), so the scan centres the figure itself and nothing is moved; the pole's axis carried over by the hand's place before and after. leg_check now: both legs and feet in all four frames, one cuff notch each (left for the finishing pass); pole_clear: the front frames clear (gap 8 px), the back frames still touching the back of the head above the hand (6-11 rows).
-- Left / next: the back frames (an arm held further out, or the user's call), then finish, check and install.
+- Done: the user: the grip wrong, the pole too close, the holding sleeve not physical; then (on the first frames from the new model) a leg broken, she looked hunched, and the pole stood at another angle from behind than from the front. A design with the pole in her fist at the obi, a head's width out, the sleeve hanging (mio6300_polewaist_59304, Qwen-Image-Edit), Pixal3D pw2, the standing model tl4's head grafted on by the obi (graft.py BY_OBI, OBI_XMAX, CHIN_FROM, SLICE_XMIN). The broken leg: moving the scanned model onto the standing feet left each leg's own coordinates unmoved, so the renderer drew both sandals under one leg; now the modelled pole is cut before the scan (pole_axis.py LOWCUT_X) and the scan centres the figure itself. The hunch: the pose body leaned back from the hips, its back 0.06 behind the standing body's at the obi and 0.1 at the chest, the standing head left forward of it; graft.py SHEAR_Y=0.125 lines its back up (measured slice by slice against tl4: 0.068/0.048/0.020/0.045 to 0.055/0.037/0.016/0.047), and the face-to-collar and face-to-obi spacing in the picture is now the standing frame's (16 and 28 px). That lean had also tilted the modelled pole toward the camera (dy/dz 0.10, now 0.016), which is why it read upright from the front and leaned far out from behind: the pole is now one lean in 3D, out to her side (9-11 degrees), mirrored the same in front and back. Her model held the fist in front of her chest, so from behind the pole hid behind her head; the arm is swung 50 degrees out about the upright (--pole-arm yaw: the sleeve still hangs straight down), the fist at her side as the design draws it. Tried and dropped: the standing scan's collar across the middle (no change in the picture) and lowering the shoulders (the obi tilted, the shoulder line broke). Finished by build/mio_g_pw2/fin.sh: the gaps, the pole redrawn, the jacket toned to the standing frame's, moved onto its place (measured on head and legs), the head above the collar copied from the standing frame (new tools/mio_face_from_idle.py: the face drawn again had a stray highlight and a harsher brow; the tone step had lifted hair strands into light specks), the hands toned to its peach (the pose model's were salmon), spikes and strays (the one skin pixel of the hand seen from behind kept). pole_clear.py stops at the grip (the sleeve on the pole from behind was counted as touching the head); it still fails the pole hidden behind her head and the pole touching it.
+- Checked: pole_clear OK (gap 9 px front, 3 px back); leg_check no FAIL; cuff_line 0 faults; strays 0; spikes 0; the head above the collar identical to the standing frame in front (0 pixels differ) and from behind but for the 4 columns beside the pole; the four facings side by side with the standing frames (jacket, collar, foot line); zoomed: the fist closed over the pole, the forearm whole to the shoulder (a first face copy had wiped it, caught on the zoom and fixed), the hanging hands, the legs and feet. test_art_files, test_villagers, test_view2d, test_fishing OK; headless `--demo --map=river@ferry --time=9:30` no errors; windowed `--demo --map=river@13,4 --time=9:38 --weather=sunny` exit 0, the frame shows her poling with the new pictures.
+- Left / next: the fishing fists still sit higher than the design (asked, no answer); Mio's net frames; the tl4 model against its design.
 
 ## 2026-12-12 — Mio's ferry pole clear of her head
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
@@ -39,13 +45,6 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user turned down the last pictures (fishing still wrong, the pole sleeve torn at the swapped arm's seam) and picked the game's fishing pose (both fists together on the grip, the rod upright, the line hanging in front) and a whole new model for the pole. Her 6300 design front edited with Qwen-Image-Edit (nothing in the hands): fists together at the top of the obi (mio6300_fishside_54301; the chest-high fists of 51300 hid her chin and mouth in the game's view) and the right arm held out in a fist (mio6300_polegripw_53300, from a widened canvas so the fist stays in). Pixal3D two seeds each; the models checked against the designs side by side (fists, sleeves, hair, clothes all as drawn; fs1 had red specks on the back, pg2 kept), fs2 and pg1 used. tl4's head grafted on at the neck (graft.py; new OBI_ZMAX: fs2's yellow hair tie was taken for the obi and scaled the body to 0.73), scanned with tl4's settings, the body scan's leftover cane, bamboo and long hair cut, its brighter jacket blue toned to the head model's navy (build/mio_poleg/clean.py). The renderer's new --act-still keeps both arms as modelled; --pole-lean leans the pole for the push frame. The rod through her fists, upright and out to her left; the pole in her out-held fist. Finished by the usual act steps (face redrawn: shift 0,4 fishing, 1,3 pole, where each grafted head sits), mio_line, the install pass.
 - Checked: cuff_line --check 0 faults; sprite_strays 0, inner 0; leg_check --act flags only the fishing line's foot in front fish/0 and fish/1 ("nub under", by design), sprite_spikes the same line; the four facings of every frame on a sheet, faces and hands zoomed beside the idle frame. test_art_files, test_villagers, test_view2d, test_fishing: OK (0 failed). Headless river@mio 0 error lines; windowed run exit 0; game frames of her fishing on the bank at 7:00 and poling the boat at 9:40.
 - Left / next: the net frames still turn the arms; Mio's tl4 model against the design (the user's call).
-
-## YYYY-MM-DD — <title>
-Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
-- Done: what changed.
-- Checked: how it was verified (test output, screenshot, pixel values).
-- Left / next: what is still open.
-```
 
 ## 2026-12-12 — Mio's fishing and ferry pole pictures redone from a modelled arm
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
@@ -7230,7 +7229,6 @@ Agent: Claude Code (claude-haiku-5-5) · Commit: this commit
   a moment when a sheet sits over the boat would confirm it. Land props that draw now above the
   mist (dye cloth, festival, forage, cradle) sit on dry ground, where no mist lies.
 
-
 ## 2026-11-11 — The farm's rice plots make morning mist
 Agent: Claude Code (claude-sonnet-5-5) · Commit: this commit
 - Done: planted rice in the farm field (any crop with holds_water in FarmGrid, at any growth) now counts as paddy
@@ -7245,7 +7243,6 @@ Agent: Claude Code (claude-sonnet-5-5) · Commit: this commit
   farmhouse) and through main_2d.tscn (a soft pink-white patch over the rice plots); summer shows it
   only faintly (summer paddy share 0.35, by design).
 - Left / next: the flat view's props still draw over the mist (another task).
-
 
 ## 2026-11-11 — Dish icons set apart by what is in them, not only by colour
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
@@ -14556,7 +14553,6 @@ Agent: Claude Code (claude-opus-5-5) · Commit: this commit
   runs (title, `--demo`, town, mine 3, kaminoda, minamino, sakurazaka) print no errors or
   warnings.
 - Left / next: milestone 10, the .exe build once the export templates are installed.
-
 
 ## 2026-11-02 — Forage talk from the villagers with hearts
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
