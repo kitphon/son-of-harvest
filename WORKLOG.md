@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-12 — Mio's cuffs: no trouser pixels in the skin of her legs
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user's picture of the new sprites: trouser pixels inside the skin of her legs, against the rule
+  (no skin through the clothes, one clean cuff edge; no stray colours). tools/leg_check.py had passed them.
+- Done: new tools/cuff_line.py: per shin, the cuff's lower edge one straight line (the median of its columns'
+  lowest cloth row); cloth below it takes the skin's colour beside it, skin under cloth above it the cloth's;
+  lilac and pale pinks along the cuffs (the cloth's blue mixed into the skin) the cloth's or the skin's; the
+  net's beige never taken for skin. `--check` counts what the rule forbids: cloth below skin in a column, skin
+  between cloth in a row, lilac or pale pinks. Added to build/mio_tl4/all.sh.
+- Also found on the user's word (the model not following the rules): the tl4 model was never cross-checked
+  against the design before it was patched; measured now (build/mio_face/regions.py, eye-aligned regions):
+  57% of the design's pixels differ raw, 53% patched. Reported; the user to decide on a re-generation.
+- Checked: cuff_line --check: 53 faults before, 0 after over the 30; leg_check and --act: 0 fails;
+  sprite_strays --dry: 0 strays, 0 loose ink; sprite_spikes --dry: 0; all 30 legs zoomed; `test_art_files`,
+  `test_villagers`, `test_view2d`: `OK (0 failed)`; headless river@mio: 0 error lines; windowed: exit 0.
+- Left / next: the model's re-generation (the user's call); the same cuff check on the other villagers.
+
 ## 2026-12-12 — Mio remade from a new 3D model (idle, walk, fishing, net, pole)
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user found Mio's pictures low quality, "cut and pasted", and asked to start again from 3D at high
