@@ -10,6 +10,23 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-12 — Mio's cuffs follow the hem's curve; the user's rule that a pixel fix follows the shape around it
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: the cut of the last fix was too straight; a fix must read the pixels beside it and, where
+  the edge there curves (a cuff's hem), curve on to meet it, never a blunt straight row. Added to AGENTS.md
+  (How the user wants the work done) and to memory.
+- Done: tools/cuff_line.py now reads each cuff's own lower edge (the end of the trouser run from above) over
+  the shin and three columns either side (the same leg only); a column off its neighbours' median by more
+  than a row, or a lone notch / tooth, gets the edge carried on from the good columns either side (between
+  them in a line, at an end along their slope). Cloth below it takes the skin's colour beside it; skin and the
+  jacket-like navy (2d345e) above it the trousers'; that navy left against the skin below the cuffs the skin's.
+  Run on the pictures from before the straight-row fix (build/mio_tl4b/inst2).
+- Checked: cuff_line --check 0 faults over the 30; hems dead flat over a shin: 8 of 95 (34 of 92 with the
+  straight row, 5 of 93 before any fix); leg_check and --act 0 fails; strays 0, loose ink 0, spikes 0;
+  before / straight / curve zoom sheet looked at; `test_art_files`, `test_villagers`, `test_view2d`:
+  `OK (0 failed)`; headless river@mio 0 error lines; windowed exit 0.
+- Left / next: the model's re-generation (the user's call); the cuff check on the other villagers.
+
 ## 2026-12-12 — Mio's cuffs: no trouser pixels in the skin of her legs
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user's picture of the new sprites: trouser pixels inside the skin of her legs, against the rule

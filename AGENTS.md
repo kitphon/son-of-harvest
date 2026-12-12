@@ -322,6 +322,13 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   numbered on a zoom, and fix them with the region's own colour from beside them (not by deleting, which
   leaves holes) unless the user says otherwise. Never call a picture "all fixed" from one narrow check; say
   what the check covered.
+- A pixel fix follows the shape around it, never a ruler (the user's rule, 2026-12-12, after Mio's trouser cuffs
+  were cut to one straight row): before recolouring or cutting pixels, read what the neighbouring pixels are
+  and the line they make (a cuff's hem, a sleeve's edge, an outline). Where that line curves, the fixed part
+  curves on with it and meets it smoothly (the edge in the fixed columns carried on from the good columns
+  either side, their slope and bend kept), never a flat or straight run of pixels set across it. Check it by
+  looking at the fixed stretch zoomed in beside its neighbours, and measure that the edge's rows change as
+  smoothly through it as they do on either side.
 - No skin may show through the clothes (the user's rule, 2026-12-10, a picture of Mio's trouser cuffs with
   her shins pushed up into them): where cloth ends over skin (a cuff, a hem, a sleeve, a collar) the
   cloth's edge is one clean unbroken line and the skin starts below it, never a skin pixel above the

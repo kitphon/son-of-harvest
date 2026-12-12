@@ -1,10 +1,12 @@
-"""Each trouser cuff's lower edge one clean straight line over the bare shin (the user's rule, 2026-12-10, and
+"""Each trouser cuff's lower edge one clean line over the bare shin, following the hem's own curve (the user's rule, 2026-12-10, and
 their picture of Mio's tl4 sprites, 2026-12-12: trouser pixels hanging into the skin of her legs).
 
 For every shin (bare skin below row 104, one connected piece per leg), the columns it fills in its top rows
-are its span. In each of them the cuff's lowest cloth pixel (blue over red) is read; the edge is their
-median row. Below the edge, cloth pixels in the span take the skin's colour from beside them (left, right,
-then below); at or above it, skin pixels under cloth in that column take the cloth's colour from beside them.
+are its span. In each of them and three columns either side the cuff's own lower edge is read (the end of
+the cloth run from above); a column off its neighbours by more than a row gets the edge carried on from the
+good columns either side, so the hem keeps its curve (the user's rule, 2026-12-12: a fix follows the shape
+around it, never a straight row). Below the edge, cloth pixels in the span take the skin's colour from beside
+them (left, right, then below); at or above it, skin pixels under cloth take the cloth's colour beside them.
 First, lilac and pale pinks along a cuff (the cloth's blue mixed into the skin) take the cloth's colour from
 beside them in the row, else the skin's.
 The ink outline is never changed.
@@ -24,6 +26,12 @@ def skin(q):
     # red well over green too: the net's beige (red only a little over green) is not skin
     # and green not under blue: a lilac pink at a cuff's corner (the cloth's blue mixed in) is not skin
     return q[3] and q[0] > 170 and q[0] > q[2] + 30 and q[1] > 110 and q[0] > q[1] + 30 and q[1] >= q[2] - 5
+
+
+def trouser(q):
+    # the trousers' own grey-blue and its shades (green over 0.6 of blue); a jacket-like navy below the cuff
+    # (green under that, 2d345e) is a stray line between the hem and the skin, not the hem
+    return cloth(q) and q[1] > 0.6 * q[2]
 
 
 def lilac(q):
@@ -66,6 +74,61 @@ def near(p, x, y, test, order):
     return None
 
 
+def run_bottom(p, x, top):
+    """The cuff's own lower edge in column x: the last row of the cloth run met going down from row 96 (a
+    cloth pixel after skin below it is a stray, not the cuff)."""
+    y, last = 96, None
+    while y < min(128, top + 9):
+        if trouser(p[x, y]):
+            last = y
+        elif last is not None:
+            break
+        y += 1
+    return last
+
+
+def curve(low):
+    """The edge each column should have: a column off the median of its neighbours (two each side) by more
+    than a row is a fault; its edge is carried on from the good columns either side (straight between the
+    nearest good one on each side, or on along the two nearest good ones' slope at an end), so the hem keeps
+    the bend it has around the fault (the user's rule, 2026-12-12: never a flat row cut across a curve)."""
+    xs = sorted(low)
+    good = {}
+    for x in xs:
+        nb = [low[c] for c in range(x - 2, x + 3) if c != x and c in low]
+        if not nb:
+            good[x] = low[x]
+            continue
+        nb.sort()
+        med = nb[len(nb) // 2] if len(nb) % 2 else (nb[len(nb) // 2 - 1] + nb[len(nb) // 2]) / 2.0
+        # a lone column: above both its neighbours or below both (a one-column notch or tooth)
+        lone = (x - 1 in low and x + 1 in low and
+                ((low[x] < low[x - 1] and low[x] < low[x + 1]) or (low[x] > low[x - 1] and low[x] > low[x + 1])))
+        if abs(low[x] - med) <= 1 and not lone:
+            good[x] = low[x]
+    if len(good) < 2:
+        return dict(low)
+    gx = sorted(good)
+    out = {}
+    for x in xs:
+        if x in good:
+            out[x] = good[x]
+            continue
+        left = [g for g in gx if g < x]
+        right = [g for g in gx if g > x]
+        if left and right:
+            l, r = left[-1], right[0]
+            out[x] = int(round(good[l] + (good[r] - good[l]) * (x - l) / float(r - l)))
+        else:
+            two = (left[-2:] if left else right[:2])
+            if len(two) < 2:
+                out[x] = good[two[0]]
+            else:
+                g0, g1 = two
+                out[x] = int(round(good[g1] + (good[g1] - good[g0]) * (x - g1) / float(g1 - g0)))
+    return out
+
+
 def fix(p):
     moved = []
     worst = 0
@@ -82,40 +145,57 @@ def fix(p):
     for comp in shins(p):
         top = min(y for _, y in comp)
         span = sorted({x for x, y in comp if y <= top + 3})
-        low = {}
-        for x in span:
-            ys = [y for y in range(96, min(128, top + 6)) if cloth(p[x, y])]
-            if ys:
-                low[x] = max(ys)
         # a shin starts right under its cuff (not a foot's toes lower down)
-        if len(low) < 2 or sum(1 for x in span if any(cloth(p[x, y]) for y in range(top - 3, top))) * 2 < len(span):
+        if sum(1 for x in span if any(cloth(p[x, y]) for y in range(top - 3, top))) * 2 < len(span):
             continue
-        edge = sorted(low.values())[len(low) // 2]
+        # the hem read over the shin and three columns either side where the cuff goes on (its curve)
+        low = {}
+        for x in range(span[0] - 3, span[-1] + 4):
+            if 0 <= x < 96:
+                r = run_bottom(p, x, top)
+                # past the shin only a cuff that ends by the shin's top (not the other leg's trousers going on
+                # down beside it: the hem's curve is this leg's own)
+                if r is not None and r >= top - 6 and (x in span or r <= top + 1):
+                    low[x] = r
+        if len(low) < 2:
+            continue
+        edge = curve(low)
         for x in span:
-            for y in range(edge + 1, edge + 9):
+            if x not in edge:
+                continue
+            e = edge[x]
+            for y in range(e + 1, min(128, e + 9)):
                 if cloth(p[x, y]):
                     c = near(p, x, y, skin, ((-1, 0), (1, 0), (-2, 0), (2, 0), (0, 1), (0, 2), (-1, 1), (1, 1)))
                     if c:
                         p[x, y] = c
                         moved.append((x, y, "skin"))
-            if x in low:
-                for y in range(edge, low[x] - 6, -1):
-                    if skin(p[x, y]) and any(cloth(p[x, yy]) for yy in range(y - 6, y)):
-                        c = near(p, x, y, cloth, ((-1, 0), (1, 0), (0, -1), (-2, 0), (2, 0), (-1, -1), (1, -1)))
-                        if c:
-                            p[x, y] = c
-                            moved.append((x, y, "cloth"))
-        # what is left: per column of the span, how far the cloth's lowest row is off the edge
-        for x in span:
-            ys = [y for y in range(96, min(128, top + 9)) if cloth(p[x, y])]
-            if ys:
-                worst = max(worst, abs(max(ys) - edge))
+            for y in range(e, e - 7, -1):
+                q = p[x, y]
+                if (skin(q) or (cloth(q) and not trouser(q))) and any(trouser(p[x, yy]) for yy in range(y - 6, y)):
+                    c = near(p, x, y, trouser, ((-1, 0), (1, 0), (0, -1), (-2, 0), (2, 0), (-1, -1), (1, -1)))
+                    if c:
+                        p[x, y] = c
+                        moved.append((x, y, "cloth"))
+            r = run_bottom(p, x, top)
+            if r is not None:
+                worst = max(worst, abs(r - e))
+    # the jacket-like navy left against the skin below the cuffs (outside a shin's span): the skin beside it
+    for y in range(104, 128):
+        for x in range(1, 95):
+            q = p[x, y]
+            if cloth(q) and not trouser(q) and any(skin(p[x + a, y + b]) for a, b in ((1, 0), (-1, 0), (0, 1))):
+                c = near(p, x, y, skin, ((-1, 0), (1, 0), (0, 1), (-2, 0), (2, 0)))
+                if c:
+                    p[x, y] = c
+                    moved.append((x, y, "navy"))
     return moved, worst
 
 
 def faults(p):
     """What the rule forbids, left after the fix: a cloth pixel below skin in its column, a skin pixel
-    with cloth on both sides in its row (below row 104), and lilac or pale pinks."""
+    with cloth on both sides in its row (below row 104), lilac or pale pinks, and the dark navy line against the
+    skin."""
     bad = []
     for x in range(96):
         seen = False
@@ -126,7 +206,9 @@ def faults(p):
                 bad.append((x, y))
     for y in range(104, 128):
         for x in range(1, 95):
-            if (skin(p[x, y]) and cloth(p[x - 1, y]) and cloth(p[x + 1, y])) or lilac(p[x, y]):
+            if (skin(p[x, y]) and cloth(p[x - 1, y]) and cloth(p[x + 1, y])) or lilac(p[x, y]) or (
+                    cloth(p[x, y]) and not trouser(p[x, y]) and any(skin(p[x + a, y + b]) for a, b in
+                                                                       ((1, 0), (-1, 0), (0, 1), (0, -1)))):
                 bad.append((x, y))
     return bad
 
