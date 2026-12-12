@@ -3,6 +3,12 @@
 Newest first. Format per entry:
 
 ```
+## 2026-12-12 — Mio's ferry pole held at her side; the fishing jacket matched
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user: the arm raised to the pole made her look hunched and its sleeve still looked torn. Two-handed pole designs were tried with Qwen-Image-Edit (16 pictures from the design, the widened design and the fishing design; none drew two fists on one pole) and a lower one-arm grip (it barely moved the arm), so the pole is now held in her standing pose: the tl4 model with no arm moved (--act-still), the pole upright through her right hand at the hip, leaning on the push frame (--pole-lean=0.12,0.25). The shoulders stay level and the sleeve is the standing frames' own. The fishing frames' jacket was ~17% darker than the standing frames' (the grafted body's navy toned too dark); scaled to the idle's median (tools/mio_jacket_tone.py).
+- Checked: the four facings of both pole frames on a sheet, face and jacket beside the idle frame (the same); cuff_line --check 0 faults; strays 0 / inner 0; leg_check --act flags only the fishing line's foot (front fish/0-1) as before; test_art_files, test_villagers, test_view2d, test_fishing: OK (0 failed); headless river@mio 0 error lines; windowed run exit 0, a game frame of her in the boat at 9:40.
+- Left / next: the net frames still turn the arms; Mio's tl4 model against the design (the user's call).
+
 ## 2026-12-12 — Mio's fishing hands: one colour region each
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Done: the user passed the fishing pose but not the hands' pixels. Front fish/0-1: the navy holes inside the fists filled with skin (closing plus row gaps up to 6 and column gaps up to 4 inside the hands), the obi-yellow specks beside them taken to the jacket's navy, lone skin pixels to their neighbours (tools/mio_hands.py). Back fish/0-1: the dark specks on the jacket and obi top and under the ear (dark blobs of 12 pixels or fewer not on the outline or the hair mass) and a yellow-green pixel given their neighbours' colour, then the obi's top edge carried on smoothly (a column above its neighbours' median lowered to it; tools/mio_back_specks.py).

@@ -2987,12 +2987,7 @@
    "edges": "tools/mio_edges.py --act --only=hem,nubs,obi,polearm (and the pole frames: the sleeve's hanging scrap under the fist off, its grey inside navy) (the cuffs' edges, a pixel under a sole, brown specks in the obi and the jacket), tools/sprite_spikes.py, tools/sprite_strays.py --inner=fill --cloth-ratio=0.64, the edges again; the front moved 2 rows down to the back's foot line (row 125); sprite_strays --inner=keep, mio_edges --only=hem,nubs",
    "build": "build/mio_tl4/all.sh (git-ignored helpers kept in build/)",
    "cuffs": "tools/cuff_line.py (2026-12-12, the user's pictures: trouser pixels in the skin of her legs, then the cut too straight): each cuff's lower edge read per column over the shin and three columns either side, a column off its neighbours (or a lone notch or tooth) given the edge carried on from the good columns either side so the hem keeps its curve; cloth below it the skin's colour beside it, skin and stray navy above it the trousers'; lilac and pale pinks along the cuffs the cloth's or the skin's; run on the pictures before the straight-row fix; --check: 0 faults over the 30; dead-flat hems 8 of 95 shins (34 of 92 with the straight row); then (the user: blue pixels still on her leg) each shin's hem made monotone, only down or only up across it (the fewest pixels moved: a tooth of cloth of any width with skin either side, or a notch, taken out, the slope kept); the net frames' legs the fixed idle frame's through the net's strings, their pinkish net-skin blends the net's beige; --check now counts those teeth too: 34 in the installed set before, 0 after",
-   "pose_model": {
-    "design": "build/concepts/villagers/views/mio6300_polegripw_53300.png",
-    "model": "build/mio_regen/raw_pg1.glb",
-    "head": "raw_tl4 grafted at the neck (tools/blender/pixal3d_fix/graft.py)",
-    "date": "2026-12-12"
-   }
+   "pose": "the tl4 model as it stands (no arm moved), the pole upright through her right hand; 2026-12-12"
   },
   "villager/mio/front/pole/1.png": {
    "date": "2026-12-11",
@@ -3005,12 +3000,7 @@
    "edges": "tools/mio_edges.py --act --only=hem,nubs,obi,polearm (and the pole frames: the sleeve's hanging scrap under the fist off, its grey inside navy) (the cuffs' edges, a pixel under a sole, brown specks in the obi and the jacket), tools/sprite_spikes.py, tools/sprite_strays.py --inner=fill --cloth-ratio=0.64, the edges again; the front moved 2 rows down to the back's foot line (row 125); sprite_strays --inner=keep, mio_edges --only=hem,nubs",
    "build": "build/mio_tl4/all.sh (git-ignored helpers kept in build/)",
    "cuffs": "tools/cuff_line.py (2026-12-12, the user's pictures: trouser pixels in the skin of her legs, then the cut too straight): each cuff's lower edge read per column over the shin and three columns either side, a column off its neighbours (or a lone notch or tooth) given the edge carried on from the good columns either side so the hem keeps its curve; cloth below it the skin's colour beside it, skin and stray navy above it the trousers'; lilac and pale pinks along the cuffs the cloth's or the skin's; run on the pictures before the straight-row fix; --check: 0 faults over the 30; dead-flat hems 8 of 95 shins (34 of 92 with the straight row); then (the user: blue pixels still on her leg) each shin's hem made monotone, only down or only up across it (the fewest pixels moved: a tooth of cloth of any width with skin either side, or a notch, taken out, the slope kept); the net frames' legs the fixed idle frame's through the net's strings, their pinkish net-skin blends the net's beige; --check now counts those teeth too: 34 in the installed set before, 0 after",
-   "pose_model": {
-    "design": "build/concepts/villagers/views/mio6300_polegripw_53300.png",
-    "model": "build/mio_regen/raw_pg1.glb",
-    "head": "raw_tl4 grafted at the neck (tools/blender/pixal3d_fix/graft.py)",
-    "date": "2026-12-12"
-   }
+   "pose": "the tl4 model as it stands (no arm moved), the pole upright through her right hand; 2026-12-12"
   },
   "villager/mio/back/idle/0.png": {
    "date": "2026-12-11",
@@ -3191,12 +3181,7 @@
    "edges": "tools/mio_edges.py --act --only=hem,nubs,obi,polearm (and the pole frames: the sleeve's hanging scrap under the fist off, its grey inside navy) (the cuffs' edges, a pixel under a sole, brown specks in the obi and the jacket), tools/sprite_spikes.py, tools/sprite_strays.py --inner=fill --cloth-ratio=0.64, the edges again; the front moved 2 rows down to the back's foot line (row 125); sprite_strays --inner=keep, mio_edges --only=hem,nubs",
    "build": "build/mio_tl4/all.sh (git-ignored helpers kept in build/)",
    "cuffs": "tools/cuff_line.py (2026-12-12, the user's pictures: trouser pixels in the skin of her legs, then the cut too straight): each cuff's lower edge read per column over the shin and three columns either side, a column off its neighbours (or a lone notch or tooth) given the edge carried on from the good columns either side so the hem keeps its curve; cloth below it the skin's colour beside it, skin and stray navy above it the trousers'; lilac and pale pinks along the cuffs the cloth's or the skin's; run on the pictures before the straight-row fix; --check: 0 faults over the 30; dead-flat hems 8 of 95 shins (34 of 92 with the straight row); then (the user: blue pixels still on her leg) each shin's hem made monotone, only down or only up across it (the fewest pixels moved: a tooth of cloth of any width with skin either side, or a notch, taken out, the slope kept); the net frames' legs the fixed idle frame's through the net's strings, their pinkish net-skin blends the net's beige; --check now counts those teeth too: 34 in the installed set before, 0 after",
-   "pose_model": {
-    "design": "build/concepts/villagers/views/mio6300_polegripw_53300.png",
-    "model": "build/mio_regen/raw_pg1.glb",
-    "head": "raw_tl4 grafted at the neck (tools/blender/pixal3d_fix/graft.py)",
-    "date": "2026-12-12"
-   }
+   "pose": "the tl4 model as it stands (no arm moved), the pole upright through her right hand; 2026-12-12"
   },
   "villager/mio/back/pole/1.png": {
    "date": "2026-12-11",
@@ -3209,12 +3194,7 @@
    "edges": "tools/mio_edges.py --act --only=hem,nubs,obi,polearm (and the pole frames: the sleeve's hanging scrap under the fist off, its grey inside navy) (the cuffs' edges, a pixel under a sole, brown specks in the obi and the jacket), tools/sprite_spikes.py, tools/sprite_strays.py --inner=fill --cloth-ratio=0.64, the edges again; the front moved 2 rows down to the back's foot line (row 125); sprite_strays --inner=keep, mio_edges --only=hem,nubs",
    "build": "build/mio_tl4/all.sh (git-ignored helpers kept in build/)",
    "cuffs": "tools/cuff_line.py (2026-12-12, the user's pictures: trouser pixels in the skin of her legs, then the cut too straight): each cuff's lower edge read per column over the shin and three columns either side, a column off its neighbours (or a lone notch or tooth) given the edge carried on from the good columns either side so the hem keeps its curve; cloth below it the skin's colour beside it, skin and stray navy above it the trousers'; lilac and pale pinks along the cuffs the cloth's or the skin's; run on the pictures before the straight-row fix; --check: 0 faults over the 30; dead-flat hems 8 of 95 shins (34 of 92 with the straight row); then (the user: blue pixels still on her leg) each shin's hem made monotone, only down or only up across it (the fewest pixels moved: a tooth of cloth of any width with skin either side, or a notch, taken out, the slope kept); the net frames' legs the fixed idle frame's through the net's strings, their pinkish net-skin blends the net's beige; --check now counts those teeth too: 34 in the installed set before, 0 after",
-   "pose_model": {
-    "design": "build/concepts/villagers/views/mio6300_polegripw_53300.png",
-    "model": "build/mio_regen/raw_pg1.glb",
-    "head": "raw_tl4 grafted at the neck (tools/blender/pixal3d_fix/graft.py)",
-    "date": "2026-12-12"
-   }
+   "pose": "the tl4 model as it stands (no arm moved), the pole upright through her right hand; 2026-12-12"
   }
  }
 }
