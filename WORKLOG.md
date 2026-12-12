@@ -10,6 +10,25 @@ Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Left / next: what is still open.
 ```
 
+## 2026-12-12 — Mio's legs: the blue teeth of the hems taken out; the cuff check counts them
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Why: the user: blue pixels still stuck on her legs after the last fix, and why the rule let them through.
+  Cause: tools/cuff_line.py's check only counted a lone skin pixel between cloth, and the fix only filled
+  one-column notches; a block of trouser pixels two to five columns wide hanging a row lower into the shin,
+  skin on both sides (front idle x54-57 row 114, x42-45 row 111; the back frames' x53-57 row 112), passed
+  both, and leg_check allows a ragged cuff of a row.
+- Done: cuff_line.py makes the hem over each shin monotone (only down or only up across it, the sequence
+  that moves the fewest pixels: any-width tooth or notch out, the slope kept; columns where the leg's outline
+  runs under the cloth left out); `--check` counts such a tooth or notch as a fault (net-covered hems skipped);
+  it reads through the net's strings. The net frames' legs take the fixed idle frame's pixels through the
+  net (build/mio_tl4b/net_legs.py), and the pinkish net / skin blends there the net's beige. AGENTS.md:
+  `cuff_line.py --check` must show 0 beside leg_check before showing a picture.
+- Checked: `--check` on the installed set before: 34 faults (all teeth); after: 0 over the 30; no blue pixel
+  with skin both sides in its row; leg_check and --act 0 fails; strays 0, loose ink 0, spikes 0; all 30 legs
+  zoomed; `test_art_files`, `test_villagers`, `test_view2d`: `OK (0 failed)`; headless river@mio 0 error
+  lines; windowed exit 0.
+- Left / next: the model's re-generation (the user's call); the cuff check on the other villagers.
+
 ## 2026-12-12 — Mio's cuffs follow the hem's curve; the user's rule that a pixel fix follows the shape around it
 Agent: Claude Code (claude-opus-5-5) · Commit: this commit
 - Why: the user: the cut of the last fix was too straight; a fix must read the pixels beside it and, where

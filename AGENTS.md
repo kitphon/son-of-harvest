@@ -337,8 +337,9 @@ The engine binaries `Godot_v4.7.2-stable_win64.exe` / `_console.exe` sit in the 
   at its edge, and the cloth moves with the limb in the walk (a foot stepping on while the trouser leg
   stays leaves a stick of bare shin: the user's pictures, 2026-12-10). `python -I tools/leg_check.py
   <pictures>` measures it for legs (skin under cloth, the cuff's edge per column, the bare shin's length,
-  two shins run together) with the ankles and feet; it must pass, and every frame is then looked at
-  zoomed in, before showing.
+  two shins run together) with the ankles and feet; it must pass, and so must `python -I tools/cuff_line.py
+  <pictures> --check` (0 faults: cloth below skin, skin between cloth, a hem over a shin that dips or bumps,
+  a block of cloth of any width hanging into the leg); every frame is then looked at zoomed in, before showing.
 
 ## After every change
 1. WORKLOG.md: add an entry at the top (format in that file).

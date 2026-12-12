@@ -34,6 +34,11 @@ def trouser(q):
     return cloth(q) and q[1] > 0.6 * q[2]
 
 
+def net(q):
+    # the fishing net's pale beige strings (Mio's work pose), held over the trousers
+    return q[3] and q[0] > 170 and q[1] > 150 and q[2] > 120 and q[0] - q[2] < 70 and q[0] - q[1] < 30
+
+
 def lilac(q):
     # a lilac or a pale pink-white (blue up to green): Mio's cuffs left both over the shins
     return q[3] and q[0] > 170 and q[0] > q[2] + 30 and q[2] > q[1] - 8
@@ -81,6 +86,8 @@ def run_bottom(p, x, top):
     while y < min(128, top + 9):
         if trouser(p[x, y]):
             last = y
+        elif net(p[x, y]):
+            pass   # the net held in front of the trousers: look on through its strings
         elif last is not None:
             break
         y += 1
@@ -129,6 +136,35 @@ def curve(low):
     return out
 
 
+def monotone(vals):
+    """The hem over a shin with no tooth hanging into the leg and no notch up into the cloth: the sequence
+    closest to vals (fewest pixels moved) that only goes down, or only up, across the shin; the hem's slope
+    is kept, a dip or a bump of any width taken out (the user, 2026-12-12: blue pixels left on her leg)."""
+    best = None
+    for sign in (1, -1):
+        lv = range(min(vals) - 1, max(vals) + 2)
+        cost = {v: abs(vals[0] - v) for v in lv}
+        back = []
+        for a in vals[1:]:
+            new, arg = {}, {}
+            for v in lv:
+                ok = [u for u in lv if (u <= v if sign > 0 else u >= v)]
+                u = min(ok, key=lambda u: (cost[u], abs(u - v)))
+                new[v], arg[v] = cost[u] + abs(a - v), u
+            back.append(arg)
+            cost = new
+        v = min(lv, key=lambda v: (cost[v], abs(v - vals[-1])))
+        total = cost[v]
+        seq = [v]
+        for arg in reversed(back):
+            v = arg[v]
+            seq.append(v)
+        seq.reverse()
+        if best is None or total < best[0]:
+            best = (total, seq)
+    return best[1]
+
+
 def fix(p):
     moved = []
     worst = 0
@@ -160,6 +196,12 @@ def fix(p):
         if len(low) < 2:
             continue
         edge = curve(low)
+        # only the columns where the cuff meets the skin (not where the leg's outline runs between them)
+        cols = [x for x in span if x in edge and x in low and low[x] + 1 < 128
+                and tuple(p[x, low[x] + 1][:3]) != INK]
+        if len(cols) >= 2:
+            for x, v in zip(cols, monotone([edge[x] for x in cols])):
+                edge[x] = v
         for x in span:
             if x not in edge:
                 continue
@@ -194,8 +236,8 @@ def fix(p):
 
 def faults(p):
     """What the rule forbids, left after the fix: a cloth pixel below skin in its column, a skin pixel
-    with cloth on both sides in its row (below row 104), lilac or pale pinks, and the dark navy line against the
-    skin."""
+    with cloth on both sides in its row (below row 104), lilac or pale pinks, the dark navy line against the
+    skin, and a cuff edge over a shin that dips or bumps (cloth hanging into the leg, any width)."""
     bad = []
     for x in range(96):
         seen = False
@@ -210,6 +252,18 @@ def faults(p):
                     cloth(p[x, y]) and not trouser(p[x, y]) and any(skin(p[x + a, y + b]) for a, b in
                                                                        ((1, 0), (-1, 0), (0, 1), (0, -1)))):
                 bad.append((x, y))
+    # a hem hanging into the leg: over each shin, the cuff's lower edge must only go down or only go up
+    # (a tooth of cloth with skin either side in its rows, of any width, or a notch, is a fault)
+    for comp in shins(p):
+        top = min(y for _, y in comp)
+        span = sorted({x for x, y in comp if y <= top + 3})
+        if any(net(p[x, y]) for x in span for y in range(top - 8, top)):
+            continue   # behind the net its strings and their ink break the cuff's run: judged by eye there
+        cols = [(x, run_bottom(p, x, top)) for x in span]
+        cols = [(x, r) for x, r in cols if r is not None and r + 1 < 128 and tuple(p[x, r + 1][:3]) != INK]
+        vals = [r for _, r in cols]
+        if len(vals) >= 2 and monotone(vals) != vals:
+            bad += [(x, r) for (x, r), v in zip(cols, monotone(vals)) if v != r]
     return bad
 
 
