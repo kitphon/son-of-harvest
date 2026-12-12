@@ -75,6 +75,9 @@ def obi(ob):
     area = np.array([p.area for p in ob.data.polygons])
     # the front of the obi only (not its back under the hair): normals toward -y, the camera's side
     m &= nrm[:, 1] < -0.3
+    # OBI_ZMAX: only below this height (a yellow hair tie up on the head was taken for the obi: Mio's fishing
+    # body, 2026-12-12, scaled to 0.73)
+    m &= cent[:, 2] < float(os.environ.get("OBI_ZMAX", "9"))
     c = (cent[m] * area[m, None]).sum(0) / area[m].sum()
     n = (nrm[m] * area[m, None]).sum(0)
     return c, math.atan2(n[0], -n[1]), int(m.sum())

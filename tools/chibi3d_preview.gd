@@ -387,6 +387,10 @@ var fish_hands: Array[float] = []
 # arm_swap.py, 2026-12-12), not turned; the rod through the fists' middle g (the figure's space) along d, its
 # rise d.y lowered to dip in fish1
 var fish_model: Array[float] = []
+# --act-still: in the action poses no arm is turned at all (a model made in the pose: Mio's fishing and pole
+# models, 2026-12-12, her head grafted on at the neck; a turned part of a posed body tore it)
+var act_still := false
+var pole_lean := Vector2.ZERO   # --pole-lean=x,z: in pole1 the pole through the fist leans this way (the push, with --act-still)
 # --fish-arm=f0,t0,y0,f1,t1,y1: in the fish poses arm_R (a modelled arm held out with a closed fist, the pole
 # model's: arm_swap.py) turned like --pole-arm, the rod through --pole-fist out ahead and to her right, tip up
 # (fish0) or dipped (fish1); the left arm hanging (Mio, 2026-12-12: one hand on the rod, the user: the two-hand
@@ -496,6 +500,11 @@ func _initialize() -> void:
 		elif a.begins_with("--fish-arm="):
 			for v in a.substr(11).split(","):
 				fish_arm.append(v.to_float())
+		elif a.begins_with("--pole-lean="):
+			var pl := a.substr(12).split(",")
+			pole_lean = Vector2(pl[0].to_float(), pl[1].to_float())
+		elif a == "--act-still":
+			act_still = true
 		elif a.begins_with("--fish-model="):
 			for v in a.substr(13).split(","):
 				fish_model.append(v.to_float())
@@ -1570,6 +1579,8 @@ func _act(pose: String) -> void:
 			# swung about the upright at the shoulder (yaw, out to her side), so its sleeve still hangs
 			var k := 3 * int(pose.substr(4))
 			ang = [pole_arm[k], pole_arm[k + 1], pole_arm[k + 2]]
+		if act_still:
+			ang = [0.0, 0.0]
 		arm.rotation_degrees.x = -float(ang[0])   # forward, in front of the body (+z is her front)
 		arm.rotation_degrees.z = -signf(arm.position.x) * float(ang[1])
 		if ang.size() > 2:
@@ -1673,6 +1684,8 @@ func _act(pose: String) -> void:
 				n = n.get_parent()
 			at = t * pole_fist
 			d = Vector3.UP
+			if pose == "pole1" and pole_lean != Vector2.ZERO:
+				d = Vector3(pole_lean.x, 1.0, pole_lean.y).normalized()
 		var foot := at + d * ((0.02 - at.y) / d.y)
 		var top := at + d * ((2.75 - at.y) / d.y)
 		_span(parts[0], foot, top)

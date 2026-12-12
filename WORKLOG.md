@@ -3,6 +3,12 @@
 Newest first. Format per entry:
 
 ```
+## 2026-12-12 — Mio's fishing and ferry pole pictures from whole-body pose models
+Agent: Claude Code (claude-opus-5-5) · Commit: this commit
+- Done: the user turned down the last pictures (fishing still wrong, the pole sleeve torn at the swapped arm's seam) and picked the game's fishing pose (both fists together on the grip, the rod upright, the line hanging in front) and a whole new model for the pole. Her 6300 design front edited with Qwen-Image-Edit (nothing in the hands): fists together at the top of the obi (mio6300_fishside_54301; the chest-high fists of 51300 hid her chin and mouth in the game's view) and the right arm held out in a fist (mio6300_polegripw_53300, from a widened canvas so the fist stays in). Pixal3D two seeds each; the models checked against the designs side by side (fists, sleeves, hair, clothes all as drawn; fs1 had red specks on the back, pg2 kept), fs2 and pg1 used. tl4's head grafted on at the neck (graft.py; new OBI_ZMAX: fs2's yellow hair tie was taken for the obi and scaled the body to 0.73), scanned with tl4's settings, the body scan's leftover cane, bamboo and long hair cut, its brighter jacket blue toned to the head model's navy (build/mio_poleg/clean.py). The renderer's new --act-still keeps both arms as modelled; --pole-lean leans the pole for the push frame. The rod through her fists, upright and out to her left; the pole in her out-held fist. Finished by the usual act steps (face redrawn: shift 0,4 fishing, 1,3 pole, where each grafted head sits), mio_line, the install pass.
+- Checked: cuff_line --check 0 faults; sprite_strays 0, inner 0; leg_check --act flags only the fishing line's foot in front fish/0 and fish/1 ("nub under", by design), sprite_spikes the same line; the four facings of every frame on a sheet, faces and hands zoomed beside the idle frame. test_art_files, test_villagers, test_view2d, test_fishing: OK (0 failed). Headless river@mio 0 error lines; windowed run exit 0; game frames of her fishing on the bank at 7:00 and poling the boat at 9:40.
+- Left / next: the net frames still turn the arms; Mio's tl4 model against the design (the user's call).
+
 ## YYYY-MM-DD — <title>
 Agent: <agent / product> (<model>) · Commit: <hash or "this commit">
 - Done: what changed.
